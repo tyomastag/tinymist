@@ -395,10 +395,31 @@ const AtlasActors = (() => {
     return neutral;
   }
 
-  function drawUgleglaz(c,{state='idle',direction=0,progress=0}) {
+  // Stable ember origins and lifetimes: the ash isn't tied to the sprite frame.
+  const ugleglazAshSeeds = [
+    [0,20,23,1.56,0.12,12,1.12], [1,43,23,1.31,0.58,13,1.35],
+    [0,15,34,1.46,0.40,13,.83], [1,49,32,1.69,0.81,10,1.16],
+    [1,35,18,1.72,0.31,13,.86], [0,26,18,1.43,0.65,11,.75],
+    [0,18,41,1.8,0.91,17,.91], [1,44,39,1.52,0.16,18,.91],
+  ];
+  function ugleglazAsh(time=0,reduced=false,defeatAge=null) {
+    if(defeatAge!==null && (reduced||defeatAge>=1.8)) return [];
+    return ugleglazAshSeeds.slice(0,reduced?4:8).flatMap(([side,x,y,life,phase,rise,r],i)=>{
+      const sign=side?1:-1;
+      const p=reduced ? .36 : defeatAge===null ? ((time/life+phase)%1+1)%1 :
+        (defeatAge-(i%4)*.085)/(1.08+phase*.47);
+      if(p<0||p>=1)return [];
+      const height=defeatAge===null ? y : 34+(i%3)*3;
+      const drift=sign*(p*7)+Math.sin(p*5+phase*6)*p*1.9;
+      return [{x:x+drift,y:height-(rise+(defeatAge===null?0:8))*p,
+        r:r*(1.12-.65*p),alpha:Math.min(1,p*8)*(1-p)**.85*.93}];
+    });
+  }
+
+  function drawUgleglaz(c,{state='idle',direction=0,progress=0,time=0,reduced=false,age=null}) {
     if(!ugleglazAtlas) {
       ugleglazAtlas=new Image();
-      ugleglazAtlas.src='assets/ugleglaz-reference.webp';
+      ugleglazAtlas.src='assets/ugleglaz-reference.webp?v=ash-1';
     }
     if(!ugleglazAtlas.complete||!ugleglazAtlas.naturalWidth) return;
     const frame=selectUgleglazFrame(state,direction,progress);
@@ -409,6 +430,13 @@ const AtlasActors = (() => {
     const lift=state==='crawl' && frame.key[0]==='s' ? 1.4*Math.abs(Math.sin(p*2*Math.PI)) : 0;
     c.save();c.globalAlpha*=.25;c.fillStyle='#141015';c.beginPath();
     c.ellipse(32+offset,60,15,2.1,0,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.fillStyle='#08090b';
+    const opacity=c.globalAlpha;
+    for(const a of ugleglazAsh(time,reduced,state==='death' ? (age??0) : null)) {
+      c.globalAlpha=opacity*a.alpha;c.beginPath();
+      c.ellipse(a.x+offset,a.y-lift,a.r*.86,a.r,0,0,Math.PI*2);c.fill();
+    }
+    c.restore();
     c.save();c.translate(32+offset,60-lift);if(frame.mirror)c.scale(-1,1);
     c.drawImage(ugleglazAtlas,sx,sy,sw,sh,-ax*scale,-ay*scale,sw*scale,sh*scale);
     c.restore();
@@ -423,5 +451,5 @@ const AtlasActors = (() => {
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, isCloverhorn, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame };
+  return { draw, isMsharik, isCloverhorn, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh };
 })();
