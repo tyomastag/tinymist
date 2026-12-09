@@ -802,10 +802,10 @@
   <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
   <script src="terrain.js"></script>
-  <script src="./actors.js?v=shelesten-1"></script>
+  <script src="./actors.js?v=kamnerog-1"></script>
   <script src="village.js"></script>
   <script src="character-view.js?v=ugleglaz-ash-1"></script>
-  <script src="combat-panel.js"></script>
+  <script src="combat-panel.js?v=kamnerog-1"></script>
   <script>
     (() => {
       'use strict';
@@ -1520,6 +1520,7 @@
 
       const MSHARIK = { species:5, name:'Мшарик', aggro:false, color:'#4a3952', drop:'herb' };
       const CLOVERHORN = { species:6, name:'Клеверорог', aggro:false, color:'#d4a36a', drop:'herb' };
+      const KAMNEROG = { species:8, name:'Камнерог', aggro:false, color:'#a69b83', drop:'stone' };
       const SHELESTEN = { species:7, name: 'Шелестень', aggro:false, color:'#d7c6a5', drop:'bone' };
       const shelestenRuins = tile => [3,20,21,23].includes(tile.biome.id);
       const cloverField = tile => tile.elev>0 && (tile.biome.id===12 || (tile.elev===1 && tile.biome.id===3));
@@ -1552,7 +1553,7 @@
 
           const distFromOrigin = Math.hypot(rx, ry);
           const level = Math.min(20, 1 + Math.max(0, Math.floor((distFromOrigin - 10) / 10)));
-          const tpl = level===1 ? MSHARIK : cloverField(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),628)<.70 ? CLOVERHORN : level>=3 && shelestenRuins(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),631)<.35 ? SHELESTEN : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
+          const tpl = level===1 ? MSHARIK : cloverField(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),628)<.70 ? CLOVERHORN : level>=3 && shelestenRuins(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),631)<.35 ? SHELESTEN : level>=5 && t.elev>=3 && hash2D(Math.floor(rx/12),Math.floor(ry/12),632)<.40 ? KAMNEROG : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
           const st = tpl===MSHARIK ? {str:2,spd:2,def:2,hp:6,maxHp:6} : buildEntityStats(level);
           if(tpl===CLOVERHORN) st.hp=st.maxHp=4+3*level;
           mobs.push({

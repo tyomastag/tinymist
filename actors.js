@@ -285,7 +285,8 @@ const AtlasActors = (() => {
   const isUgleglaz = ent => ent?.kind==='mob' && (ent.species===4 || ent.name==='Углеглаз' || ent.name==='Теневой жнец');
   const isZharokryl = ent => ent?.kind==='mob' && (ent.species===0 || ent.name==='Жарокрыл' || ent.name==='Пепельный страж');
   const isShelesten = ent => ent?.kind==='mob' && (ent.species===7 || ent.name==='Шелестень');
-  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : isShelesten(ent) ? 'shelesten' : null;
+  const isKamnerog = ent => ent?.kind==='mob' && (ent.species===8 || ent.name==='Камнерог');
+  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : isShelesten(ent) ? 'shelesten' : isKamnerog(ent) ? 'kamnerog' : null;
   const nextCreatureMove = (ent,move) => isCloverhorn(ent) ?
     ({rock:'scissors',scissors:'paper',paper:'rock'}[move]||'rock') :
     isMsharik(ent) ? (move==='rock' ? 'paper' : 'rock') : null;
@@ -529,14 +530,79 @@ const AtlasActors = (() => {
     c.restore();
   }
 
+  // Turns, four-stage cleave, charge and five-stage fall from the original sheet.
+  const kamnerogFrames = {
+    s0:[0, 0, 201, 200, 88, 193],
+    s1:[300, 0, 192, 200, 88, 193],
+    s2:[600, 0, 161, 201, 79, 193],
+    s3:[900, 0, 180, 203, 78, 195],
+    s4:[1200, 0, 180, 200, 95, 193],
+    s5:[0, 260, 159, 198, 88, 190],
+    s6:[300, 260, 160, 201, 88, 193],
+    s7:[600, 260, 163, 201, 84, 193],
+    i0:[900, 260, 190, 194, 86, 191],
+    i1:[1200, 260, 191, 208, 95, 206],
+    i2:[0, 520, 183, 194, 91, 191],
+    m0:[300, 520, 209, 190, 101, 186],
+    m1:[600, 520, 212, 194, 99, 189],
+    m2:[900, 520, 199, 195, 92, 192],
+    m3:[1200, 520, 219, 188, 105, 185],
+    a0:[0, 780, 171, 194, 80, 182],
+    a1:[300, 780, 184, 169, 76, 157],
+    a2:[600, 780, 200, 207, 101, 197],
+    a3:[900, 780, 169, 175, 72, 163],
+    hit:[1200, 780, 183, 188, 78, 178],
+    defend:[0, 1040, 222, 182, 99, 174],
+    rush:[300, 1040, 293, 154, 155, 146],
+    d0:[600, 1040, 176, 205, 89, 193],
+    d1:[900, 1040, 181, 210, 84, 199],
+    d2:[1200, 1040, 205, 171, 95, 159],
+    d3:[0, 1300, 222, 142, 106, 131],
+    d4:[300, 1300, 243, 201, 121, 191],
+    q:[600, 1300, 194, 240, 101, 229],
+    alert:[900, 1300, 216, 241, 96, 232],
+  };
+  let kamnerogAtlas;
+  function kamnerogFrame(state,direction,progress) {
+    const d=((direction%8)+8)%8, p=Math.min(1,Math.max(0,progress));
+    const mirror=d>=5;
+    if(state==='attack') return {key:'a'+Math.min(3,Math.floor(p*4)),mirror};
+    if(state==='death') return {key:'d'+Math.min(4,Math.floor(p*5)),mirror};
+    if(state==='feint') return p<.18||p>.91?{key:'s'+d,mirror:false}:{key:'rush',mirror};
+    if(state==='alert') return {key:p<.24?'q':'alert',mirror};
+    if(state==='hit'||state==='defend') return {key:state,mirror};
+    if(state==='crawl' && [1,2,6,7].includes(d)) return {key:'m'+Math.min(3,Math.floor(p*4)),mirror};
+    if(state==='idle' && (d===1 || d===7) && p>0.1) return {key:'i'+Math.min(2,Math.floor(p*3)),mirror};
+    return {key:'s'+d,mirror:false};
+  }
+
+  function drawKamnerog(c,{state='idle',direction=0,progress=0,reduced=false}) {
+    if(!kamnerogAtlas) {
+      kamnerogAtlas=new Image();
+      kamnerogAtlas.src='assets/kamnerog-reference.webp';
+    }
+    if(!kamnerogAtlas.complete||!kamnerogAtlas.naturalWidth) return;
+    const frame=kamnerogFrame(state,direction,progress);
+    const [sx,sy,sw,sh,ax,ay]=kamnerogFrames[frame.key];
+    const scale=Math.min(.258,74/sw,70/sh);
+    const offset=Math.max(-36+ax*scale,Math.min(36-(sw-ax)*scale,0))*(frame.mirror?-1:1);
+    const p=Math.max(0,Math.min(1,progress));
+    const lift=!reduced && state==='crawl' && frame.key[0]==='s' ? 1.6*Math.abs(Math.sin(p*Math.PI*2)) : 0;
+    c.save();c.globalAlpha*=.25;c.fillStyle='#171416';c.beginPath();
+    c.ellipse(32,60,state==='death'&&p>.6?19:13.8,2.1,0,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.translate(32+offset,60-lift);if(frame.mirror)c.scale(-1,1);
+    c.drawImage(kamnerogAtlas,sx,sy,sw,sh,-ax*scale,-ay*scale,sw*scale,sh*scale);
+    c.restore();
+  }
+
   function draw(c, ent, centerX, feetY, size, motion) {
     const grounded=groundedKind(ent);
     if(grounded) {
       c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
-      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : grounded==='ugleglaz' ? drawUgleglaz : grounded==='zharokryl' ? drawZharokryl : drawShelesten)(c,motion||{}); c.restore(); return;
+      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : grounded==='ugleglaz' ? drawUgleglaz : grounded==='zharokryl' ? drawZharokryl : grounded==='shelesten' ? drawShelesten : drawKamnerog)(c,motion||{}); c.restore(); return;
     }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, isCloverhorn, isZharokryl, isShelesten, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh };
+  return { draw, isMsharik, isCloverhorn, isZharokryl, isShelesten, isKamnerog, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh, kamnerogFrame };
 })();
