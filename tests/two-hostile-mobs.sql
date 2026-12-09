@@ -6,7 +6,7 @@ declare
  sx int; sy int; sp int; rx int; ry int; expect_name text; reward text;
 begin
  if exists (
-   select from (values (10,'Тленыш','bone'),(11,'Кремнезуб','stone')) expected(species,name,resource)
+   select from (values (10,'Rotling','bone'),(11,'Flintfang','stone')) expected(species,name,resource)
    left join lateral tinymist.hunt_species(expected.species) actual on true
    where (actual.name,actual.resource) is distinct from (expected.name,expected.resource)
  ) then raise exception 'Unexpected mob identity or drop'; end if;

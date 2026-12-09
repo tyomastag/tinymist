@@ -5,7 +5,7 @@ declare
  h tinymist.hunts; p tinymist.players; draft jsonb; e_id uuid; uid uuid:=gen_random_uuid();
  sx int; sy int; rx int; ry int;
 begin
- if not exists(select from tinymist.hunt_species(12) s where (s.name,s.resource)=('Жаломуха','herb'))
+ if not exists(select from tinymist.hunt_species(12) s where (s.name,s.resource)=('Stingfly','herb'))
    or not tinymist.hunt_is_hostile(12) or tinymist.hunt_is_hostile(8)
    then raise exception 'Fly identity/loot/hostility was not installed'; end if;
  if tinymist.marsh_fly_habitat(0,0) then raise exception 'Fly can spawn in protected territory'; end if;
@@ -44,7 +44,7 @@ begin
  update tinymist.players set x=sx+1 where id=uid;
  update tinymist.hunts set next_step='-infinity' where (region_x,region_y)=(rx,ry);
  draft:=tinymist.world('sync','{}',null); e_id:=(draft#>>'{battle,id}')::uuid;
- if draft#>>'{battle,opponent,species}' is distinct from '12' or draft#>>'{battle,opponent,name}' is distinct from 'Жаломуха'
+ if draft#>>'{battle,opponent,species}' is distinct from '12' or draft#>>'{battle,opponent,name}' is distinct from 'Stingfly'
      or draft#>>'{battle,status}' is distinct from 'active' or draft#>>'{player,hp}' is distinct from p.hp::text then
    raise exception 'Real fly encounter missing or phantom damage occurred: %',draft->'battle'; end if;
  if not exists(select from jsonb_array_elements(draft->'mobs') m where m->>'species'='12'

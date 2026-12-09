@@ -91,7 +91,7 @@ begin
     perform pg_temp.play(1,'build','{"x":999598,"y":999605,"id":"earth"}');
     raise exception 'Construction under self was accepted';
   exception when raise_exception then
-    if sqlerrm<>'Действие недоступно на этой клетке' then raise; end if;
+    if sqlerrm<>'You cannot do that on this tile' then raise; end if;
   end;
 end $$;
 reset role;
@@ -103,7 +103,7 @@ begin
     perform pg_temp.play(1,'dig','{"x":999598,"y":999605}');
     raise exception 'Mining under another player was accepted';
   exception when raise_exception then
-    if sqlerrm<>'Клетка занята' then raise; end if;
+    if sqlerrm<>'This tile is occupied' then raise; end if;
   end;
 end $$;
 rollback;

@@ -123,7 +123,7 @@ const TinymistCharacter = (() => {
       (index < 3 ? left : right).append(slot);
     });
     const display = element('div', 'character-display');
-    display.append(element('div', 'character-level', 'Уровень ' + actor.level));
+    display.append(element('div', 'character-level', 'Level ' + actor.level));
     const art = element('div', 'character-art');
     art.append(portrait(actor));
     display.append(art);
@@ -137,19 +137,19 @@ const TinymistCharacter = (() => {
     stage.append(left, display, right);
     const attributes = element('div', 'character-attributes');
     for (const [key, name, effect, bonus] of [
-      ['str', 'Сила', 'урон', 'bonusStr'],
-      ['spd', 'Скорость', 'крит/побег', 'bonusSpd'],
-      ['def', 'Защита', 'броня', 'bonusDef']
+      ['str', 'Strength', 'damage', 'bonusStr'],
+      ['spd', 'Speed', 'crit / escape', 'bonusSpd'],
+      ['def', 'Defense', 'armor', 'bonusDef']
     ]) {
       const stat = element('div', 'character-stat comic-card');
       stat.append(element('span', 'character-stat-label', name),
         element('strong', '', stats[key] ?? '—'), element('small', '', effect));
-      if (stats[bonus]) stat.append(element('small', '', '+' + stats[bonus] + ' снаряжение'));
+      if (stats[bonus]) stat.append(element('small', '', '+' + stats[bonus] + ' from gear'));
       if (onSpend) {
         const plus = element('button', 'stat-plus', '+1');
         plus.type = 'button';
         plus.disabled = actor.statPoints <= 0;
-        plus.setAttribute('aria-label', 'Повысить · ' + name);
+        plus.setAttribute('aria-label', 'Increase ' + name);
         plus.addEventListener('click', () => onSpend(key));
         stat.append(plus);
       }
@@ -161,14 +161,14 @@ const TinymistCharacter = (() => {
 
   function inventory({ items, filter, selected, onFilter, onSelect }) {
     const root = element('div', 'inventory-view');
-    const filters = TinymistUI.tabs('Раздел сумки', [
-      ['all', 'Все'], ['resource', 'Ресурсы'], ['supplies', 'Припасы'], ['gear', 'Снаряжение']
+    const filters = TinymistUI.tabs('Bag category', [
+      ['all', 'All'], ['resource', 'Materials'], ['supplies', 'Supplies'], ['gear', 'Gear']
     ], filter, onFilter);
     const grid = element('div', 'kit-grid');
     const shown = items.filter(item => filter === 'all' || item.group === filter);
     function detailFor(item) {
       return item ? TinymistUI.itemDetail(item) :
-        element('p', 'inventory-hint', shown.length ? 'Выберите предмет, чтобы осмотреть его.' : 'В этом разделе пока пусто.');
+        element('p', 'inventory-hint', shown.length ? 'Select an item to inspect it.' : 'Nothing here yet.');
     }
     let detail = detailFor(shown.find(item => item.id === selected));
     for (const item of shown) {

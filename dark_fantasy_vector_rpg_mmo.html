@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Сумрачный Атлас</title>
+  <title>TinyMist</title>
   <meta name="theme-color" content="#101619" />
-  <meta name="description" content="Отправляйтесь за стены Сумеречного Дозора. Исследуйте дикие земли, добывайте породу и стройте свой мир." />
+  <meta name="description" content="Venture beyond the walls of Duskwatch. Explore the wilds, mine the depths, and shape the world." />
   <link rel="icon" href="mist.svg" type="image/svg+xml" />
   <style>
     :root {
@@ -658,55 +658,52 @@
   <main id="game" inert>
   <canvas id="worldCanvas"></canvas>
 
-  <!-- ВЕРХНИЙ HUD + КОМПАС ДО МЕШКА ПАВШЕГО -->
   <header class="top-hud">
     <div class="hud-bar glass">
       <div class="hud-left">
-        <span id="murderBadge" class="pill-tag hostile" hidden title="Метка за убийство игрока. Агрессивные монстры замечают тебя с большей дистанции.">Murder</span>
+        <span id="murderBadge" class="pill-tag hostile" hidden title="Hostile creatures can spot you from farther away while you are marked for killing a player.">Murder</span>
         <span id="hudBiomeDot" class="biome-dot" style="background:#566d48"></span>
         <div class="hud-title-wrap">
-          <div id="hudBiomeName" class="hud-biome-name">Сумеречный Дозор</div>
-          <div id="hudCoords" class="hud-coords">Под защитой стен</div>
+          <div id="hudBiomeName" class="hud-biome-name">Duskwatch</div>
+          <div id="hudCoords" class="hud-coords">Safe within the walls</div>
         </div>
       </div>
 
       <div class="hud-right">
         <div class="hp-pill">
           <div class="hp-text-row">
-            <span id="hudRegen" class="regen-tag" style="display:none">+1 ♥ 60с</span>
+            <span id="hudRegen" class="regen-tag" style="display:none">+1 ♥ 60s</span>
             <span class="hp-heart">♥</span>
             <span id="hudHpText">12/12</span>
           </div>
           <div class="hp-track"><div id="hudHpFill" class="hp-fill" style="width:100%"></div></div>
         </div>
 
-        <button id="hudLvlBtn" class="lvl-pill" title="Профиль героя">
-          <div id="hudLvlText" class="lvl-num">Ур.1</div>
+        <button id="hudLvlBtn" class="lvl-pill" title="Character profile">
+          <div id="hudLvlText" class="lvl-num">Lv. 1</div>
           <div class="xp-track"><div id="hudXpFill" class="xp-fill" style="width:0%"></div></div>
         </button>
       </div>
     </div>
 
-    <!-- Компас до твоего мешка лута -->
-    <button id="compassPill" class="compass-pill" title="Показать мешок на карте">
+    <button id="compassPill" class="compass-pill" title="Show your bag on the map">
       <span id="compassArrow" class="compass-arrow">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 20,20 12,15 4,20"/></svg>
       </span>
-      <span id="compassText">Твой мешок: 0 кл.</span>
+      <span id="compassText">Your bag: 0 tiles away</span>
     </button>
   </header>
 
   <div id="toastWrap" class="toast-wrap"></div>
 
-  <!-- БОКОВЫЕ КНОПКИ КАМЕРЫ -->
   <div id="sideControls" class="side-controls">
-    <button id="btnRecenter" class="icon-btn" title="К призраку (Пробел)">
+    <button id="btnRecenter" class="icon-btn" title="Center on your character (Space)">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
       </svg>
     </button>
-    <button id="btnGrid" class="icon-btn" title="Тонкая сетка (G)">
+    <button id="btnGrid" class="icon-btn" title="Toggle tile grid (G)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <rect x="3" y="3" width="18" height="18" rx="2"></rect>
         <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
@@ -714,20 +711,19 @@
     </button>
   </div>
 
-  <!-- НИЖНЯЯ КАРТОЧКА ИНСПЕКТОРА КЛЕТКИ (С ТЕРРАФОРМИНГОМ И ДОБЫЧЕЙ) -->
   <section id="tileSheet" class="tile-sheet glass">
     <div class="sheet-head">
       <div style="min-width:0;flex:1">
         <div class="sheet-title-row">
           <span id="sheetSwatch" class="biome-dot"></span>
-          <h2 id="sheetTitle" class="sheet-title">Мшистые руины</h2>
+          <h2 id="sheetTitle" class="sheet-title">Mossgrown Ruins</h2>
           <span id="sheetBadge" class="pill-tag">H1</span>
           <span id="sheetResBadge" class="pill-tag res" style="display:none"></span>
         </div>
         <p id="sheetSub" class="sheet-sub">0, 0</p>
         <p id="sheetLore" class="sheet-lore"></p>
       </div>
-      <button id="btnCloseSheet" class="close-x" aria-label="Закрыть">
+      <button id="btnCloseSheet" class="close-x" aria-label="Close">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M18 6L6 18M6 6l12 12"></path>
         </svg>
@@ -736,7 +732,6 @@
     <div id="sheetActions" class="sheet-actions"></div>
   </section>
 
-  <!-- НИЖНЯЯ ПАНЕЛЬ -->
   <nav class="bottom-dock glass">
     <button class="dock-btn" data-drawer="hero">
       <span id="heroBadge" class="dock-badge">5</span>
@@ -744,14 +739,14 @@
         <path d="M12 3a6 6 0 0 0-6 6c0 4 2 6 2 9h8c0-3 2-5 2-9a6 6 0 0 0-6-6z"></path>
         <circle cx="12" cy="10" r="1.5"></circle>
       </svg>
-      <span>Герой</span>
+      <span>Character</span>
     </button>
     <button class="dock-btn" data-drawer="craft">
       <span id="craftBadge" class="dock-badge">!</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
       </svg>
-      <span>Крафт</span>
+      <span>Craft</span>
     </button>
     <button class="dock-btn" data-drawer="bag">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -759,7 +754,7 @@
         <line x1="3" y1="6" x2="21" y2="6"></line>
         <path d="M16 10a4 4 0 0 1-8 0"></path>
       </svg>
-      <span>Сумка</span>
+      <span>Bag</span>
     </button>
     <button class="dock-btn" data-drawer="atlas">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -767,19 +762,18 @@
         <line x1="8" y1="2" x2="8" y2="18"></line>
         <line x1="16" y1="6" x2="16" y2="22"></line>
       </svg>
-      <span>Атлас</span>
+      <span>Atlas</span>
     </button>
   </nav>
 
-  <!-- ВЫДВИЖНАЯ ПАНЕЛЬ -->
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="mainDrawer" class="drawer">
     <div class="drawer-head">
       <div>
-        <div id="drawerTitle" class="drawer-title">Герой</div>
-        <div id="drawerSub" class="drawer-sub">Уровень 1</div>
+        <div id="drawerTitle" class="drawer-title">Character</div>
+        <div id="drawerSub" class="drawer-sub">Level 1</div>
       </div>
-      <button id="btnCloseDrawer" class="close-x" aria-label="Закрыть">
+      <button id="btnCloseDrawer" class="close-x" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M18 6L6 18M6 6l12 12"></path>
         </svg>
@@ -791,31 +785,32 @@
   </main>
   <section id="connectionGate" aria-labelledby="connectionTitle">
     <div class="glass connection-card">
-      <h1 id="connectionTitle">Вход в мир…</h1>
+      <h1 id="connectionTitle">Entering the world…</h1>
       <p id="connectionDetail" role="status"></p>
-      <button id="connectionRetry" class="btn btn-amber" hidden>Повторить подключение</button>
+      <button id="connectionRetry" class="btn btn-amber" hidden>Retry connection</button>
     </div>
   </section>
-  <script src="telegram-auth.js"></script>
-  <script src="online-world.js?v=pursuit-1"></script>
+  <script src="legacy-copy.js?v=en-1"></script>
+  <script src="telegram-auth.js?v=en-1"></script>
+  <script src="online-world.js?v=en-1"></script>
   <script src="mob-pursuit.js?v=pursuit-1"></script>
   <script src="peer-motion.js"></script>
-  <script src="game-ui.js"></script>
-  <script src="interaction-panels.js"></script>
-  <script src="terrain.js"></script>
+  <script src="game-ui.js?v=en-1"></script>
+  <script src="interaction-panels.js?v=en-1"></script>
+  <script src="terrain.js?v=en-1"></script>
   <script src="field-creature-data.js?v=3"></script>
   <script src="field-creatures.js?v=2"></script>
-  <script src="./actors.js?v=field-3"></script>
-  <script src="village.js"></script>
-  <script src="character-view.js?v=kamnerog-2"></script>
+  <script src="./actors.js?v=en-1"></script>
+  <script src="village.js?v=en-1"></script>
+  <script src="character-view.js?v=en-1"></script>
   <script src="mob-rewards.js?v=rare-1"></script>
-  <script src="combat-panel.js?v=rare-1"></script>
+  <script src="combat-panel.js?v=en-1"></script>
   <script>
     (() => {
       'use strict';
 
       // =========================================================================
-      // 1. КОНСТАНТЫ ПРОЕКЦИИ (100% ВЕКТОР, ПРЯМАЯ 3/4 КВАДРАТНАЯ СЕТКА)
+
       // =========================================================================
       const TILE_W = 48;
       const TILE_H = 44;
@@ -833,7 +828,7 @@
       ];
 
       // =========================================================================
-      // 2. ДЕТЕРМИНИРОВАННЫЙ ШУМ
+
       // =========================================================================
       function hash2D(x, y, seed = 1337) {
         let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
@@ -858,7 +853,7 @@
       }
 
       // =========================================================================
-      // 3. ДЕТАЛИЗИРОВАННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ (СТИЛЬ INKED COMICS)
+
       // =========================================================================
       function getSvgIcon(key, size = 32) {
         const s = `width="${size}" height="${size}" viewBox="0 0 32 32"`;
@@ -869,7 +864,7 @@
           bld_brick: `<svg ${s} fill="#c37c67" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
           bld_glass: `<svg ${s} fill="#8cc3bb" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
           bld_board: `<svg ${s} fill="#ba936d" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-          // 8 Ресурсов
+
           wood: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="5" y="13" width="22" height="9" rx="3" fill="#8f623d"/><ellipse cx="7.5" cy="17.5" rx="2.5" ry="4.5" fill="#c79767"/><path d="M12 13l5-5 3 2-3 3" fill="#734c2d"/></g></svg>`,
           stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="6,23 4,14 11,7 22,8 28,16 24,24" fill="#7c878c"/><polygon points="11,7 22,8 17,15 8,14" fill="#a2aeb3"/></g></svg>`,
           herb: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26V13" fill="none"/><path d="M16 22C9 21 6 15 8 9c5 1 8 6 8 13z" fill="#5da862"/><path d="M16 19c6-1 10-6 8-12-5 1-8 5-8 12z" fill="#7fd17b"/></g></svg>`,
@@ -879,35 +874,29 @@
           crystal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="16,4 23,13 19,27 13,27 9,13" fill="#63c5eb"/><polygon points="16,4 20,13 16,25" fill="#a8e8ff" stroke="none"/></g></svg>`,
           essence: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M16 4c6 6 9 11 9 16a9 9 0 1 1-18 0c0-5 3-10 9-16z" fill="#a86ce8"/><circle cx="14" cy="19" r="3" fill="#e5c7ff" stroke="none"/></g></svg>`,
 
-          // Инструменты
           pick_stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L21 11" stroke="#8f623d" stroke-width="3.5"/><path d="M11 6c6 0 11 3 15 9l-3 2c-3-4-7-6-12-7z" fill="#8c979c"/></g></svg>`,
           pick_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L21 11" stroke="#6e472b" stroke-width="3.5"/><path d="M10 5c7 0 12 4 17 10l-3.5 2.5c-3.5-4.5-7.5-7-13.5-8z" fill="#c4d0d9"/></g></svg>`,
           hammer_break: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="14" y="13" width="4" height="15" rx="1" fill="#7a4f2d"/><rect x="6" y="5" width="20" height="10" rx="2" fill="#5e6870"/><rect x="8" y="6.5" width="16" height="3.5" fill="#f4b942" stroke="none"/></g></svg>`,
 
-          // Оружие
           wep_bone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M8 24l4-4 13-13-2 9-9 9-6 2z" fill="#e6dec8"/><path d="M9 18l5 5" stroke="#8f623d" stroke-width="3"/></g></svg>`,
           wep_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 23l13-16 4 3-12 16z" fill="#aebbc4"/><path d="M7 20l6 5" stroke="#c79a44" stroke-width="3"/><line x1="6" y1="26" x2="10" y2="22" stroke="#6e472b" stroke-width="3.5"/></g></svg>`,
           wep_hammer: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="14" y="14" width="4" height="14" fill="#6e472b"/><polygon points="5,6 27,6 25,15 7,15" fill="#4f5861"/><rect x="13" y="6" width="6" height="9" fill="#d9a441"/></g></svg>`,
           wep_crystal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="26,5 21,15 12,22 10,20 17,11" fill="#6bd4f5"/><path d="M8 19l5 5" stroke="#f4c96b" stroke-width="3"/><line x1="6" y1="26" x2="10" y2="22" stroke="#3a4552" stroke-width="3.5"/></g></svg>`,
           wep_scythe: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 27L21 7" stroke="#3d3547" stroke-width="3"/><path d="M21 7c-7-2-13 1-16 7 6-2 10-1 14 2z" fill="#c084fc"/></g></svg>`,
 
-          // Броня
           arm_traveler: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 8l6-3 6 3 4 17H6z" fill="#547350"/><path d="M12 8l4 5 4-5" fill="#3a5237"/></g></svg>`,
           arm_stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M8 7h16l3 7-3 12H8L5 14z" fill="#778287"/><path d="M11 11h10v6H11z" fill="#9ba6ab"/></g></svg>`,
           arm_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 7l5-2h8l5 2 2 8-4 11H9L5 15z" fill="#b4c0c9"/><path d="M16 5v21" stroke="#090b0d" stroke-width="1.6"/><rect x="11" y="13" width="10" height="4" fill="#d9a441"/></g></svg>`,
           arm_ghost: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 8l9-4 9 4 2 18-6-3-5 4-5-4-6 3z" fill="#2c243b"/><circle cx="16" cy="14" r="3" fill="#9ef7c8"/></g></svg>`,
 
-          // Сапоги / Плащ
           boot_scout: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 6h8v12l6 3v4H8V6z" fill="#8a6240"/><rect x="10" y="9" width="8" height="3" fill="#c79a44"/></g></svg>`,
           boot_shadow: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 6h8v12l6 3v4H8V6z" fill="#38424d"/><path d="M8 10l-4-2 2 5" fill="#7ab8e8"/></g></svg>`,
           boot_ash: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M16 25C8 22 4 14 6 6c5 3 8 6 10 11 2-5 5-8 10-11 2 8-2 16-10 19z" fill="#e87a4a"/></g></svg>`,
 
-          // Артефакты
           art_glove: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 24V12l3-5 3 4 3-5 3 5 3-2v15z" fill="#8b969e"/><rect x="8" y="21" width="16" height="5" rx="1.5" fill="#c79a44"/><circle cx="16" cy="16" r="2.2" fill="#e6dec8"/></g></svg>`,
           art_ring: `<svg ${s}><g stroke="#090b0d" stroke-width="2"><circle cx="16" cy="18" r="8" fill="none" stroke="#f4c96b" stroke-width="3.5"/><polygon points="16,5 20,10 16,13 12,10" fill="#78d2f2"/></g></svg>`,
           art_amulet: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 6c0 7 14 7 14 0" fill="none" stroke="#d9a441" stroke-width="2"/><polygon points="16,11 22,19 16,27 10,19" fill="#c084fc"/></g></svg>`,
 
-          // Алхимия
           pot_small: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="13" y="5" width="6" height="5" fill="#8f623d"/><circle cx="16" cy="19" r="8" fill="#d94e4e"/><path d="M11 19a5 5 0 0 0 10 0z" fill="#a82d2d" stroke="none"/></g></svg>`,
           pot_large: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="12" y="4" width="8" height="5" fill="#c79a44"/><path d="M12 9h8l6 11a7 7 0 0 1-6 8h-8a7 7 0 0 1-6-8z" fill="#e03e52"/></g></svg>`,
           scr_sight: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#dfd4ba"/><ellipse cx="16" cy="16" rx="5" ry="3" fill="#9ef7c8"/><circle cx="16" cy="16" r="1.5" fill="#090b0d"/></g></svg>`,
@@ -915,12 +904,10 @@
           scr_shadow: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#cfc7d9"/><circle cx="16" cy="16" r="4.5" fill="#2d2638"/></g></svg>`,
           scr_return: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#e3d9be"/><path d="M16 11v10M11 16l5-5 5 5" fill="none" stroke="#5c9ce6" stroke-width="2.5"/></g></svg>`,
 
-          // Постройки
           bld_block: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="6" y="7" width="20" height="12" fill="#8b979c"/><rect x="6" y="19" width="20" height="7" fill="#566066"/></g></svg>`,
           bld_lantern: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 27V7h10v4" fill="none" stroke="#5c666b" stroke-width="3"/><rect x="16" y="11" width="8" height="9" rx="2" fill="#f4c96b"/></g></svg>`,
           bld_barrier: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L12 8l4 17M16 25l4-17 5 17" fill="#dfd6c0"/><line x1="6" y1="20" x2="26" y2="20" stroke="#7a5233" stroke-width="3"/></g></svg>`,
 
-          // Заглушки слотов
           slot_weapon: `<svg ${s} opacity="0.28"><path d="M8 24L24 8M18 8h6v6" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
           slot_armor: `<svg ${s} opacity="0.28"><path d="M8 8h16l2 7-3 11H9L6 15z" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
           slot_boots: `<svg ${s} opacity="0.28"><path d="M10 7h7v11l6 3v4H9V7z" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
@@ -932,130 +919,123 @@
       }
 
       // =========================================================================
-      // 4. 32 БИОМА, 8 РЕСУРСОВ И 25 РЕЦЕПТОВ КРАФТА (ПРОГРЕССИВНОЕ ОТКРЫТИЕ)
+
       // =========================================================================
       const BIOMES = [
-        { id: 0,  name: 'Мёртвая заводь',     top: '#172329', cliff: '#0e161a', lip: null,      water: true,  props: ['reeds'] },
-        { id: 1,  name: 'Болотные огни',      top: '#1c2b2c', cliff: '#111b1c', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
-        { id: 2,  name: 'Бездна туманов',     top: '#151c24', cliff: '#0d1218', lip: null,      water: true,  props: [] },
-        { id: 3,  name: 'Мшистые руины',      top: '#566d48', cliff: '#2d372e', lip: '#76945d', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
-        { id: 4,  name: 'Туманная топь',      top: '#3b4d42', cliff: '#222c27', lip: '#587058', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
-        { id: 5,  name: 'Грибной сумрак',     top: '#3a4a4e', cliff: '#212b2e', lip: '#567573', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
-        { id: 6,  name: 'Янтарный лес',       top: '#6e5a3b', cliff: '#3b3021', lip: '#947849', water: false, props: ['pine', 'spire', 'lanternpost'] },
-        { id: 7,  name: 'Серебряный бор',     top: '#4e615c', cliff: '#2a3633', lip: '#769188', water: false, props: ['pine', 'runestone', 'mushrooms_cyan'] },
-        { id: 8,  name: 'Сумрачная роща',     top: '#36453c', cliff: '#1f2823', lip: '#4f6656', water: false, props: ['deadtree', 'pine', 'arch'] },
-        { id: 9,  name: 'Чёрный сад',         top: '#2e3336', cliff: '#1a1d20', lip: '#465054', water: false, props: ['deadtree', 'cross', 'altar'] },
-        { id: 10, name: 'Гнилой овраг',       top: '#464d38', cliff: '#272b20', lip: '#656e4b', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
-        { id: 11, name: 'Багровые топи',      top: '#57363a', cliff: '#301d20', lip: '#7a494f', water: false, props: ['deadtree', 'reeds', 'altar'] },
-        { id: 12, name: 'Кровавый вереск',    top: '#663c41', cliff: '#382024', lip: '#8a5258', water: false, props: ['altar', 'cross', 'runestone'] },
-        { id: 13, name: 'Призрачная низина',  top: '#445458', cliff: '#263033', lip: '#667f82', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
-        { id: 14, name: 'Пепельные пустоши',  top: '#46494d', cliff: '#27292c', lip: '#61666b', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
-        { id: 15, name: 'Базальтовые утёсы',  top: '#343b40', cliff: '#1d2125', lip: '#4c565e', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
-        { id: 16, name: 'Хрустальный разлом', top: '#3b4a5e', cliff: '#212a36', lip: '#5a7391', water: false, props: ['crystals', 'obelisk', 'arch'] },
-        { id: 17, name: 'Костяной курган',    top: '#6b675b', cliff: '#3b3932', lip: '#8f8a7a', water: false, props: ['ribcage', 'cross', 'altar'] },
-        { id: 18, name: 'Соляная отмель',     top: '#7c8584', cliff: '#444a4a', lip: '#a1aba9', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
-        { id: 19, name: 'Обсидиановый берег', top: '#262b30', cliff: '#15181c', lip: '#3d454d', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
-        { id: 20, name: 'Лунные террасы',     top: '#59636e', cliff: '#31373e', lip: '#7d8b99', water: false, props: ['citadel', 'arch', 'runestone'] },
-        { id: 21, name: 'Ржавые руины',       top: '#634d3e', cliff: '#362a22', lip: '#856752', water: false, props: ['citadel', 'spire', 'deadtree'] },
-        { id: 22, name: 'Древний тракт',      top: '#525954', cliff: '#2e3230', lip: '#717a73', water: false, props: ['lanternpost', 'cross', 'runestone'] },
-        { id: 23, name: 'Забытая цитадель',   top: '#495054', cliff: '#282d30', lip: '#667075', water: false, props: ['citadel', 'spire', 'arch'] },
-        { id: 24, name: 'Серный кратер',      top: '#595238', cliff: '#332e20', lip: '#82774c', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
-        { id: 25, name: 'Каменный лес',       top: '#474f50', cliff: '#282d2e', lip: '#647070', water: false, props: ['obelisk', 'pine', 'runestone'] },
-        { id: 26, name: 'Звёздное плато',     top: '#3e4259', cliff: '#222533', lip: '#5e6487', water: false, props: ['crystals', 'spire', 'runestone'] },
-        { id: 27, name: 'Пещерный зев',       top: '#3c4240', cliff: '#222625', lip: '#565e5b', water: false, props: ['cavemouth', 'mushrooms_cyan', 'obelisk'] },
-        { id: 28, name: 'Тёмный обелиск',     top: '#30343a', cliff: '#1a1d21', lip: '#495059', water: false, props: ['obelisk', 'altar', 'spire'] },
-        { id: 29, name: 'Снежный погост',     top: '#c4d0d6', cliff: '#495359', lip: '#dde7ec', water: false, props: ['snowpine', 'cross', 'runestone'] },
-        { id: 30, name: 'Ледяной пик',        top: '#a9bcc7', cliff: '#3b4750', lip: '#cadbe3', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
-        { id: 31, name: 'Морозный перевал',   top: '#b6c5cc', cliff: '#414c54', lip: '#d2dfe6', water: false, props: ['snowpine', 'arch', 'lanternpost'] }
+        { id: 0,  name: 'Stillwater',     top: '#172329', cliff: '#0e161a', lip: null,      water: true,  props: ['reeds'] },
+        { id: 1,  name: 'Wispfen',      top: '#1c2b2c', cliff: '#111b1c', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
+        { id: 2,  name: 'Mistdeep',     top: '#151c24', cliff: '#0d1218', lip: null,      water: true,  props: [] },
+        { id: 3,  name: 'Mossgrown Ruins',      top: '#566d48', cliff: '#2d372e', lip: '#76945d', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
+        { id: 4,  name: 'Mistfen',      top: '#3b4d42', cliff: '#222c27', lip: '#587058', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
+        { id: 5,  name: 'Sporeglow',     top: '#3a4a4e', cliff: '#212b2e', lip: '#567573', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
+        { id: 6,  name: 'Amberwood',       top: '#6e5a3b', cliff: '#3b3021', lip: '#947849', water: false, props: ['pine', 'spire', 'lanternpost'] },
+        { id: 7,  name: 'Silverpines',     top: '#4e615c', cliff: '#2a3633', lip: '#769188', water: false, props: ['pine', 'runestone', 'mushrooms_cyan'] },
+        { id: 8,  name: 'Duskgrove',     top: '#36453c', cliff: '#1f2823', lip: '#4f6656', water: false, props: ['deadtree', 'pine', 'arch'] },
+        { id: 9,  name: 'Black Orchard',         top: '#2e3336', cliff: '#1a1d20', lip: '#465054', water: false, props: ['deadtree', 'cross', 'altar'] },
+        { id: 10, name: 'Rotgully',       top: '#464d38', cliff: '#272b20', lip: '#656e4b', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
+        { id: 11, name: 'Crimson Bogs',      top: '#57363a', cliff: '#301d20', lip: '#7a494f', water: false, props: ['deadtree', 'reeds', 'altar'] },
+        { id: 12, name: 'Bloodheather',    top: '#663c41', cliff: '#382024', lip: '#8a5258', water: false, props: ['altar', 'cross', 'runestone'] },
+        { id: 13, name: 'Ghostlow',  top: '#445458', cliff: '#263033', lip: '#667f82', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
+        { id: 14, name: 'Ash Wastes',  top: '#46494d', cliff: '#27292c', lip: '#61666b', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
+        { id: 15, name: 'Basalt Cliffs',  top: '#343b40', cliff: '#1d2125', lip: '#4c565e', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
+        { id: 16, name: 'Crystal Rift', top: '#3b4a5e', cliff: '#212a36', lip: '#5a7391', water: false, props: ['crystals', 'obelisk', 'arch'] },
+        { id: 17, name: 'Bone Barrow',    top: '#6b675b', cliff: '#3b3932', lip: '#8f8a7a', water: false, props: ['ribcage', 'cross', 'altar'] },
+        { id: 18, name: 'Salt Flats',     top: '#7c8584', cliff: '#444a4a', lip: '#a1aba9', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
+        { id: 19, name: 'Obsidian Shore', top: '#262b30', cliff: '#15181c', lip: '#3d454d', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
+        { id: 20, name: 'Moonlit Terraces',     top: '#59636e', cliff: '#31373e', lip: '#7d8b99', water: false, props: ['citadel', 'arch', 'runestone'] },
+        { id: 21, name: 'Rustfallen Ruins',       top: '#634d3e', cliff: '#362a22', lip: '#856752', water: false, props: ['citadel', 'spire', 'deadtree'] },
+        { id: 22, name: 'Old Road',      top: '#525954', cliff: '#2e3230', lip: '#717a73', water: false, props: ['lanternpost', 'cross', 'runestone'] },
+        { id: 23, name: 'Forgotten Citadel',   top: '#495054', cliff: '#282d30', lip: '#667075', water: false, props: ['citadel', 'spire', 'arch'] },
+        { id: 24, name: 'Sulfur Crater',      top: '#595238', cliff: '#332e20', lip: '#82774c', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
+        { id: 25, name: 'Petrified Wood',       top: '#474f50', cliff: '#282d2e', lip: '#647070', water: false, props: ['obelisk', 'pine', 'runestone'] },
+        { id: 26, name: 'Starfall Plateau',     top: '#3e4259', cliff: '#222533', lip: '#5e6487', water: false, props: ['crystals', 'spire', 'runestone'] },
+        { id: 27, name: 'Cavern Mouth',       top: '#3c4240', cliff: '#222625', lip: '#565e5b', water: false, props: ['cavemouth', 'mushrooms_cyan', 'obelisk'] },
+        { id: 28, name: 'Black Obelisk',     top: '#30343a', cliff: '#1a1d21', lip: '#495059', water: false, props: ['obelisk', 'altar', 'spire'] },
+        { id: 29, name: 'Snowbound Graveyard',     top: '#c4d0d6', cliff: '#495359', lip: '#dde7ec', water: false, props: ['snowpine', 'cross', 'runestone'] },
+        { id: 30, name: 'Icepeak',        top: '#a9bcc7', cliff: '#3b4750', lip: '#cadbe3', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
+        { id: 31, name: 'Frostpass',   top: '#b6c5cc', cliff: '#414c54', lip: '#d2dfe6', water: false, props: ['snowpine', 'arch', 'lanternpost'] }
       ];
 
       const RESOURCES = {
-        earth:   { name: 'Земля', color: '#b18b5f' },
-        clay:    { name: 'Глина', color: '#cc9373' },
-        obsidian:{ name: 'Обсидиан', color: '#a495cf' },
-        wood:    { name: 'Дерево',   color: '#c79767' },
-        stone:   { name: 'Камень',   color: '#a2aeb3' },
-        herb:    { name: 'Травы',    color: '#7fd17b' },
-        bone:    { name: 'Кость',    color: '#e6dec8' },
-        iron:    { name: 'Железо',   color: '#b8c4cf' },
-        coal:    { name: 'Уголь',    color: '#e86f3a' },
-        crystal: { name: 'Кристалл', color: '#63c5eb' },
-        essence: { name: 'Эссенция', color: '#c084fc' }
+        earth:   { name: 'Earth', color: '#b18b5f' },
+        clay:    { name: 'Clay', color: '#cc9373' },
+        obsidian:{ name: 'Obsidian', color: '#a495cf' },
+        wood:    { name: 'Wood',   color: '#c79767' },
+        stone:   { name: 'Stone',   color: '#a2aeb3' },
+        herb:    { name: 'Herbs',    color: '#7fd17b' },
+        bone:    { name: 'Bone',    color: '#e6dec8' },
+        iron:    { name: 'Iron',   color: '#b8c4cf' },
+        coal:    { name: 'Coal',    color: '#e86f3a' },
+        crystal: { name: 'Crystal', color: '#63c5eb' },
+        essence: { name: 'Essence', color: '#c084fc' }
       };
 
       const PROP_INFO = {
-        deadtree:         { title: 'Искривлённый сухостой',  res: 'wood',    amt: 2, lore: 'С ветвей стекают застывшие капли тёмного мха.' },
-        pine:             { title: 'Тёмный ельник',          res: 'wood',    amt: 2, lore: 'Крепкая древесина для рукоятей и укреплений.' },
-        snowpine:         { title: 'Заснеженная ель',        res: 'wood',    amt: 2, lore: 'Тяжёлые шапки инея гнут старые ветви к земле.' },
-        reeds:            { title: 'Болотный камыш',         res: 'herb',    amt: 2, lore: 'Сочные стебли, годные для отваров и бумаги.' },
-        mushrooms_cyan:   { title: 'Светящиеся грибы',       res: 'herb',    amt: 2, lore: 'Бирюзовое сияние — основа целебных зелий.' },
-        mushrooms_violet: { title: 'Сумрачные поганки',      res: 'herb',    amt: 2, lore: 'Лиловые шляпки полны алхимической пыльцы.' },
-        cross:            { title: 'Покосившийся крест',     res: 'stone',   amt: 2, lore: 'Тёсаный камень старого погоста.' },
-        runestone:        { title: 'Мшистый рунный камень',  res: 'stone',   amt: 2, lore: 'Вырезанный знак слабо мерцает рядом с духом.' },
-        citadel:          { title: 'Обломок цитадели',       res: 'iron',    amt: 2, lore: 'В кладке сохранились железные скобы и руда.' },
-        obelisk:          { title: 'Базальтовый обелиск',    res: 'iron',    amt: 2, lore: 'Чёрный монолит с богатыми жилами железа.' },
-        ribcage:          { title: 'Костяная арка',          res: 'bone',    amt: 2, lore: 'Крепкие кости древнего исполина.' },
-        altar:            { title: 'Забытый алтарь',         res: 'bone',    amt: 2, lore: 'На плите сложены ритуальные кости.' },
-        ashvent:          { title: 'Пепельный разлом',       res: 'coal',    amt: 2, lore: 'Тлеющий уголь и жаркий пепел из глубин.' },
-        cavemouth:        { title: 'Зев пещеры',             res: 'coal',    amt: 2, lore: 'Из темноты тянет запахом серы и угля.' },
-        crystals:         { title: 'Гранёные кристаллы',     res: 'crystal', amt: 2, lore: 'Острые осколки звенят, отражая свет пустоты.' },
-        arch:             { title: 'Рогатая арка',           res: 'essence', amt: 2, lore: 'Из тени проёма за путниками следят мятные глаза.' },
-        spire:            { title: 'Башня-маяк',             res: 'essence', amt: 2, lore: 'Янтарный огонёк внутри хранит сгусток эссенции.' },
-        lanternpost:      { title: 'Фонарный столб',         res: 'essence', amt: 1, lore: 'Тёплый фонарь, отпугивающий слабых тварей.' },
-        barrier:          { title: 'Костяной барьер',        res: 'bone',    amt: 1, lore: 'Укрепление, возведённое призраком.' }
+        deadtree:         { title: 'Gnarled Deadwood',  res: 'wood',    amt: 2, lore: 'Dark moss hangs from the branches in hardened drops.' },
+        pine:             { title: 'Dusky Firs',          res: 'wood',    amt: 2, lore: 'Sturdy timber for handles and defenses.' },
+        snowpine:         { title: 'Snow-laden Fir',        res: 'wood',    amt: 2, lore: 'Rime weighs the old branches down to the ground.' },
+        reeds:            { title: 'Marsh Reeds',         res: 'herb',    amt: 2, lore: 'Juicy stalks for brewing and papermaking.' },
+        mushrooms_cyan:   { title: 'Glowcaps',       res: 'herb',    amt: 2, lore: 'Their teal glow holds the secret to healing potions.' },
+        mushrooms_violet: { title: 'Duskstools',      res: 'herb',    amt: 2, lore: 'Alchemical pollen dusts the violet caps.' },
+        cross:            { title: 'Leaning Cross',     res: 'stone',   amt: 2, lore: 'Hewn stone from an old graveyard.' },
+        runestone:        { title: 'Mossgrown Runestone',  res: 'stone',   amt: 2, lore: 'The carved rune flickers as a spirit draws near.' },
+        citadel:          { title: 'Citadel Remnant',       res: 'iron',    amt: 2, lore: 'Iron clamps and traces of ore still cling to the masonry.' },
+        obelisk:          { title: 'Basalt Obelisk',    res: 'iron',    amt: 2, lore: 'Iron-rich veins run through the black monolith.' },
+        ribcage:          { title: 'Ribcage Arch',          res: 'bone',    amt: 2, lore: 'The bones of an ancient giant still hold firm.' },
+        altar:            { title: 'Forgotten Altar',         res: 'bone',    amt: 2, lore: 'Ritual bones lie on the stone slab.' },
+        ashvent:          { title: 'Ash Vent',       res: 'coal',    amt: 2, lore: 'Glowing coal and hot ash rise from the depths.' },
+        cavemouth:        { title: 'Cavern Mouth',             res: 'coal',    amt: 2, lore: 'The darkness smells of sulfur and coal.' },
+        crystals:         { title: 'Faceted Crystals',     res: 'crystal', amt: 2, lore: 'Sharp shards ring with a light from the void.' },
+        arch:             { title: 'Horned Arch',           res: 'essence', amt: 2, lore: 'Pale green eyes follow travelers from the shadow of the arch.' },
+        spire:            { title: 'Beacon Spire',             res: 'essence', amt: 2, lore: 'An amber glow guards a mote of essence within.' },
+        lanternpost:      { title: 'Lamppost',         res: 'essence', amt: 1, lore: 'Its warm glow keeps lesser creatures away.' },
+        barrier:          { title: 'Bone Barricade',        res: 'bone',    amt: 1, lore: 'A barricade raised by a wandering spirit.' }
       };
 
-      // 25 Рецептов (4 вкладки: equip, tool, alchemy, build)
       const RECIPES = [
-        // ИНСТРУМЕНТЫ (tool)
-        { id: 'pick_stone',   cat: 'tool', slot: 'tool', rank: 'C', stars: 1, icon: 'pick_stone',   name: 'Каменная кирка',    desc: 'Ресурсы +1 · пласты с 2-го по 7-й',       cost: { wood: 2, stone: 2 },             unlock: [],              toolTier: 1, bonus: { str: 1 } },
-        { id: 'pick_iron',    cat: 'tool', slot: 'tool', rank: 'B', stars: 2, icon: 'pick_iron',    name: 'Железная кирка',    desc: 'Ресурсы +2 · пласты до 17-го',       cost: { wood: 2, iron: 3, coal: 1 },     unlock: ['iron'],        toolTier: 2, bonus: { str: 2 } },
-        { id: 'hammer_break', cat: 'tool', slot: 'tool', rank: 'A', stars: 3, icon: 'hammer_break', name: 'Молот разрушения',  desc: 'Ресурсы +3 · любая глубина',  cost: { iron: 4, coal: 2, crystal: 2 },  unlock: ['crystal'],     toolTier: 3, bonus: { str: 4 } },
 
-        // СНАРЯЖЕНИЕ — ОРУЖИЕ (equip / weapon)
-        { id: 'wep_bone',     cat: 'equip', slot: 'weapon', rank: 'C', stars: 1, icon: 'wep_bone',    name: 'Костяной кинжал',  desc: '+2 Силы (+2 Макс. ОЗ)',            cost: { wood: 2, bone: 2 },              unlock: ['bone'],        bonus: { str: 2 } },
-        { id: 'wep_iron',     cat: 'equip', slot: 'weapon', rank: 'B', stars: 2, icon: 'wep_iron',    name: 'Железный тесак',   desc: '+4 Силы (+4 Макс. ОЗ)',            cost: { iron: 3, coal: 2 },              unlock: ['iron'],        bonus: { str: 4 } },
-        { id: 'wep_hammer',   cat: 'equip', slot: 'weapon', rank: 'A', stars: 2, icon: 'wep_hammer',  name: 'Боевой молот',     desc: '+6 Силы (+6 Макс. ОЗ)',            cost: { iron: 4, stone: 3, coal: 2 },    unlock: ['iron', 'coal'],bonus: { str: 6 } },
-        { id: 'wep_crystal',  cat: 'equip', slot: 'weapon', rank: 'A', stars: 3, icon: 'wep_crystal', name: 'Кристальный клинок',desc: '+8 Силы (+8 Макс. ОЗ)',           cost: { crystal: 3, iron: 2 },           unlock: ['crystal'],     bonus: { str: 8 } },
-        { id: 'wep_scythe',   cat: 'equip', slot: 'weapon', rank: 'S', stars: 3, icon: 'wep_scythe',  name: 'Коса Бездны',      desc: '+11 Силы (+11 Макс. ОЗ)',          cost: { crystal: 4, essence: 4, bone: 3 },unlock: ['essence', 'crystal'], bonus: { str: 11 } },
+        { id: 'pick_stone',   cat: 'tool', slot: 'tool', rank: 'C', stars: 1, icon: 'pick_stone',   name: 'Stone Pickaxe',    desc: '+1 to mining yield · layers 2–7',       cost: { wood: 2, stone: 2 },             unlock: [],              toolTier: 1, bonus: { str: 1 } },
+        { id: 'pick_iron',    cat: 'tool', slot: 'tool', rank: 'B', stars: 2, icon: 'pick_iron',    name: 'Iron Pickaxe',    desc: '+2 to mining yield · down to layer 17',       cost: { wood: 2, iron: 3, coal: 1 },     unlock: ['iron'],        toolTier: 2, bonus: { str: 2 } },
+        { id: 'hammer_break', cat: 'tool', slot: 'tool', rank: 'A', stars: 3, icon: 'hammer_break', name: 'Ruinhammer',  desc: '+3 to mining yield · any depth',  cost: { iron: 4, coal: 2, crystal: 2 },  unlock: ['crystal'],     toolTier: 3, bonus: { str: 4 } },
 
-        // СНАРЯЖЕНИЕ — БРОНЯ (equip / armor)
-        { id: 'arm_traveler', cat: 'equip', slot: 'armor', rank: 'C', stars: 1, icon: 'arm_traveler', name: 'Плащ путника',     desc: '+2 Защиты (+2 Макс. ОЗ)',          cost: { wood: 2, herb: 2 },              unlock: [],              bonus: { def: 2 } },
-        { id: 'arm_stone',    cat: 'equip', slot: 'armor', rank: 'B', stars: 2, icon: 'arm_stone',    name: 'Каменный панцирь', desc: '+4 Защиты (+4 Макс. ОЗ)',          cost: { stone: 4, bone: 2 },             unlock: ['bone'],        bonus: { def: 4 } },
-        { id: 'arm_iron',     cat: 'equip', slot: 'armor', rank: 'A', stars: 2, icon: 'arm_iron',     name: 'Железные латы',    desc: '+7 Защиты (+7 Макс. ОЗ)',          cost: { iron: 4, coal: 3 },              unlock: ['iron'],        bonus: { def: 7 } },
-        { id: 'arm_ghost',    cat: 'equip', slot: 'armor', rank: 'S', stars: 3, icon: 'arm_ghost',    name: 'Доспех Призрака',  desc: '+10 Защиты (+10 Макс. ОЗ)',        cost: { essence: 4, crystal: 3, iron: 2 },unlock: ['essence', 'crystal'], bonus: { def: 10 } },
+        { id: 'wep_bone',     cat: 'equip', slot: 'weapon', rank: 'C', stars: 1, icon: 'wep_bone',    name: 'Bone Dagger',  desc: '+2 Strength (+2 max HP)',            cost: { wood: 2, bone: 2 },              unlock: ['bone'],        bonus: { str: 2 } },
+        { id: 'wep_iron',     cat: 'equip', slot: 'weapon', rank: 'B', stars: 2, icon: 'wep_iron',    name: 'Iron Cleaver',   desc: '+4 Strength (+4 max HP)',            cost: { iron: 3, coal: 2 },              unlock: ['iron'],        bonus: { str: 4 } },
+        { id: 'wep_hammer',   cat: 'equip', slot: 'weapon', rank: 'A', stars: 2, icon: 'wep_hammer',  name: 'Warhammer',     desc: '+6 Strength (+6 max HP)',            cost: { iron: 4, stone: 3, coal: 2 },    unlock: ['iron', 'coal'],bonus: { str: 6 } },
+        { id: 'wep_crystal',  cat: 'equip', slot: 'weapon', rank: 'A', stars: 3, icon: 'wep_crystal', name: 'Crystal Blade',desc: '+8 Strength (+8 max HP)',           cost: { crystal: 3, iron: 2 },           unlock: ['crystal'],     bonus: { str: 8 } },
+        { id: 'wep_scythe',   cat: 'equip', slot: 'weapon', rank: 'S', stars: 3, icon: 'wep_scythe',  name: 'Abyssal Scythe',      desc: '+11 Strength (+11 max HP)',          cost: { crystal: 4, essence: 4, bone: 3 },unlock: ['essence', 'crystal'], bonus: { str: 11 } },
 
-        // СНАРЯЖЕНИЕ — САПОГИ / ПЛАЩ (equip / boots)
-        { id: 'boot_scout',   cat: 'equip', slot: 'boots', rank: 'C', stars: 1, icon: 'boot_scout',   name: 'Сапоги следопыта', desc: '+2 Скорости (+2 Макс. ОЗ)',        cost: { wood: 2, herb: 2 },              unlock: [],              bonus: { spd: 2 } },
-        { id: 'boot_shadow',  cat: 'equip', slot: 'boots', rank: 'B', stars: 2, icon: 'boot_shadow',  name: 'Сапоги тени',      desc: '+5 Скорости (+5 Макс. ОЗ)',        cost: { essence: 2, bone: 2 },           unlock: ['essence'],     bonus: { spd: 5 } },
-        { id: 'boot_ash',     cat: 'equip', slot: 'boots', rank: 'A', stars: 3, icon: 'boot_ash',     name: 'Крылья пепла',     desc: '+8 Скорости (+8 Макс. ОЗ)',        cost: { coal: 3, essence: 3, crystal: 2 },unlock: ['coal', 'crystal'], bonus: { spd: 8 } },
+        { id: 'arm_traveler', cat: 'equip', slot: 'armor', rank: 'C', stars: 1, icon: 'arm_traveler', name: 'Traveler’s Cloak',     desc: '+2 Defense (+2 max HP)',          cost: { wood: 2, herb: 2 },              unlock: [],              bonus: { def: 2 } },
+        { id: 'arm_stone',    cat: 'equip', slot: 'armor', rank: 'B', stars: 2, icon: 'arm_stone',    name: 'Stoneplate', desc: '+4 Defense (+4 max HP)',          cost: { stone: 4, bone: 2 },             unlock: ['bone'],        bonus: { def: 4 } },
+        { id: 'arm_iron',     cat: 'equip', slot: 'armor', rank: 'A', stars: 2, icon: 'arm_iron',     name: 'Iron Plate',    desc: '+7 Defense (+7 max HP)',          cost: { iron: 4, coal: 3 },              unlock: ['iron'],        bonus: { def: 7 } },
+        { id: 'arm_ghost',    cat: 'equip', slot: 'armor', rank: 'S', stars: 3, icon: 'arm_ghost',    name: 'Wraithplate',  desc: '+10 Defense (+10 max HP)',        cost: { essence: 4, crystal: 3, iron: 2 },unlock: ['essence', 'crystal'], bonus: { def: 10 } },
 
-        // СНАРЯЖЕНИЕ — АРТЕФАКТЫ (equip / artifact)
-        { id: 'art_glove',    cat: 'equip', slot: 'artifact', rank: 'A', stars: 3, icon: 'art_glove', name: 'Перчатка страха',  desc: '-15% получаемого урона · +2 Силы', cost: { iron: 3, bone: 3, essence: 2 },  unlock: ['bone', 'essence'], bonus: { str: 2, dmgRed: 0.15 } },
-        { id: 'art_ring',     cat: 'equip', slot: 'artifact', rank: 'B', stars: 2, icon: 'art_ring',  name: 'Кольцо скорости',  desc: '+4 Скорости (+4 Макс. ОЗ)',        cost: { crystal: 2, iron: 2 },           unlock: ['crystal'],     bonus: { spd: 4 } },
-        { id: 'art_amulet',   cat: 'equip', slot: 'artifact', rank: 'S', stars: 3, icon: 'art_amulet',name: 'Амулет душ',       desc: '+3 ко всем статам (+9 Макс. ОЗ)',  cost: { essence: 4, crystal: 3 },        unlock: ['essence', 'crystal'], bonus: { str: 3, spd: 3, def: 3 } },
+        { id: 'boot_scout',   cat: 'equip', slot: 'boots', rank: 'C', stars: 1, icon: 'boot_scout',   name: 'Scout Boots', desc: '+2 Speed (+2 max HP)',        cost: { wood: 2, herb: 2 },              unlock: [],              bonus: { spd: 2 } },
+        { id: 'boot_shadow',  cat: 'equip', slot: 'boots', rank: 'B', stars: 2, icon: 'boot_shadow',  name: 'Shadowstep Boots',      desc: '+5 Speed (+5 max HP)',        cost: { essence: 2, bone: 2 },           unlock: ['essence'],     bonus: { spd: 5 } },
+        { id: 'boot_ash',     cat: 'equip', slot: 'boots', rank: 'A', stars: 3, icon: 'boot_ash',     name: 'Ashen Wings',     desc: '+8 Speed (+8 max HP)',        cost: { coal: 3, essence: 3, crystal: 2 },unlock: ['coal', 'crystal'], bonus: { spd: 8 } },
 
-        // АЛХИМИЯ (alchemy)
-        { id: 'pot_small',    cat: 'alchemy', rank: 'C', stars: 1, icon: 'pot_small',  name: 'Малое зелье ОЗ',   desc: 'Восстанавливает +8 ОЗ',                     cost: { herb: 2 },                       unlock: [],              effect: { heal: 8 } },
-        { id: 'pot_large',    cat: 'alchemy', rank: 'B', stars: 2, icon: 'pot_large',  name: 'Большое зелье ОЗ', desc: 'Восстанавливает +20 ОЗ',                    cost: { herb: 3, crystal: 1 },           unlock: ['crystal'],     effect: { heal: 20 } },
-        { id: 'scr_sight',    cat: 'alchemy', rank: 'B', stars: 2, icon: 'scr_sight',  name: 'Свиток прозрения', desc: 'Показывает следующий ход врага в КНБ',      cost: { wood: 1, crystal: 1, herb: 1 },  unlock: ['crystal'],     effect: { reveal: true } },
-        { id: 'scr_ash',      cat: 'alchemy', rank: 'B', stars: 2, icon: 'scr_ash',    name: 'Свиток пепла',     desc: 'Прямой урон в бою (Сила + 4)',              cost: { wood: 1, coal: 2 },              unlock: ['coal'],        effect: { dmg: true } },
-        { id: 'scr_shadow',   cat: 'alchemy', rank: 'A', stars: 3, icon: 'scr_shadow', name: 'Свиток тени',      desc: 'Контрудар или 100% побег в бою',            cost: { essence: 2, coal: 1 },           unlock: ['essence'],     effect: { shadow: true } },
-        { id: 'scr_return',   cat: 'alchemy', rank: 'A', stars: 2, icon: 'scr_return', name: 'Свиток возврата',  desc: 'Телепорт к твоему мешку или на (0, 0)',     cost: { essence: 2, wood: 1 },           unlock: ['essence'],     effect: { teleport: true } },
+        { id: 'art_glove',    cat: 'equip', slot: 'artifact', rank: 'A', stars: 3, icon: 'art_glove', name: 'Dread Gauntlet',  desc: 'Take 15% less damage · +2 Strength', cost: { iron: 3, bone: 3, essence: 2 },  unlock: ['bone', 'essence'], bonus: { str: 2, dmgRed: 0.15 } },
+        { id: 'art_ring',     cat: 'equip', slot: 'artifact', rank: 'B', stars: 2, icon: 'art_ring',  name: 'Ring of Haste',  desc: '+4 Speed (+4 max HP)',        cost: { crystal: 2, iron: 2 },           unlock: ['crystal'],     bonus: { spd: 4 } },
+        { id: 'art_amulet',   cat: 'equip', slot: 'artifact', rank: 'S', stars: 3, icon: 'art_amulet',name: 'Soul Amulet',       desc: '+3 to all stats (+9 max HP)',  cost: { essence: 4, crystal: 3 },        unlock: ['essence', 'crystal'], bonus: { str: 3, spd: 3, def: 3 } },
 
-        // ПОСТРОЙКИ / БЛОКИ (build)
-        { id: 'bld_block',    cat: 'build', rank: 'C', stars: 1, icon: 'bld_block',    name: 'Каменная кладка',  desc: '2 тёсаных блока для стен и насыпей', yield: 2,   cost: { stone: 2 },                      unlock: [],              effect: { place: 'block' } },
-        { id: 'bld_board', cat: 'build', rank: 'C', stars: 1, icon: 'bld_board', name: 'Дощатый настил', desc: '3 секции настила из одного бревна', cost: { wood: 1 }, yield: 3, unlock: [], effect: { place: 'block' } },
-        { id: 'bld_brick', cat: 'build', rank: 'B', stars: 2, icon: 'bld_brick', name: 'Обожжённый кирпич', desc: '4 кирпичных блока из глины и угля', cost: { clay: 2, coal: 1 }, yield: 4, unlock: ['clay'], effect: { place: 'block' } },
-        { id: 'bld_glass', cat: 'build', rank: 'A', stars: 3, icon: 'bld_glass', name: 'Рунное стекло', desc: '3 блока из сплава кристалла и обсидиана', cost: { crystal: 1, obsidian: 1 }, yield: 3, unlock: ['obsidian'], effect: { place: 'block' } },
-        { id: 'bld_lantern',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_lantern',  name: 'Фонарный столб',   desc: 'Ставит фонарь, отпугивающий слабых мобов',  cost: { wood: 2, coal: 1 },              unlock: ['coal'],        effect: { place: 'lantern' } },
-        { id: 'bld_barrier',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_barrier',  name: 'Костяной барьер',  desc: 'Преграждает путь героям и мобам',               cost: { bone: 2, wood: 1 },              unlock: ['bone'],        effect: { place: 'barrier' } }
+        { id: 'pot_small',    cat: 'alchemy', rank: 'C', stars: 1, icon: 'pot_small',  name: 'Minor Healing Potion',   desc: 'Restores 8 HP',                     cost: { herb: 2 },                       unlock: [],              effect: { heal: 8 } },
+        { id: 'pot_large',    cat: 'alchemy', rank: 'B', stars: 2, icon: 'pot_large',  name: 'Greater Healing Potion', desc: 'Restores 20 HP',                    cost: { herb: 3, crystal: 1 },           unlock: ['crystal'],     effect: { heal: 20 } },
+        { id: 'scr_sight',    cat: 'alchemy', rank: 'B', stars: 2, icon: 'scr_sight',  name: 'Scroll of Foresight', desc: 'Reveals the enemy’s next move',      cost: { wood: 1, crystal: 1, herb: 1 },  unlock: ['crystal'],     effect: { reveal: true } },
+        { id: 'scr_ash',      cat: 'alchemy', rank: 'B', stars: 2, icon: 'scr_ash',    name: 'Scroll of Ash',     desc: 'Deals direct damage in battle (Strength + 4)',              cost: { wood: 1, coal: 2 },              unlock: ['coal'],        effect: { dmg: true } },
+        { id: 'scr_shadow',   cat: 'alchemy', rank: 'A', stars: 3, icon: 'scr_shadow', name: 'Scroll of Shadow',      desc: 'Counters a strike or guarantees escape',            cost: { essence: 2, coal: 1 },           unlock: ['essence'],     effect: { shadow: true } },
+        { id: 'scr_return',   cat: 'alchemy', rank: 'A', stars: 2, icon: 'scr_return', name: 'Scroll of Return',  desc: 'Returns you to your lost bag or to (0, 0)',     cost: { essence: 2, wood: 1 },           unlock: ['essence'],     effect: { teleport: true } },
+
+        { id: 'bld_block',    cat: 'build', rank: 'C', stars: 1, icon: 'bld_block',    name: 'Dressed Stone',  desc: '2 blocks of cut stone for walls and embankments', yield: 2,   cost: { stone: 2 },                      unlock: [],              effect: { place: 'block' } },
+        { id: 'bld_board', cat: 'build', rank: 'C', stars: 1, icon: 'bld_board', name: 'Wooden Decking', desc: '3 decking blocks from 1 wood', cost: { wood: 1 }, yield: 3, unlock: [], effect: { place: 'block' } },
+        { id: 'bld_brick', cat: 'build', rank: 'B', stars: 2, icon: 'bld_brick', name: 'Fired Brick', desc: '4 brick blocks from clay and coal', cost: { clay: 2, coal: 1 }, yield: 4, unlock: ['clay'], effect: { place: 'block' } },
+        { id: 'bld_glass', cat: 'build', rank: 'A', stars: 3, icon: 'bld_glass', name: 'Runeglass', desc: '3 blocks fused from crystal and obsidian', cost: { crystal: 1, obsidian: 1 }, yield: 3, unlock: ['obsidian'], effect: { place: 'block' } },
+        { id: 'bld_lantern',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_lantern',  name: 'Lamppost',   desc: 'Places a lamp that wards off lesser creatures',  cost: { wood: 2, coal: 1 },              unlock: ['coal'],        effect: { place: 'lantern' } },
+        { id: 'bld_barrier',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_barrier',  name: 'Bone Barricade',  desc: 'Blocks players and creatures',               cost: { bone: 2, wood: 1 },              unlock: ['bone'],        effect: { place: 'barrier' } }
       ];
 
       function getRecipe(id) { return RECIPES.find(r => r.id === id); }
 
       // =========================================================================
-      // 5. СОСТОЯНИЕ ИГРОКА, ПРОГРЕССИВНЫЙ КРАФТ И МЕШКИ ЛУТА
+
       // =========================================================================
       const player = {
         x: 0, y: 0,
@@ -1090,7 +1070,6 @@
       const unlockedRecipes = new Set();
       let hasNewBlueprint = false;
 
-      // Мешки павших на карте: { id, owner, x, y, resources, items, ownedEquip, equipped }
       const lootBags = [];
 
       function checkRecipeUnlocks(silent = false) {
@@ -1103,7 +1082,7 @@
             newlyUnlocked++;
             if (!silent) {
               hasNewBlueprint = true;
-              showToast(`Открыт новый чертёж: ${rec.name}`);
+              showToast(`Blueprint unlocked: ${rec.name}`);
             }
           }
         }
@@ -1153,7 +1132,7 @@
           player.level++;
           player.statPoints += 5;
           player.xpNext = Math.round(player.xpNext * 1.45 + 15);
-          showToast(`Новый уровень ${player.level}! +5 очков характеристик`);
+          showToast(`Level ${player.level} reached! +5 stat points`);
         }
         updateTopHUD();
         if (activeDrawer === 'hero') renderDrawerContent();
@@ -1172,7 +1151,6 @@
         renderDrawerContent();
       }
 
-      // Сброс всего инвентаря в мешок на клетке поражения
       function dropAllPlayerLoot(dx, dy) {
         const resCopy = {};
         let hasAnything = false;
@@ -1198,7 +1176,7 @@
 
         const bag = {
           id: Date.now() + Math.random(),
-          owner: 'Призрак',
+          owner: 'Ghost',
           isPlayerBag: true,
           x: dx, y: dy,
           resources: resCopy,
@@ -1225,7 +1203,7 @@
         }
         const st = getPlayerStats();
         player.hp = Math.min(st.maxHp, player.hp);
-        showToast('Вы вернули свой мешок со всем снаряжением!');
+        showToast('You recovered your bag and all your gear.');
         updateTopHUD();
         closeTileSheet();
       }
@@ -1233,7 +1211,7 @@
       function getLootBagAt(x, y) { return lootBags.find(b => b.x === x && b.y === y); }
 
       // =========================================================================
-      // 6. МИР, ПРОЦЕДУРНАЯ ГЕНЕРАЦИЯ, САМОВОССТАНОВЛЕНИЕ И ТЕРРАФОРМИНГ
+
       // =========================================================================
       const tileCache = new Map();
       const discoveredBiomes = new Set();
@@ -1378,7 +1356,7 @@
             Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y)) > 1) return;
         const now = performance.now();
         if (tile.prop.depletedUntil > now) {
-          showToast('Ресурс ещё восстанавливается');
+          showToast('This resource is still regrowing.');
           return;
         }
         const info = PROP_INFO[tile.prop.type];
@@ -1388,7 +1366,7 @@
         const amt = info.amt + toolBonus;
         addResource(info.res, amt);
         tile.modified = true;
-        tile.prop.depletedUntil = now + (45000 + Math.floor(Math.random() * 30000)); // 45-75 сек самовосстановление
+        tile.prop.depletedUntil = now + (45000 + Math.floor(Math.random() * 30000)); // Regrows in 45–75 seconds
         grantXP(3);
 
         const pos = tileToWorldCenter(tile.x, tile.y, tile.elev);
@@ -1422,7 +1400,7 @@
         mobs.push(enemy);
         startCombat(enemy,true);
         if (!combat.active) mobs.splice(mobs.indexOf(enemy),1);
-        else showToast('Из Рогатой арки выскочил Шелестень!');
+        else showToast('A Shroudwight springs from the Horned Arch!');
       }
 
       function mayEditTerrain(tile, underfoot = false) {
@@ -1468,13 +1446,13 @@
           if (reward) addResource(info.res, info.amt);
           tile.modified = true;
           tile.prop = null;
-          finishTerrainAction(tile, reward ? '+' + info.amt + ' ' + RESOURCES[info.res].name : 'Расчищено');
+          finishTerrainAction(tile, reward ? '+' + info.amt + ' ' + RESOURCES[info.res].name : 'Tile cleared');
           return;
         }
         if (tile.elev <= TinymistTerrain.minElevation) return;
         const {id, tier} = TinymistTerrain.layerAt(tile, 0, hash2D);
         if (getPlayerToolTier() < tier) {
-          showToast('Нужен инструмент · ' + TinymistTerrain.tools[tier]);
+          showToast('Tool needed · ' + TinymistTerrain.tools[tier]);
           return;
         }
         const col = editColumn(tile);
@@ -1512,24 +1490,24 @@
       }
 
       // =========================================================================
-      // 7. СУЩНОСТИ МИРА (МОБЫ И ТЕНИ-ИГРОКИ, ОХОТЯЩИЕСЯ ЗА МЕШКАМИ ЛУТА)
+
       // =========================================================================
       const MOB_TEMPLATES = [
-        { species:0, name: 'Жарокрыл', aggro: true, color: '#e26a3d', drop: 'coal' },
-        { species:1, name: 'Синетень', aggro: false, color: '#6fb9ed', drop: 'herb' },
-        { species:2, name: 'Листвокост', aggro: true, color: '#a7aa65', drop: 'bone' },
-        { species:3, name: 'Корнеголем', aggro: false, color: '#927349', drop: 'crystal' },
-        { species:4, name: 'Углеглаз', aggro: true, color: '#d44a46', drop: 'essence' }
+        { species:0, name: 'Emberwing', aggro: true, color: '#e26a3d', drop: 'coal' },
+        { species:1, name: 'Blueshade', aggro: false, color: '#6fb9ed', drop: 'herb' },
+        { species:2, name: 'Briarbone', aggro: true, color: '#a7aa65', drop: 'bone' },
+        { species:3, name: 'Root Golem', aggro: false, color: '#927349', drop: 'crystal' },
+        { species:4, name: 'Cindereye', aggro: true, color: '#d44a46', drop: 'essence' }
       ];
 
-      const MSHARIK = { species:5, name:'Мшарик', aggro:false, color:'#4a3952', drop:'herb' };
-      const CLOVERHORN = { species:6, name:'Клеверорог', aggro:false, color:'#d4a36a', drop:'herb' };
-      const KAMNEROG = { species:8, name:'Камнерог', aggro:false, color:'#a69b83', drop:'stone' };
-      const BAMBOO_PANDA = { species:9, name:'Бамбуковая панда', aggro:false, color:'#7fb66b', drop:'herb' };
-      const SHELESTEN = { species:7, name: 'Шелестень', aggro:false, color:'#d7c6a5', drop:'bone' };
-      const TLENYSH = { species:10, name:'Тленыш', aggro:true, color:'#a1b65c', drop:'bone' };
-      const FLINT = { species:11, name:'Кремнезуб', aggro:true, color:'#aa7356', drop:'stone' };
-      const MARSH_FLY = { species:12, name:'Жаломуха', aggro:true, color:'#91bc56', drop:'herb' };
+      const MSHARIK = { species:5, name:'Mossling', aggro:false, color:'#4a3952', drop:'herb' };
+      const CLOVERHORN = { species:6, name:'Cloverhorn', aggro:false, color:'#d4a36a', drop:'herb' };
+      const KAMNEROG = { species:8, name:'Stonehorn', aggro:false, color:'#a69b83', drop:'stone' };
+      const BAMBOO_PANDA = { species:9, name:'Bamboo Panda', aggro:false, color:'#7fb66b', drop:'herb' };
+      const SHELESTEN = { species:7, name: 'Shroudwight', aggro:false, color:'#d7c6a5', drop:'bone' };
+      const TLENYSH = { species:10, name:'Rotling', aggro:true, color:'#a1b65c', drop:'bone' };
+      const FLINT = { species:11, name:'Flintfang', aggro:true, color:'#aa7356', drop:'stone' };
+      const MARSH_FLY = { species:12, name:'Stingfly', aggro:true, color:'#91bc56', drop:'herb' };
       const shelestenRuins = tile => [3,20,21,23].includes(tile.biome.id);
       const cloverField = tile => tile.elev>0 && (tile.biome.id===12 || (tile.elev===1 && tile.biome.id===3));
       const SHADOW_NAMES = ['Vex', 'Kael', 'Nyx', 'Mora', 'Sable', 'Dusk', 'Orin'];
@@ -1636,11 +1614,11 @@
       }
 
       // =========================================================================
-      // 8. БОЁВКА КНБ (С УЧЁТОМ АРТЕФАКТОВ И ПОТЕРИ ЛУТА)
+
       // =========================================================================
       const roundTimeMs = 10000;
       const combat = { active: false, enemy: null };
-      const RPS_NAMES = { rock: 'Камень', scissors: 'Ножницы', paper: 'Бумага' };
+      const RPS_NAMES = { rock: 'Rock', scissors: 'Scissors', paper: 'Paper' };
       const RPS_COUNTER = { rock: 'paper', paper: 'scissors', scissors: 'rock' };
       const RPS_LIST = Object.keys(RPS_NAMES);
       let visibleBattle = null, dismissedBattle = null, onlineBattlePending = false;
@@ -1658,7 +1636,7 @@
 
       function extraMoves(allowed) {
         return allowed.filter(id => !RPS_NAMES[id]).map(id => ({
-          id, label: id === 'flee' ? 'Побег' : getRecipe(id)?.name || id
+          id, label: id === 'flee' ? 'Flee' : getRecipe(id)?.name || id
         }));
       }
 
@@ -1670,7 +1648,7 @@
         visibleBattle = state;
         battlePanel.update(state && {
           ...state,
-          player: { ...getPlayerStats(), name: player.name || 'Призрак', hp: player.hp,
+          player: { ...getPlayerStats(), name: player.name || 'Ghost', hp: player.hp,
             level: player.level, kind: 'player', equipped: player.equipped, ...state.player },
           moves: extraMoves(state.allowed || []),
           busy: onlineBattlePending
@@ -1697,6 +1675,9 @@
         const deadline = state?.deadline && (typeof state.deadline === 'number' ? state.deadline : Date.parse(state.deadline));
         const localDeadline = state?.serverTime && deadline
           ? Date.now() + deadline - state.serverTime : deadline;
+        if (state?.kind === 'pve' && state.opponent) {
+          state = { ...state, opponent: { ...state.opponent, name: TinyMistLegacy.mobName(state.opponent) } };
+        }
         if (state?.result) {
           const outcome = state.result.outcome;
           state = {
@@ -1705,7 +1686,7 @@
             opponent: outcome === 'victory' ? { ...state.opponent, hp: 0 } : state.opponent,
             result: {
               ...state.result,
-              detail: state.result.message || (outcome === 'defeat' ? 'Вы возродились в Дозоре.' : undefined)
+              detail: TinyMistLegacy.copy(state.result.message) || (outcome === 'defeat' ? 'You awoke in Duskwatch.' : undefined)
             }
           };
         }
@@ -1715,12 +1696,12 @@
       function startCombat(enemy, isAmbush = false) {
         if (battlePanel.isOpen()) return;
         if (isInSettlement(player.x, player.y) || isInSettlement(enemy.x, enemy.y)) {
-          if (!isAmbush) showToast('Бой возможен только за воротами Дозора');
+          if (!isAmbush) showToast('You can only fight beyond Duskwatch’s gates.');
           return;
         }
         const dx = enemy.x - player.x, dy = enemy.y - player.y;
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1 || !canStep(getTile(player.x, player.y), dx, dy)) {
-          if (!isAmbush) showToast('Для боя подойдите к противнику вплотную');
+          if (!isAmbush) showToast('Move right up to the creature to fight.');
           return;
         }
         if (online) {
@@ -1786,7 +1767,7 @@
             droppedBag.x = enemy.x; droppedBag.y = enemy.y;
             lootBags.push(droppedBag);
             enemy.carryingLoot = null;
-            result.detail = 'Украденный мешок остался на месте боя.';
+            result.detail = 'The stolen bag is still on the battlefield.';
           }
 
           if (enemy.kind === 'mob') {
@@ -1812,7 +1793,7 @@
             for (const id of bag.ownedEquip) result.loot[id] = 1;
             result.lootMode = 'dropped';
           }
-          result.detail = bag ? 'Вы возродились в Дозоре. Мешок остался на месте гибели.' : 'Вы возродились в Дозоре.';
+          result.detail = bag ? 'You awoke in Duskwatch. Your bag is where you fell.' : 'You awoke in Duskwatch.';
           player.x = player.y = player.renderX = player.renderY = 0;
           player.renderElev = getTile(0, 0).elev;
           stopPath();
@@ -1842,7 +1823,7 @@
             entry.won = false;
             player.hp -= entry.damage;
           }
-          entry.message = fled ? 'Вы скрылись в тумане.' : 'Противник сорвал побег.';
+          entry.message = fled ? 'You slipped away into the mist.' : 'Your opponent cut off your escape.';
         } else if (RPS_NAMES[move]) {
           entry.theirs = combat.nextEnemyMove || pickEnemyMove();
           combat.nextEnemyMove = AtlasActors.nextCreatureMove(e,entry.theirs) || pickEnemyMove();
@@ -1854,7 +1835,7 @@
               combat.shadowShield = false;
               entry.won = true;
               entry.damage = Math.max(2, Math.round(pSt.str * 0.6));
-              entry.message = 'Свиток тени отразил удар.';
+              entry.message = 'The Scroll of Shadow turned aside the blow.';
             } else {
               entry.damage = localStrike(e, pSt, true);
             }
@@ -1866,17 +1847,17 @@
           if (rec.effect.heal) {
             const healed = Math.min(pSt.maxHp - player.hp, rec.effect.heal);
             player.hp += healed;
-            entry.message = `Восстановлено ${healed} ОЗ.`;
+            entry.message = `Restored ${healed} HP.`;
           } else if (move === 'scr_sight') {
             combat.revealedMove = combat.nextEnemyMove;
-            entry.message = `Свиток прозрения раскрыл следующий ход: ${RPS_NAMES[combat.revealedMove]}.`;
+            entry.message = `The Scroll of Foresight revealed the next move: ${RPS_NAMES[combat.revealedMove]}.`;
           } else if (move === 'scr_ash') {
             entry.won = true;
             entry.damage = Math.max(4, Math.round(pSt.str * 0.9 + 4));
-            entry.message = 'Свиток пепла обжёг противника.';
+            entry.message = 'The Scroll of Ash scorched your opponent.';
           } else if (move === 'scr_shadow') {
             combat.shadowShield = true;
-            entry.message = 'Свиток тени готов отразить следующий удар.';
+            entry.message = 'The Scroll of Shadow will turn aside the next blow.';
           }
         }
         if (move !== 'flee' && entry.damage) {
@@ -1902,7 +1883,7 @@
       }
 
       // =========================================================================
-      // 9. 8-НАПРАВЛЕННЫЙ A* И ПЕРЕДВИЖЕНИЕ ПРИЗРАКА
+
       // =========================================================================
       function findPath8(sx, sy, gx, gy, stopAdjacent = false) {
         if (sx === gx && sy === gy) return [];
@@ -1980,7 +1961,6 @@
         player.x = nx; player.y = ny;
         revealAround(player.x, player.y, REVEAL_RADIUS);
 
-        // Автоподбор своего мешка при наступании
         const bag = getLootBagAt(nx, ny);
         if (bag) pickupLootBag(bag);
 
@@ -1989,7 +1969,7 @@
       }
 
       // =========================================================================
-      // 10. ЧИСТЫЙ ВЕКТОРНЫЙ РЕНДЕР МИРА, МЕШКОВ ЛУТА, ПРИЗРАКА И СУЩНОСТЕЙ
+
       // =========================================================================
       function emitSmokePuff(wx, wy, vx, vy, isShadow = false) {
         smokeTrail.push({
@@ -2011,7 +1991,6 @@
         c.save();
         c.lineJoin = 'round'; c.lineCap = 'round';
 
-        // Истощённое состояние (пень / осыпавшаяся порода / росток)
         if (depleted) {
           c.fillStyle = 'rgba(9, 11, 13, 0.35)';
           c.beginPath(); c.ellipse(cx, cy + 2, 8, 3, 0, 0, Math.PI * 2); c.fill();
@@ -2159,7 +2138,6 @@
         c.fillStyle = glow;
         c.beginPath(); c.arc(bc.x, bc.y - 2, 20, 0, Math.PI * 2); c.fill();
 
-        // Мешок с жирной тушевой обводкой
         c.fillStyle = '#8a6240'; c.strokeStyle = INK; c.lineWidth = 2;
         c.beginPath();
         c.moveTo(bc.x - 5, bc.y - 9); c.lineTo(bc.x + 5, bc.y - 9);
@@ -2168,7 +2146,6 @@
         c.quadraticCurveTo(bc.x - 11, bc.y - 2, bc.x - 5, bc.y - 9);
         c.closePath(); c.fill(); c.stroke();
 
-        // Перевязка и мини-череп
         c.strokeStyle = '#f4c96b'; c.lineWidth = 1.8;
         c.beginPath(); c.moveTo(bc.x - 5, bc.y - 7); c.lineTo(bc.x + 5, bc.y - 7); c.stroke();
         c.fillStyle = '#ede9df';
@@ -2176,7 +2153,7 @@
 
         c.font = '700 8px ui-monospace, monospace'; c.textAlign = 'center';
         c.fillStyle = '#f4c96b';
-        c.fillText(`Мешок`, bc.x, bc.y - 13);
+        c.fillText(`Loot bag`, bc.x, bc.y - 13);
         c.restore();
       }
 
@@ -2409,7 +2386,7 @@
       }
 
       // =========================================================================
-      // 11. КАМЕРА, ИИ АГРЕССИИ/ЛУТАНИЯ МЕШКОВ И ГЛАВНЫЙ ЦИКЛ
+
       // =========================================================================
       const canvas = document.getElementById('worldCanvas');
       const ctx = canvas.getContext('2d');
@@ -2465,7 +2442,6 @@
 
         if (battlePanel.isOpen()) return;
 
-        // Тени замечают мешки лута в радиусе 6 клеток и летят забрать их!
         let targetBag = null;
         if (ent.kind === 'shadow' && !ent.carryingLoot && lootBags.length > 0) {
           for (const b of lootBags) {
@@ -2476,7 +2452,7 @@
             if (idx >= 0) lootBags.splice(idx, 1);
             ent.carryingLoot = targetBag;
             ent.str += 2; ent.def += 2; ent.maxHp += 4; ent.hp = ent.maxHp;
-            showToast(`Тень ${ent.name} подобрала твой мешок! Победи её, чтобы вернуть лут!`);
+            showToast(`${ent.name} stole your bag. Defeat the shade to recover it!`);
             updateTopHUD();
           }
         }
@@ -2485,7 +2461,6 @@
         const cheb = Math.max(Math.abs(ent.x - player.x), Math.abs(ent.y - player.y));
         const pTile = getTile(player.x, player.y);
 
-        // Фонарный столб отпугивает слабых мобов (Ур. 1-2)
         const nearLantern = ent.kind === 'mob' && ent.level <= 2 &&
           [getTile(ent.x, ent.y), getTile(ent.x+1, ent.y), getTile(ent.x-1, ent.y), getTile(ent.x, ent.y+1), getTile(ent.x, ent.y-1)]
             .some(nt => nt.prop && nt.prop.type === 'lanternpost' && nt.prop.playerBuilt);
@@ -2559,8 +2534,8 @@
         const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
         document.getElementById('compassArrow').style.transform = `rotate(${angleDeg}deg)`;
         document.getElementById('compassText').textContent = thief
-          ? `Вор ${thief.name}: ${dist} кл.`
-          : `Твой мешок: ${dist} кл.`;
+          ? `${thief.name} has your bag · ${dist} tile${dist === 1 ? '' : 's'} away`
+          : `Your bag · ${dist} tile${dist === 1 ? '' : 's'} away`;
       }
 
       document.getElementById('compassPill').addEventListener('click', () => {
@@ -2588,7 +2563,7 @@
           if (sec !== hudRegenLastSec) {
             hudRegenLastSec = sec;
             const el = document.getElementById('hudRegen');
-            el.style.display = 'inline'; el.textContent = `+1 ♥ ${sec}с`;
+            el.style.display = 'inline'; el.textContent = `+1 ♥ ${sec}s`;
           }
         } else {
           player.regenTimer = 60;
@@ -2782,7 +2757,7 @@
       }
 
       // =========================================================================
-      // 12. UI: HUD, ИНСПЕКТОР КЛЕТКИ (С ТЕРРАФОРМИНГОМ), PAPER-DOLL ГЕРОЙ, КРАФТ
+
       // =========================================================================
       function showToast(msg) {
         const wrap = document.getElementById('toastWrap');
@@ -2798,12 +2773,12 @@
         document.getElementById('hudBiomeDot').style.background = t.biome.top;
         const safe = isInSettlement(t.x, t.y);
         document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : t.biome.name;
-        const location = safe ? 'Под защитой стен' : `${player.x}, ${player.y} · H${t.elev}`;
-        document.getElementById('hudCoords').textContent = online ? `${location} · Рядом: ${nearbyPlayers.size}` : location;
+        const location = safe ? 'Safe within the walls' : `${player.x}, ${player.y} · H${t.elev}`;
+        document.getElementById('hudCoords').textContent = online ? `${location} · Nearby: ${nearbyPlayers.size}` : location;
         document.getElementById('murderBadge').hidden = !player.murder;
         document.getElementById('hudHpText').textContent = `${player.hp}/${st.maxHp}`;
         document.getElementById('hudHpFill').style.width = `${Math.max(0, (player.hp / st.maxHp) * 100)}%`;
-        document.getElementById('hudLvlText').textContent = `Ур.${player.level}`;
+        document.getElementById('hudLvlText').textContent = `Lv. ${player.level}`;
         document.getElementById('hudXpFill').style.width = `${Math.min(100, (player.xp / player.xpNext) * 100)}%`;
 
         const hBadge = document.getElementById('heroBadge');
@@ -2831,8 +2806,8 @@
 
       function showTerrainActions(actions, tile, distance) {
         if (TinymistVillage.terrainProtected(tile.x, tile.y)) {
-          const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Дорога Дозора' : 'Подход к Дозору';
-          document.getElementById('sheetSub').textContent += ' · ' + label + ' · Копать и строить нельзя';
+          const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Watch Road' : 'Duskwatch Approach';
+          document.getElementById('sheetSub').textContent += ' · ' + label + ' · No digging or building';
           return;
         }
         const geo = TinymistTerrain;
@@ -2842,15 +2817,15 @@
         const floorName = geo.materials[layer.id].name;
         const sub = document.getElementById('sheetSub');
         const depth = tile.terrain?.dug || 0;
-        sub.textContent += ` · Пласт ${depth} · ${bottom ? 'Коренная порода' : floorName}`;
-        if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Коренная порода' : geo.materials[nextLayer.id].name);
-        if (tile.flooded) sub.textContent += ' · Затоплено';
+        sub.textContent += ` · Layer ${depth} · ${bottom ? 'Bedrock' : floorName}`;
+        if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
+        if (tile.flooded) sub.textContent += ' · Flooded';
         else if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
-          TinymistTerrain.grassGrowth(tile) === 1 ? ' · Заросло травой' : ' · Зарастает травой';
+          TinymistTerrain.grassGrowth(tile) === 1 ? ' · Grass cover' : ' · Grass growing';
         if (distance > 1) {
           const path = findPath8(player.x, player.y, tile.x, tile.y, true);
           if (path.length > 0) {
-            addTileAction(actions, 'Подойти к краю', 'btn-ghost', () => {
+            addTileAction(actions, 'Move to the edge', 'btn-ghost', () => {
               player.pathQueue = path; player.pendingAction = { type: 'inspect', tile };
               player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
             });
@@ -2859,8 +2834,8 @@
         }
         if (!bottom || tile.prop) {
           const canMine = !!tile.prop || getPlayerToolTier() >= layer.tier;
-          const action = tile.prop ? (tile.prop.playerBuilt ? 'Разобрать' : 'Расчистить') : 'Копать';
-          const button = addTileAction(actions, canMine ? action : 'Требуется · ' + geo.tools[layer.tier],
+          const action = tile.prop ? (tile.prop.playerBuilt ? 'Dismantle' : 'Clear') : 'Dig';
+          const button = addTileAction(actions, canMine ? action : 'Requires · ' + geo.tools[layer.tier],
             'btn-mint', () => breakBlock(tile));
           button.disabled = !canMine;
         }
@@ -2870,19 +2845,19 @@
           const group = document.createElement('div');
           group.className = 'build-controls';
           const select = document.createElement('select');
-          select.setAttribute('aria-label', 'Материал для строительства');
+          select.setAttribute('aria-label', 'Building material');
           for (const id of available) {
             select.add(new Option(geo.materials[id].name + ' ×' + materialBag(id)[id], id));
           }
           select.value = available.includes(selectedMaterial) ? selectedMaterial : available[0];
           select.onchange = () => { selectedMaterial = select.value; };
           group.appendChild(select);
-          addTileAction(group, 'Поставить', 'btn-amber', () => placeBlockOnTile(tile, select.value));
+          addTileAction(group, 'Place', 'btn-amber', () => placeBlockOnTile(tile, select.value));
           actions.appendChild(group);
         }
         if (!isTileWater(tile)) {
-          if (player.items.bld_lantern > 0) addTileAction(actions, 'Фонарь', 'btn-ghost', () => placePropOnTile(tile, 'bld_lantern', 'lanternpost', 'Фонарь установлен'));
-          if (player.items.bld_barrier > 0) addTileAction(actions, 'Барьер', 'btn-ghost', () => placePropOnTile(tile, 'bld_barrier', 'barrier', 'Барьер установлен'));
+          if (player.items.bld_lantern > 0) addTileAction(actions, 'Lamp', 'btn-ghost', () => placePropOnTile(tile, 'bld_lantern', 'lanternpost', 'Lamp placed'));
+          if (player.items.bld_barrier > 0) addTileAction(actions, 'Barricade', 'btn-ghost', () => placePropOnTile(tile, 'bld_barrier', 'barrier', 'Barricade placed'));
         }
       }
 
@@ -2902,17 +2877,17 @@
         const bag = getLootBagAt(tile.x, tile.y);
 
         if (bag && !(ent?.kind === 'player' && inspectedPeer === ent.id)) {
-          document.getElementById('sheetTitle').textContent = `Мешок павшего (${bag.owner})`;
-          badge.className = 'pill-tag gold'; badge.textContent = 'Лут';
-          document.getElementById('sheetSub').textContent = `Все утерянные ресурсы и снаряжение · ${tile.x}, ${tile.y}`;
+          document.getElementById('sheetTitle').textContent = `Lost bag (${bag.owner})`;
+          badge.className = 'pill-tag gold'; badge.textContent = 'Loot';
+          document.getElementById('sheetSub').textContent = `Lost materials and gear · ${tile.x}, ${tile.y}`;
           const btn = document.createElement('button');
           btn.className = 'btn btn-amber';
           if (cheb <= 1) {
-            btn.textContent = 'Забрать всё добро';
+            btn.textContent = 'Take all';
             btn.onclick = () => pickupLootBag(bag);
           } else {
             const path = findPath8(player.x, player.y, tile.x, tile.y, !!online);
-            btn.textContent = path.length > 0 ? 'Лететь к мешку' : 'Недосягаемо';
+            btn.textContent = path.length > 0 ? 'Fly to bag' : 'Out of reach';
             btn.disabled = path.length === 0;
             btn.onclick = () => {
               player.pathQueue = path;
@@ -2924,45 +2899,45 @@
         } else if (ent?.kind === 'player') {
           inspectedPeer = ent.id;
           document.getElementById('sheetTitle').textContent = ent.name;
-          badge.textContent = ent.murder ? 'Murder' : 'Игрок';
+          badge.textContent = ent.murder ? 'Murder' : 'Player';
           badge.classList.toggle('hostile', !!ent.murder);
-          document.getElementById('sheetSub').textContent = `Уровень ${ent.level} · ♥ ${ent.hp}/${ent.maxHp} · ${tile.x}, ${tile.y}`;
+          document.getElementById('sheetSub').textContent = `Level ${ent.level} · ♥ ${ent.hp}/${ent.maxHp} · ${tile.x}, ${tile.y}`;
           const reachable = cheb === 0 || (cheb === 1 && canStep(curTile, tile.x-player.x, tile.y-player.y));
           const protectedByTown = isInSettlement(tile.x, tile.y) || isInSettlement(player.x, player.y);
           const act = (action, args) => {
-            if (!online.send(action, args)) showToast('Дождитесь предыдущего действия');
+            if (!online.send(action, args)) showToast('Wait for your last action to finish.');
           };
-          addTileAction(actions, 'Осмотреть', 'btn-primary', () => openDrawer('profile', ent.id));
-          addTileAction(actions, 'Торговать', 'btn-mint', () => act('trade_invite', { target: ent.id })).disabled = !reachable;
-          addTileAction(actions, 'Напасть', 'btn-danger', () => act('attack', { id: ent.id })).disabled = !reachable || protectedByTown;
-          addTileAction(actions, 'Написать', 'btn-primary', () => interactions.write(ent));
-          addTileAction(actions, 'Ткнуть', 'btn-ghost', () => act('poke', { id: ent.id })).disabled = !reachable;
+          addTileAction(actions, 'Inspect', 'btn-primary', () => openDrawer('profile', ent.id));
+          addTileAction(actions, 'Trade', 'btn-mint', () => act('trade_invite', { target: ent.id })).disabled = !reachable;
+          addTileAction(actions, 'Attack', 'btn-danger', () => act('attack', { id: ent.id })).disabled = !reachable || protectedByTown;
+          addTileAction(actions, 'Message', 'btn-primary', () => interactions.write(ent));
+          addTileAction(actions, 'Nudge', 'btn-ghost', () => act('poke', { id: ent.id })).disabled = !reachable;
           const hints = [];
-          if (!reachable) hints.push('Для обмена, толчка или боя подлетите вплотную.');
-          if (protectedByTown) hints.push('Дозор защищает от нападения.');
+          if (!reachable) hints.push('Move next to the player to trade, nudge, or attack.');
+          if (protectedByTown) hints.push('Duskwatch protects you from attacks.');
           if (hints.length) {
             lore.textContent = hints.join(' ');
             lore.classList.add('show');
           }
           if (cheb > 0) {
             const path = findPath8(player.x, player.y, tile.x, tile.y);
-            if (path.length) addTileAction(actions, 'Лететь сюда', 'btn-ghost', () => flyAlongPath(path));
+            if (path.length) addTileAction(actions, 'Fly here', 'btn-ghost', () => flyAlongPath(path));
           }
         } else if (ent) {
           if (online && ent.kind === 'mob') inspectedMob = ent.id;
-          document.getElementById('sheetTitle').textContent = `${ent.name} · Ур.${ent.level}`;
-          badge.textContent = ent.carryingLoot ? 'С добычей!' : (ent.aggro ? 'Агрессивный' : 'Нейтральный');
+          document.getElementById('sheetTitle').textContent = `${ent.name} · Lv. ${ent.level}`;
+          badge.textContent = ent.carryingLoot ? 'Carrying loot' : (ent.aggro ? 'Hostile' : 'Neutral');
           if (ent.aggro) badge.classList.add('hostile');
           if (ent.carryingLoot) badge.className = 'pill-tag gold';
-          document.getElementById('sheetSub').textContent = `♥ ${ent.hp}/${ent.maxHp} · С:${ent.str} Ск:${ent.spd} З:${ent.def}`;
+          document.getElementById('sheetSub').textContent = `♥ ${ent.hp}/${ent.maxHp} · STR ${ent.str} · SPD ${ent.spd} · DEF ${ent.def}`;
 
           if (!isInSettlement(player.x, player.y) && !isInSettlement(tile.x, tile.y) && cheb === 1 && Math.abs(tile.elev - curTile.elev) <= 1) {
-            addTileAction(actions, 'Напасть', 'btn-danger', () => startCombat(ent));
+            addTileAction(actions, 'Attack', 'btn-danger', () => startCombat(ent));
           } else {
             const path = findPath8(player.x, player.y, tile.x, tile.y, true);
             if (path.length > 0) {
               const btn = document.createElement('button');
-              btn.className = 'btn btn-primary'; btn.textContent = 'Подлететь к цели';
+              btn.className = 'btn btn-primary'; btn.textContent = 'Approach';
               btn.onclick = () => { player.pathQueue = path; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
               actions.appendChild(btn);
             }
@@ -2974,47 +2949,47 @@
           document.getElementById('sheetTitle').textContent = info.title;
           document.getElementById('sheetSub').textContent = `${tile.biome.name} · ${tile.x}, ${tile.y}`;
           resBadge.style.display = 'inline';
-          resBadge.textContent = remSec > 0 ? `Восст. ${remSec}с` : `+${info.amt + getPlayerToolTier()} ${RESOURCES[info.res].name}`;
+          resBadge.textContent = remSec > 0 ? `Regrows in ${remSec}s` : `+${info.amt + getPlayerToolTier()} ${RESOURCES[info.res].name}`;
           lore.textContent = info.lore; lore.classList.add('show');
 
           if (remSec === 0 && !tile.prop.playerBuilt && !isInSettlement(tile.x, tile.y)) {
             const btn = document.createElement('button');
             btn.className = 'btn btn-mint';
             if (cheb <= 1) {
-              btn.textContent = `Добыть`;
+              btn.textContent = `Gather`;
               btn.onclick = () => harvestTile(tile);
             } else {
               const path = findPath8(player.x, player.y, tile.x, tile.y, true);
-              btn.textContent = path.length > 0 ? 'Подойти и добыть' : 'Недосягаемо';
+              btn.textContent = path.length > 0 ? 'Approach and gather' : 'Out of reach';
               btn.disabled = path.length === 0;
               btn.onclick = () => { player.pathQueue = path; player.pendingAction = { type: 'harvest', tile }; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
             }
             actions.appendChild(btn);
           }
           if (tile.prop.playerBuilt) {
-            resBadge.textContent = 'Постройка';
+            resBadge.textContent = 'Structure';
             lore.classList.remove('show');
           }
         } else {
           const village = isInSettlement(tile.x, tile.y);
           document.getElementById('sheetTitle').textContent = village ?
             (TinymistVillage.labels[tile.settlement] || TinymistVillage.name) :
-            (isTileWater(tile) ? 'Вода' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
-          const location = tile.x === player.x && tile.y === player.y ? 'Вы здесь' :
-            (village ? 'Безопасная зона' : tile.biome.name);
+            (isTileWater(tile) ? 'Water' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
+          const location = tile.x === player.x && tile.y === player.y ? 'You are here' :
+            (village ? 'Safe zone' : tile.biome.name);
           document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${tile.y}`;
-          if (cheb === 0) addTileAction(actions, 'Осмотреть героя', 'btn-primary', () => openDrawer('hero'));
+          if (cheb === 0) addTileAction(actions, 'Inspect character', 'btn-primary', () => openDrawer('hero'));
           if (village && tile.settlement) showSettlementDetails(tile, actions, lore);
           if (cheb > 0 && !TinymistVillage.blocks(tile.settlement)) {
             const path = findPath8(player.x, player.y, tile.x, tile.y);
-            if (path.length) addTileAction(actions, 'Лететь сюда', 'btn-primary', () => flyAlongPath(path));
+            if (path.length) addTileAction(actions, 'Fly here', 'btn-primary', () => flyAlongPath(path));
           }
         }
 
         if (online && ent?.kind === 'player') {
           const others = [...nearbyPlayers.values()].filter(peer => peer.x === tile.x && peer.y === tile.y);
           const showingBag = bag && inspectedPeer !== ent.id;
-          if (bag && !showingBag) addTileAction(actions, 'Осмотреть мешок', 'btn-ghost', () => {
+          if (bag && !showingBag) addTileAction(actions, 'Inspect bag', 'btn-ghost', () => {
             inspectedPeer = null; openTileSheet(tile);
           });
           for (const peer of others) {
@@ -3037,13 +3012,13 @@
         lore.classList.add('show');
         if (kind === 'forge' || kind === 'apothecary') {
           const forge = kind === 'forge';
-          addTileAction(actions, forge ? 'Выковать инструмент' : 'Приготовить зелье', 'btn-amber', () => {
+          addTileAction(actions, forge ? 'Forge a tool' : 'Brew a potion', 'btn-amber', () => {
             craftTab = forge ? 'tool' : 'alchemy';
             openDrawer('craft');
           });
         } else if (kind === 'hall' || kind === 'inn') {
           const hall = kind === 'hall';
-          addTileAction(actions, hall ? 'Открыть атлас' : 'Проверить сумку', 'btn-primary',
+          addTileAction(actions, hall ? 'Open the atlas' : 'Check your bag', 'btn-primary',
             () => openDrawer(hall ? 'atlas' : 'bag'));
         }
       }
@@ -3057,7 +3032,6 @@
       }
       document.getElementById('btnCloseSheet').addEventListener('click', closeTileSheet);
 
-      // Выдвижные панели
       let activeDrawer = null;
       let craftTab = 'tool';
       let viewedProfileId = null, lastViewedProfile = '';
@@ -3109,18 +3083,18 @@
           player.equipped[rec.slot] = rec.id;
           const st = getPlayerStats();
           player.hp = Math.min(st.maxHp, player.hp + 2);
-          showToast(`Скрафчено и надето: ${rec.name}`);
+          showToast(`Crafted and equipped: ${rec.name}`);
         } else {
           player.items[rec.id] = (player.items[rec.id] || 0) + (rec.yield || 1);
-          showToast(`Создано · ${rec.name} ×${rec.yield || 1}`);
+          showToast(`Crafted · ${rec.name} ×${rec.yield || 1}`);
         }
         updateTopHUD();
         renderDrawerContent();
       }
 
       const equipmentSlots = [
-        ['weapon', 'Оружие'], ['armor', 'Броня'], ['boots', 'Сапоги'],
-        ['artifact', 'Артефакт'], ['tool', 'Инструмент']
+        ['weapon', 'Weapon'], ['armor', 'Armor'], ['boots', 'Boots'],
+        ['artifact', 'Artifact'], ['tool', 'Tool']
       ];
       function profileState(actor) {
         return JSON.stringify([actor.name, actor.level, actor.hp, actor.maxHp,
@@ -3133,10 +3107,10 @@
         if (effect.heal) {
           const maxHp = getPlayerStats().maxHp;
           const amount = Math.min(maxHp - player.hp, effect.heal);
-          if (amount <= 0) { showToast('Здоровье уже полное'); return; }
+          if (amount <= 0) { showToast('Already at full health'); return; }
           player.hp += amount;
           player.items[id]--;
-          showToast(`Восстановлено +${amount} ОЗ`);
+          showToast(`Restored ${amount} HP`);
         } else {
           const bag = lootBags.find(b => b.isPlayerBag);
           player.x = bag ? bag.x : 0; player.y = bag ? bag.y : 0;
@@ -3144,7 +3118,7 @@
           player.items[id]--;
           camera.followPlayer = true;
           if (bag) pickupLootBag(bag);
-          showToast(bag ? 'Телепорт прямо к вашему мешку!' : 'Телепорт на стартовую точку (0, 0)');
+          showToast(bag ? 'You returned to your bag.' : 'You returned to the starting point (0, 0).');
           closeDrawer();
         }
         updateTopHUD();
@@ -3163,8 +3137,8 @@
       function describeItem(id) {
         const rec = getRecipe(id);
         const resource = RESOURCES[id];
-        let description = rec?.desc || (resource ? 'Материал для крафта и строительства' : '');
-        if (rec?.toolTier && rec.bonus?.str) description += ` · +${rec.bonus.str} к силе`;
+        let description = rec?.desc || (resource ? 'Material for crafting and building' : '');
+        if (rec?.toolTier && rec.bonus?.str) description += ` · +${rec.bonus.str} Strength`;
         return {
           id, name: rec?.name || resource?.name || id,
           art: getSvgIcon(rec?.icon || id),
@@ -3184,8 +3158,8 @@
           const rec = getRecipe(id);
           if (!rec || count <= 0) continue;
           let action;
-          if (rec.effect?.heal) action = { name: 'Выпить', run: () => useBagItem(rec) };
-          if (rec.effect?.teleport) action = { name: 'Телепорт', run: () => useBagItem(rec) };
+          if (rec.effect?.heal) action = { name: 'Drink', run: () => useBagItem(rec) };
+          if (rec.effect?.teleport) action = { name: 'Use scroll', run: () => useBagItem(rec) };
           contents.push({ ...describeItem(id), count, group: 'supplies', action });
         }
         for (const id of player.ownedEquip) {
@@ -3193,7 +3167,7 @@
           if (!rec) continue;
           const equipped = player.equipped[rec.slot] === id;
           contents.push({ ...describeItem(id), equipped, group: 'gear',
-            action: { name: equipped ? 'Снять' : 'Надеть', run: () => setBagEquipment(rec) } });
+            action: { name: equipped ? 'Unequip' : 'Equip', run: () => setBagEquipment(rec) } });
         }
         return contents;
       }
@@ -3210,8 +3184,8 @@
           if (!actor) { closeDrawer(); return; }
           if (!own) lastViewedProfile = profileState(actor);
           const stats = own ? getPlayerStats() : actor;
-          title.textContent = own && !online ? 'Герой · Призрак' : actor.name;
-          sub.textContent = own ? `Опыт ${player.xp}/${player.xpNext} · Очков развития: ${player.statPoints}` : 'Профиль игрока';
+          title.textContent = own && !online ? 'Character · Ghost' : actor.name;
+          sub.textContent = own ? `XP ${player.xp}/${player.xpNext} · Stat points: ${player.statPoints}` : 'Player profile';
           const equipment = equipmentSlots.map(([slot, label]) => {
             const equipped = actor.equipped?.[slot];
             return equipped ? describeItem(equipped) : { name: label, slot: label, art: getSvgIcon('slot_' + slot) };
@@ -3224,17 +3198,17 @@
             const telegram = document.createElement('a');
             telegram.href = 'https://t.me/tinymist_bot';
             telegram.className = 'telegram-link';
-            telegram.textContent = 'Общий мир · Играть в Telegram ↗';
+            telegram.textContent = 'Shared world · Play in Telegram ↗';
             telegram.target = '_blank';
             telegram.rel = 'noopener noreferrer';
             body.append(telegram);
           }
         } else if (activeDrawer === 'craft') {
-          title.textContent = 'Верстак · Чертежи';
-          sub.textContent = `Открыто чертежей: ${unlockedRecipes.size} / ${RECIPES.length}`;
+          title.textContent = 'Workbench';
+          sub.textContent = `Blueprints unlocked: ${unlockedRecipes.size} / ${RECIPES.length}`;
 
-          body.append(TinymistUI.tabs('Раздел верстака', [
-            ['equip', 'Снаряж.'], ['tool', 'Инструм.'], ['alchemy', 'Алхимия'], ['build', 'Постройки']
+          body.append(TinymistUI.tabs('Workbench category', [
+            ['equip', 'Gear'], ['tool', 'Tools'], ['alchemy', 'Alchemy'], ['build', 'Building']
           ], craftTab, tab => { craftTab = tab; renderDrawerContent(); }));
 
           const list = RECIPES.filter(r => r.cat === craftTab);
@@ -3257,7 +3231,7 @@
                 <div class="recipe-desc">${item.slot ? item.slot + ' · ' : ''}${rec.desc}</div>
                 <div class="recipe-costs">${costsHtml}</div>
               </div>
-              <button class="btn btn-amber" ${ok ? '' : 'disabled'}>${owned ? 'Есть' : 'Крафт'}</button>
+              <button class="btn btn-amber" ${ok ? '' : 'disabled'}>${owned ? 'Owned' : 'Craft'}</button>
             `;
             card.prepend(TinymistUI.itemCard(item));
             card.querySelector('button').addEventListener('click', () => craftItem(rec.id));
@@ -3270,28 +3244,28 @@
             card.className = 'recipe-card comic-card locked';
             card.innerHTML = `
               <div class="recipe-info">
-                <div class="recipe-name">Неизвестный чертёж</div>
-                <div class="recipe-desc">Добудьте ресурс: ${missing || '???'}</div>
+                <div class="recipe-name">Locked blueprint</div>
+                <div class="recipe-desc">Find this material: ${missing || '???'}</div>
               </div>
             `;
-            card.prepend(TinymistUI.itemCard({ name: 'Неизвестный чертёж', rank: rec.rank, art: getSvgIcon('lock', 26) }));
+            card.prepend(TinymistUI.itemCard({ name: 'Locked blueprint', rank: rec.rank, art: getSvgIcon('lock', 26) }));
             body.appendChild(card);
           }
         } else if (activeDrawer === 'bag') {
-          title.textContent = 'Сумка';
+          title.textContent = 'Bag';
           const items = inventoryContents();
-          sub.textContent = 'Занято слотов: ' + items.length;
+          sub.textContent = 'Slots used: ' + items.length;
           body.append(TinymistCharacter.inventory({
             items, filter: bagFilter, selected: selectedBagItem,
             onFilter(filter) { bagFilter = filter; selectedBagItem = null; renderDrawerContent(); },
             onSelect(id) { selectedBagItem = id; },
           }));
         } else if (activeDrawer === 'atlas') {
-          title.textContent = 'Атлас мира';
-          sub.textContent = `Открыто биомов: ${discoveredBiomes.size} / ${BIOMES.length}`;
+          title.textContent = 'World Atlas';
+          sub.textContent = `Biomes discovered: ${discoveredBiomes.size} / ${BIOMES.length}`;
           const guide = document.createElement('p');
           guide.className = 'sheet-lore show';
-          guide.textContent = 'Дороги Дозора ведут через защищённые подходы. За их пределами выберите соседнюю клетку и нажмите «Копать». Добытый материал можно поставить на другой клетке. Чтобы переместиться, дважды коснитесь клетки, нажмите «Лететь сюда» или используйте стрелки.';
+          guide.textContent = 'Follow the roads out of Duskwatch. Once you leave the protected approaches, select an adjacent tile and choose Dig. You can place what you excavate on another tile. To move, double-tap a tile, choose Fly here, or use the arrow keys.';
           body.appendChild(guide);
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
@@ -3300,7 +3274,7 @@
             grid.innerHTML += `<div class="atlas-item ${found ? '' : 'locked'}">
               <div style="display:flex;align-items:center;gap:7px;min-width:0">
                 <span class="biome-dot" style="background:${found ? b.top : '#14181a'}"></span>
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${found ? b.name : 'Неизведано'}</span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${found ? b.name : 'Uncharted'}</span>
               </div>
               <span style="font-size:9.5px;font-family:ui-monospace,monospace;opacity:0.45">#${String(b.id + 1).padStart(2, '0')}</span>
             </div>`;
@@ -3310,7 +3284,7 @@
       }
 
       // =========================================================================
-      // 13. СЕНСОРНОЕ УПРАВЛЕНИЕ И КЛАВИАТУРА
+
       // =========================================================================
       const activePointers = new Map();
       const doubleTapMs = 320;
@@ -3336,7 +3310,7 @@
           inspectedPeer = peer?.id ?? null;
           inspectedMob = null;
           openTileSheet(tile);
-          showToast('До этой клетки нельзя добраться');
+          showToast('You cannot reach that tile.');
           return;
         }
 
@@ -3462,7 +3436,7 @@
       });
 
       // =========================================================================
-      // 14. ЗАПУСК
+
       // =========================================================================
       const SAVE_KEY = 'tinymist.world.v1';
       const savedPlayerFields = ['x', 'y', 'lookX', 'lookY', 'level', 'xp', 'xpNext', 'statPoints',
@@ -3476,7 +3450,7 @@
         try {
           if (localStorage.getItem(SAVE_KEY) !== previousSave) {
             savingEnabled = false;
-            showToast('Мир сохранён в другой вкладке. Перезагрузите страницу, чтобы продолжить с её прогресса.');
+            showToast('Your progress was saved in another tab. Reload this one to continue.');
             return;
           }
           const explored = [], edits = [];
@@ -3503,7 +3477,7 @@
           previousSave = snapshot;
           warnedSaveFailure = false;
         } catch {
-          if (!warnedSaveFailure) showToast('Браузер не смог сохранить мир. Проверьте свободное место и доступ к хранилищу.');
+          if (!warnedSaveFailure) showToast('Your browser could not save the world. Check your storage permissions and free space.');
           warnedSaveFailure = true;
         }
       }
@@ -3549,13 +3523,16 @@
           }
           for (const key of Object.keys(RESOURCES)) player.resources[key] ??= 0;
           for (const key of data.discovered) discoveredResources.add(key);
-          lootBags.push(...data.lootBags);
+          lootBags.push(...data.lootBags.map(bag => ({
+            ...bag, owner: bag.isPlayerBag ? TinyMistLegacy.copy(bag.owner) : bag.owner
+          })));
           shadows.push(...data.shadows);
-          const legacyField = {'Болотный дух':1,'Костяной гончий':2,'Кристальный голем':3};
           mobs.push(...data.mobs.map(mob => {
-            const renamed=MOB_TEMPLATES.find(t => [1,2,3].includes(t.species) && t.species===(mob.species ?? legacyField[mob.name]));
+            const species = TinyMistLegacy.mobId(mob);
+            const renamed = MOB_TEMPLATES.find(t => t.species === species);
             return { homeX: mob.x, homeY: mob.y, ...mob,
-              ...(renamed && {species:renamed.species,name:renamed.name,color:renamed.color}) };
+              ...(species >= 0 && { species, name: TinyMistLegacy.mobName({ ...mob, species }) }),
+              ...(renamed && { color: renamed.color }) };
           }));
           for (let i = mobs.length; i < 10; i++) spawnSingleMob(player.x, player.y, 13, 5);
           if (data.duel) {
@@ -3578,7 +3555,7 @@
           return true;
         } catch {
           savingEnabled = false;
-          showToast('Не удалось открыть сохранение. Игру можно продолжить во временном мире.');
+          showToast('Your save could not be opened. You can still play in a temporary world.');
           return false;
         }
       }
@@ -3587,7 +3564,7 @@
         if (!online && !restoreWorld()) {
           revealAround(0, 0, INITIAL_RADIUS);
           spawnEntities();
-          if (savingEnabled) showToast('За южными воротами есть пруд. Выберите клетку, чтобы осмотреть её.');
+          if (savingEnabled) showToast('There is a pond beyond the south gate. Select a tile to inspect it.');
         }
         checkRecipeUnlocks(true);
         const startTile = getTile(player.x, player.y);
@@ -3664,7 +3641,7 @@
           const mob = previous.get(id) || {};
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
-          Object.assign(mob, snapshot, { id,
+          Object.assign(mob, snapshot, { id, name: TinyMistLegacy.mobName(snapshot),
             aggro: snapshot.aggro ?? ([2,10,11,12].includes(snapshot.species) || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
             alerted: !!snapshot.alerted
           });
@@ -3708,18 +3685,18 @@
           player.renderX = own.x; player.renderY = own.y; player.renderElev = getTile(own.x, own.y).elev;
           camera.followPlayer = true;
           if (!inBattle && gameReady && own.x === 0 && own.y === 0 && action !== 'return') {
-            showToast('Вы вернулись в Дозор. На месте поражения остался ваш лут.');
+            showToast('You returned to Duskwatch. Your loot is where you fell.');
           }
         } else if (!inBattle && gameReady && own.hp < oldHp) {
-          showToast(`Вас атаковали · −${oldHp - own.hp} ОЗ`);
+          showToast(`You were attacked · −${oldHp - own.hp} HP`);
         }
         if (action === 'sync' && !jumped && (oldX !== own.x || oldY !== own.y)) {
           stopPath();
-          showToast('Вас оттолкнули на клетку');
+          showToast('You were nudged one tile.');
         }
         interactions.update(snapshot, action);
         applyOnlineBattle(snapshot.battle, action);
-        if (snapshot.message && !inBattle) showToast(snapshot.message);
+        if (snapshot.message && !inBattle) showToast(TinyMistLegacy.copy(snapshot.message));
         updateTopHUD();
         const heroState = JSON.stringify([own, snapshot.discovered]);
         if (activeDrawer && activeDrawer !== 'profile' && heroState !== lastHeroState) renderDrawerContent();
@@ -3753,7 +3730,7 @@
       async function enterWorld() {
         if (connecting) return;
         connecting = true;
-        connectionState('Вход в мир…');
+        connectionState('Entering the world…');
         try {
           const session = await TinymistTelegram.connect();
           if (session) {
@@ -3770,14 +3747,14 @@
                 if (visibleBattle) showBattle(visibleBattle);
                 interactions.rejected();
                 stopPath();
-                showToast(error.message || 'Действие недоступно');
+                showToast(TinyMistLegacy.copy(error.message) || 'Action unavailable');
               },
               interrupted(error) {
                 stopPath();
                 const detail = [401, 403].includes(error.status)
-                  ? 'Откройте игру заново из Telegram, чтобы обновить вход.'
-                  : 'Восстанавливаем соединение с сервером…';
-                connectionState('Связь с миром прервалась', detail, true);
+                  ? 'Reopen TinyMist from Telegram to refresh your session.'
+                  : 'Reconnecting to the world…';
+                connectionState('Connection lost', detail, true);
               },
               resumed() { connectionState(''); }
             });
@@ -3787,7 +3764,7 @@
           connectionState('');
         } catch (error) {
           online = null;
-          connectionState('Не удалось войти в мир', error.message || 'Откройте игру из Telegram ещё раз.', true);
+          connectionState('Could not enter the world', TinyMistLegacy.copy(error.message) || 'Reopen TinyMist from Telegram.', true);
         } finally {
           connecting = false;
         }

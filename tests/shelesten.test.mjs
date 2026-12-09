@@ -11,12 +11,12 @@ const actors=vm.runInNewContext(src('actors.js')+'\nAtlasActors',{Image:class {
 }});
 
 test('preserves the mummy has a distinct identity and does not replace the guard',()=>{
-  const actor={kind:'mob',name:'Шелестень'};
+  const actor={kind:'mob',name:'Shroudwight'};
   assert.equal(actors.groundedKind(actor),'shelesten');
   assert.ok(actors.isShelesten({kind:'mob',species:7}));
   assert.ok(!actors.isShelesten({kind:'mob',species:0}));
   assert.equal(actors.nextCreatureMove(actor,'rock'),null);
-  assert.match(src('dark_fantasy_vector_rpg_mmo.html'),/species:7, name: 'Шелестень', aggro:false, color:'#d7c6a5', drop:'bone'/);
+  assert.match(src('dark_fantasy_vector_rpg_mmo.html'),/species:7, name: 'Shroudwight', aggro:false, color:'#d7c6a5', drop:'bone'/);
 });
 test('loads the reference sprite for all directions and distinct ribbon combat actions',()=>{
   let frame;

@@ -1,39 +1,39 @@
-# Дизайн Сумрачного Атласа
+# TinyMist UI design
 
-Интерфейс продолжает рисованную графику игрового мира. Форму задают тёмный контур, скруглённые углы и плотная тень под элементом. Окно боя, профиль и сумка используют тот же визуальный язык, что кнопка «Сообщения», слоты экипировки и карточки характеристик.
+The interface belongs in the same hand-drawn world as the map. Give cards and controls dark ink outlines, rounded corners, and a solid shadow. Combat, the character sheet, the bag, and messages share the same visual language.
 
-## Палитра и глубина
+## Palette and depth
 
-| Роль | Токен | Цвет |
+| Role | Token | Color |
 | --- | --- | --- |
-| Контур и ступенька тени | `--ink` | `#090b0d` |
-| Фон окна | `--surface-solid` | `#12161b` |
-| Карточка | `--parchment-card` | `#242a2e` |
-| Основной текст | `--text-main` | `#ede9df` |
-| Подпись | `--text-muted` | `#8e9a95` |
-| Выбор и положительный эффект | `--accent-mint` | `#9ef7c8` |
-| Таймер, ранг и награда | `--accent-amber` | `#f4c96b` |
-| Урон и опасность | `--accent-red` | `#dc5c5c` |
-| Фокус с клавиатуры | `--accent-blue` | `#7ab8e8` |
+| Ink outline and shadow | `--ink` | `#090b0d` |
+| Panel | `--surface-solid` | `#12161b` |
+| Card | `--parchment-card` | `#242a2e` |
+| Primary text | `--text-main` | `#ede9df` |
+| Muted text | `--text-muted` | `#8e9a95` |
+| Selection and positive effects | `--accent-mint` | `#9ef7c8` |
+| Timer, rank, and reward | `--accent-amber` | `#f4c96b` |
+| Damage and danger | `--accent-red` | `#dc5c5c` |
+| Keyboard focus | `--accent-blue` | `#7ab8e8` |
 
-Используй `.comic-card` для карточек, `.btn` с подходящим вариантом для кнопок и `.tabs` с `.tab-btn` для переключателей. Типичная рамка — 2 px цвета `--ink`. Тень под кнопкой или ячейкой — 3 px того же цвета. При нажатии кнопка опускается на 2 px. Радиус карточек и ячеек — 10–14 px, основного окна — около 20 px. Внутреннюю грань большой панели можно подчеркнуть тонкой нейтральной линией.
+Use `.comic-card` for cards, `.btn` with an existing variant for actions, and `.tabs` / `.tab-btn` for tabs. Use a 2 px ink outline and a 3 px shadow beneath buttons and slots. A pressed button shifts down 2 px. Use a 10–14 px radius for cards and slots and about 20 px for major panels.
 
-## Текст и состояния
+## Typography and states
 
-Используй системный шрифт интерфейса. Названия окон, действий и предметов выделяй насыщенностью. Для таймера, здоровья, счётчиков и характеристик подходит моноширинный шрифт. Короткие подписи слотов и характеристик можно набрать прописными буквами.
+Use the system UI font. Use weight to distinguish headings, actions, and item names. Use monospace for timers, HP, counts, and stats. A selected move or item gets a mint inset outline over a solid graphite fill. Keep the blue keyboard focus ring distinct from selection. Dim disabled actions. Pair red damage or urgency with a number or label.
 
-Выбранный ход получает мятную внутреннюю рамку и тонированный графитовый фон. Выбранная ячейка предмета использует такую же рамку и сохраняет сплошной фон. Сохраняй синее кольцо клавиатурного фокуса независимо от выбора. Недоступные действия приглушай. Для урона и срочного таймера используй красный акцент в паре с числом или подписью.
+Use clear, short English for actions. Save dark-fantasy tone for names, lore, and world events, not instructions. Match the names used elsewhere in the game and check longer copy at phone widths.
 
-## Общие компоненты
+## Shared components
 
-Перед добавлением элемента проверь общие компоненты в `game-ui.js`, `game-ui.css` и базовые классы в HTML. Меняй общее оформление на уровне компонента. Экран задаёт расположение, размер в сетке и реакцию на действие. Для переключателей разделов используй `TinymistUI.tabs`, для кнопок действий — `.btn` с существующим вариантом. Бой, обмен и переписка используют общий фон `.game-overlay` и прокручиваемую рамку `.game-panel`.
+Check `game-ui.js`, `game-ui.css`, and the base HTML classes before adding a component. Use `TinymistUI.tabs` for category switches. Combat, trade, and messages share `.game-overlay` and the scrollable `.game-panel`.
 
-Крафт, профиль, сумка, добыча и обмен рисуют предмет через `TinymistUI.itemCard`. Его образец — квадрат верстака со сплошной графитовой заливкой и выступающим цветным значком грейда. Значок, буква, рамка и счётчик задаются в общем компоненте. Цвет ранга находится на заливке значка, поэтому остаётся видимым при выборе ячейки. Метки и подписи вокруг квадрата относятся к раскладке экрана. Название, описание и слот предмета берутся из общего каталога.
+Use `TinymistUI.itemCard` for crafting, character gear, inventory, loot, and trade. Keep the solid graphite tile and raised rank badge. The rank badge retains its color when selected. The screen owns layout and surrounding labels; the catalog owns the item name, description, and slot.
 
-## Игровые экраны
+## Screens
 
-- **Бой.** Два портрета в графитовых рамках, здоровье у каждого бойца, крупные кнопки приёмов и отдельный журнал. Карточка итога использует те же рамки и ячейки для добычи. Основное действие использует светлую кнопку `.btn-primary`.
-- **Профиль.** Анимированный призрак в центре, экипировка по бокам, характеристики в отдельных карточках под сценой. Под квадратом указывай слот экипировки. Нажатие на занятый слот открывает диалог с названием, грейдом и свойствами предмета. Пустой слот сохраняет форму заполненного и показывает приглушённый значок категории.
-- **Сумка.** Ровная сетка с пустыми ячейками, счётчиками и отметкой надетых вещей. Полное название и действие находятся в карточке выбранного предмета. Выбранная ячейка сохраняет цвет ранга на значке.
+- **Combat:** Two graphite-framed portraits, visible HP, large move buttons, and a separate log. Use the same card and item treatment for results. Use the light `.btn-primary` for the main action.
+- **Character:** Animated ghost in the middle, gear at the sides, and stats below. Label equipment slots. Opening a filled slot shows the item's name, rank, and effects. Empty slots keep the same shape but show a muted category icon.
+- **Bag:** Regular grid with empty slots, counts, and equipped markers. Put the full item name and action in the selected-item card; preserve the rank badge color.
 
-Проверяй экраны при ширине 320 и 390 px. На низком экране окно и длинный журнал прокручиваются. Портреты учитывают системную настройку уменьшенного движения.
+Check at 320 and 390 px. Short viewports must still be able to scroll panels and long battle logs. Portraits honor reduced motion.

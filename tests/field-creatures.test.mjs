@@ -6,7 +6,7 @@ const src = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('legacy saves and network species preserve identity and use the new art',()=>{
   const api=vm.runInNewContext(src('actors.js')+'\nAtlasActors');
-  for(const [species,old,art] of [[1,'Болотный дух','shadow'],[2,'Костяной гончий','skull'],[3,'Кристальный голем','wood'],[9,'Бамбуковая панда','panda'],[10,'Тленыш','zombie'],[11,'Кремнезуб','flint'],[12,'Жаломуха','fly']]){
+  for(const [species,old,art] of [[1,'Bog Wraith','shadow'],[2,'Bone Hound','skull'],[3,'Crystal Golem','wood'],[9,'Bamboo Panda','panda'],[10,'Rotling','zombie'],[11,'Flintfang','flint'],[12,'Stingfly','fly']]){
     assert.equal(api.groundedKind({kind:'mob',species}),art);
     assert.equal(api.groundedKind({kind:'mob',name:old}),art);
   }

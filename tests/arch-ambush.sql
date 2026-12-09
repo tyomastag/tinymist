@@ -20,7 +20,7 @@ begin
    perform tinymist.world('harvest',jsonb_build_object('x',tx,'y',ty),p.next_request);
    raise exception 'Expected cooldown rejection';
  exception when raise_exception then
-   if sqlerrm<>'Ресурс недоступен' then raise; end if;
+   if sqlerrm<>'This resource is unavailable' then raise; end if;
  end;
  if tinymist.encounter_active(uid) then raise exception 'Rejected harvest created a fight'; end if;
  update tinymist.tiles set cooldown=null where (x,y)=(tx,ty);
@@ -34,7 +34,7 @@ begin
  perform setseed(first_seed);
  s:=tinymist.world('harvest',jsonb_build_object('x',tx,'y',ty),p.next_request);
  select * into e from tinymist.encounters where player_id=uid;
- if e.ambush_region_x is null or s#>>'{battle,opponent,name}' is distinct from 'Шелестень'
+ if e.ambush_region_x is null or s#>>'{battle,opponent,name}' is distinct from 'Shroudwight'
     or s#>>'{battle,status}' is distinct from 'active' or (e.x,e.y)<>(tx,ty) then
     raise exception 'Harvest did not immediately start this mob on the arch: %',s->'battle';
  end if;

@@ -1,17 +1,17 @@
 /* One arena renders local fights and authoritative online encounters. */
 function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   const signs = {
-    rock: ['Камень', 'Бьёт ножницы', '<path d="M5 22 3 13l7-7 11 1 7 8-4 9-11 3Z" fill="#849294" stroke="#1b2022" stroke-width="2"/><path d="m3 13 10 5 8-11m-8 11 0 9m0-9 15-3" stroke="#c1c6b6" stroke-width="1.25" fill="none"/>'],
-    scissors: ['Ножницы', 'Бьют бумагу', '<path d="M11 19 25 6 22 17l-8 5m0-8L7 6l12 6 6 11" fill="none" stroke="#d4d7cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/><circle cx="10" cy="23" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/><circle cx="25" cy="24" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/>'],
-    paper: ['Бумага', 'Бьёт камень', '<path d="M7 4h13l6 6v17H7Z" fill="#d9c596" stroke="#3b3426" stroke-width="2"/><path d="M20 4v7h6M11 15h11m-11 5h8" stroke="#706246" stroke-width="1.3" fill="none"/>']
+    rock: ['Rock', 'Beats Scissors', '<path d="M5 22 3 13l7-7 11 1 7 8-4 9-11 3Z" fill="#849294" stroke="#1b2022" stroke-width="2"/><path d="m3 13 10 5 8-11m-8 11 0 9m0-9 15-3" stroke="#c1c6b6" stroke-width="1.25" fill="none"/>'],
+    scissors: ['Scissors', 'Beats Paper', '<path d="M11 19 25 6 22 17l-8 5m0-8L7 6l12 6 6 11" fill="none" stroke="#d4d7cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/><circle cx="10" cy="23" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/><circle cx="25" cy="24" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/>'],
+    paper: ['Paper', 'Beats Rock', '<path d="M7 4h13l6 6v17H7Z" fill="#d9c596" stroke="#3b3426" stroke-width="2"/><path d="M20 4v7h6M11 15h11m-11 5h8" stroke="#706246" stroke-width="1.3" fill="none"/>']
   };
   const counters = { rock: 'paper', scissors: 'rock', paper: 'scissors' };
   const outcomes = {
-    victory: 'Победа',
-    defeat: 'Поражение',
-    fled: 'Вы отступили',
-    draw: 'Ничья',
-    expired: 'Поединок завершён'
+    victory: 'Victory',
+    defeat: 'Defeat',
+    fled: 'You escaped',
+    draw: 'Draw',
+    expired: 'Duel ended'
   };
   function element(tag, cls, label) {
     const node = document.createElement(tag);
@@ -26,11 +26,11 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     return node;
   }
   function moveName(id) {
-    if (id === 'flee') return 'Побег';
+    if (id === 'flee') return 'Flee';
     return signs[id]?.[0] || (id && itemData(id).name) || '—';
   }
   function moveLine(id, auto) {
-    return moveName(id) + (auto ? ' · авто' : '');
+    return moveName(id) + (auto ? ' · auto' : '');
   }
 
   const overlay = element('div', 'game-overlay battle-overlay');
@@ -44,7 +44,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   (document.getElementById('game') || document.body).append(overlay);
 
   const header = element('header', 'battle-header');
-  const title = element('h2', '', 'Поединок');
+  const title = element('h2', '', 'Duel');
   title.id = 'battle-title';
   const round = element('span', 'battle-round');
   header.append(title, round);
@@ -80,7 +80,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   const status = element('p', 'battle-status');
   status.role = 'status';
   const timer = element('span', 'battle-timer');
-  timer.setAttribute('aria-label', 'Осталось времени');
+  timer.setAttribute('aria-label', 'Time remaining');
   const clockTrack = element('div', 'battle-clock-track');
   clockTrack.setAttribute('aria-hidden', 'true');
   const clockFill = element('div', 'battle-clock-fill');
@@ -108,12 +108,12 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   panel.append(outcome);
 
   const journal = element('section', 'battle-journal');
-  const journalHeading = element('h3', '', 'Журнал боя');
+  const journalHeading = element('h3', '', 'Battle log');
   journalHeading.id = 'battle-journal-title';
   const history = element('ol', 'battle-log');
   history.tabIndex = 0;
   history.setAttribute('aria-labelledby', journalHeading.id);
-  const emptyLog = element('p', 'battle-empty-log', 'Ходы и урон появятся здесь после первого действия.');
+  const emptyLog = element('p', 'battle-empty-log', 'Moves and damage will appear after the first turn.');
   journal.append(journalHeading, emptyLog, history);
   panel.append(journal);
 
@@ -125,13 +125,13 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       const portrait = createPortrait?.(data) || (
         typeof createTinymistPortrait === 'function' && createTinymistPortrait(data)
       );
-      slot.art.replaceChildren(portrait || element('span', 'battle-fallback', actor.name?.[0] || (isSelf ? 'В' : 'П')));
+      slot.art.replaceChildren(portrait || element('span', 'battle-fallback', actor.name?.[0] || (isSelf ? 'Y' : '?')));
     }
     const hp = Math.max(0, actor.hp ?? 0);
     const maxHp = Math.max(1, actor.maxHp ?? 1);
-    slot.name.textContent = actor.name || (isSelf ? 'Вы' : 'Противник');
-    slot.level.textContent = actor.level ? 'Ур. ' + actor.level : '';
-    slot.hp.textContent = hp + ' / ' + maxHp + ' ОЗ';
+    slot.name.textContent = actor.name || (isSelf ? 'You' : 'Opponent');
+    slot.level.textContent = actor.level ? 'Lv. ' + actor.level : '';
+    slot.hp.textContent = hp + ' / ' + maxHp + ' HP';
     slot.fill.style.width = Math.min(100, 100 * hp / maxHp) + '%';
     slot.card.classList.toggle('low', hp / maxHp <= .25);
   }
@@ -139,7 +139,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   function tick() {
     if (!view || view.result) return;
     const remaining = Math.max(0, deadline - Date.now());
-    timer.textContent = deadline ? Math.ceil(remaining / 1000) + ' с' : '—';
+    timer.textContent = deadline ? Math.ceil(remaining / 1000) + 's' : '—';
     clockFill.style.width = Math.min(100, remaining / 100) + '%';
     clockRow.classList.toggle('urgent', remaining <= 3000 && !!deadline);
     for (const action of choices.values()) action.disabled = !!(view.busy || view.myMove || (deadline && !remaining));
@@ -149,19 +149,19 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   }
 
   const creatureCues = {
-    lunge:'Мшарик припал к земле · готовит толчок',
-    guard:'Мшарик втянул лапки · готовится защищаться',
-    headbutt:'Клеверорог опускает рога · готовит таран',
-    feint:'Клеверорог отводит копыто · готовит обманный рывок',
-    brace:'Клеверорог упирается копытами · готовится защищаться'
+    lunge:'The Mossling crouches, ready to lunge.',
+    guard:'The Mossling tucks in its feet and braces.',
+    headbutt:'The Cloverhorn lowers its horns for a charge.',
+    feint:'The Cloverhorn draws back a hoof, ready to feint.',
+    brace:'The Cloverhorn digs in its hooves and braces.'
   };
   function renderChoices() {
     const chosen = view.myMove;
     const advantage = view.revealedMove;
     const cue = creatureCues[view.opponent?.cue] || '';
-    const label = chosen ? 'Ход принят · ' + moveName(chosen) :
-      advantage ? 'Ход противника раскрыт · ' + moveName(advantage) :
-      view.opponentReady ? 'Противник готов. Ваш ход.' : cue || 'Выберите приём';
+    const label = chosen ? 'Move locked in · ' + moveName(chosen) :
+      advantage ? 'Enemy move revealed · ' + moveName(advantage) :
+      view.opponentReady ? 'Your opponent is ready. Make your move.' : cue || 'Choose your move';
     if (status.textContent !== label) status.textContent = label;
     for (const [id, action] of choices) {
       action.classList.toggle('chosen', chosen === id);
@@ -199,14 +199,14 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       if (bothChose) attacks.append(element('span', 'battle-entry-vs', '×'));
       if (entry.theirs) attacks.append(element('span', 'battle-entry-foe', moveLine(entry.theirs, entry.autoTheirs)));
       if (attacks.childElementCount) row.append(attacks);
-      const note = entry.text || entry.message;
+      const note = globalThis.TinyMistLegacy?.copy(entry.text || entry.message) ?? (entry.text || entry.message);
       if (note) row.append(element('p', '', note));
       if (damage) {
-        const damageLabel = wasHit === true ? 'Вы нанесли ' + damage + ' ед. урона' :
-          wasHit === false ? 'Вы получили ' + damage + ' ед. урона' : 'Урон · ' + damage;
+        const damageLabel = wasHit === true ? 'You dealt ' + damage + ' damage' :
+          wasHit === false ? 'You took ' + damage + ' damage' : 'Damage · ' + damage;
         row.append(element('p', wasHit === false ? 'battle-entry-damage' : '', damageLabel));
       } else if (bothChose && !note) {
-        row.append(element('p', '', 'Ничья'));
+        row.append(element('p', '', 'Draw'));
       }
       return row;
     }));
@@ -244,27 +244,27 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     if (key === lastResult) return;
     lastResult = key;
     const resultHeader = element('div', 'battle-result-header');
-    const headline = element('h3', 'battle-result-title', outcomes[result.outcome] || 'Итоги боя');
-    const experience = element('span', 'battle-xp', '+' + (result.xp || 0) + ' ОП');
+    const headline = element('h3', 'battle-result-title', outcomes[result.outcome] || 'Battle results');
+    const experience = element('span', 'battle-xp', '+' + (result.xp || 0) + ' XP');
     resultHeader.append(headline, experience);
     outcome.dataset.outcome = result.outcome;
     outcome.replaceChildren(resultHeader);
     const badges = element('div', 'battle-rewards');
-    if (result.levelUps > 0) badges.append(element('span', '', 'Уровень +' + result.levelUps));
-    if (result.murder) badges.append(element('span', 'battle-murder', 'Murder · 30 мин'));
+    if (result.levelUps > 0) badges.append(element('span', '', 'Level +' + result.levelUps));
+    if (result.murder) badges.append(element('span', 'battle-murder', 'Murder · 30 min'));
     if (result.rareLoot && result.loot?.[result.rareLoot] > 0)
-      badges.append(element('span', 'battle-rare', 'Редкая находка: ' + itemData(result.rareLoot).name));
+      badges.append(element('span', 'battle-rare', 'Rare find: ' + itemData(result.rareLoot).name));
     if (badges.childElementCount) outcome.append(badges);
     const detail = result.detail || result.message;
     if (detail) outcome.append(element('p', 'battle-result-detail', detail));
     const items = Object.entries(result.loot || {}).filter(([, count]) => count > 0);
     const label = {
-      received: 'Полученная добыча', inventory: 'Полученная добыча',
-      available: 'Мешок на месте боя', bag: 'Мешок на месте боя',
-      dropped: 'Ваши вещи в мешке на месте боя'
+      received: 'Loot secured', inventory: 'Loot secured',
+      available: 'Loot bag on the battlefield', bag: 'Loot bag on the battlefield',
+      dropped: 'Your gear is in a bag where you fell'
     }[result.lootMode];
     if (items.length) {
-      outcome.append(element('h4', 'battle-loot-title', label || 'Добыча'));
+      outcome.append(element('h4', 'battle-loot-title', label || 'Loot'));
       const grid = element('ul', 'battle-loot');
       for (const [id, quantity] of items) {
         const data = itemData(id);
@@ -275,9 +275,9 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       }
       outcome.append(grid);
     } else {
-      outcome.append(element('p', 'battle-result-detail', 'Добычи нет.'));
+      outcome.append(element('p', 'battle-result-detail', 'No loot.'));
     }
-    outcome.append(button('btn btn-primary battle-return', 'Вернуться к карте', () => onClose()));
+    outcome.append(button('btn btn-primary battle-return', 'Back to the map', () => onClose()));
   }
 
   overlay.addEventListener('keydown', event => {
@@ -321,8 +321,8 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     overlay.hidden = false;
     overlay.classList.toggle('battle-result-open', !!view.result);
     deadline = typeof view.deadline === 'number' ? view.deadline : Date.parse(view.deadline) || 0;
-    title.textContent = view.kind === 'pvp' ? 'Поединок' : 'Схватка';
-    round.textContent = view.result ? 'Итоги' : 'Раунд ' + (view.round || 1);
+    title.textContent = view.kind === 'pvp' ? 'Duel' : 'Encounter';
+    round.textContent = view.result ? 'Results' : 'Round ' + (view.round || 1);
     panel.classList.toggle('battle-ended', !!view.result);
     outcome.hidden = !view.result;
     controls.hidden = !!view.result;

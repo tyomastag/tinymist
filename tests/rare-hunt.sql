@@ -47,7 +47,7 @@ begin
    returns_at=clock_timestamp()-interval '1 second',respawn_pending=false,next_move='rock' where (region_x,region_y)=(110,110);
  token:=(s->>'nextRequest')::uuid; args:='{"x":1325,"y":1324,"move":"paper"}';
  s:=tinymist.world('hunt',args,token);
- if s#>>'{player,resources,essence}' is distinct from '1' or coalesce(s->>'message','') not like '%Редкая находка%' then
+ if s#>>'{player,resources,essence}' is distinct from '1' or coalesce(s->>'message','') not like '%rare find%' then
     raise exception 'Legacy rare material missing';
  end if;
 end

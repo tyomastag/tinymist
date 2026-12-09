@@ -15,12 +15,12 @@ begin
   begin
     perform tinymist.duel_action(c,'attack',jsonb_build_object('id',b));
     raise exception 'Not exclusive';
-  exception when raise_exception then if sqlerrm<>'Игрок уже в поединке' then raise; end if; end;
+  exception when raise_exception then if sqlerrm<>'That player is already in a duel' then raise; end if; end;
   args:=jsonb_build_object('id',duel,'round',1,'move','rock');
   begin
     perform tinymist.duel_action(c,'duel_move',args);
     raise exception 'Spectator submitted a move';
-  exception when raise_exception then if sqlerrm<>'Поединок завершён' then raise; end if; end;
+  exception when raise_exception then if sqlerrm<>'Duel ended' then raise; end if; end;
   perform tinymist.duel_action(a,'duel_move',args);
   other_state:=tinymist.duel_snapshot(b);
   if other_state::text like '%rock%' or other_state->'opponentReady' is distinct from 'true'::jsonb
@@ -29,7 +29,7 @@ begin
   begin
     perform tinymist.duel_action(a,'duel_move',args||'{"move":"paper"}'::jsonb);
     raise exception 'A locked move was overwritten';
-  exception when raise_exception then if sqlerrm<>'Вы уже сделали ход' then raise; end if; end;
+  exception when raise_exception then if sqlerrm<>'You have already made your move' then raise; end if; end;
   perform tinymist.duel_action(b,'duel_move',args);
   state:=tinymist.duel_snapshot(a);
   if state->>'round' is distinct from '2' or state#>>'{lastRound,damage}' is distinct from '0'
@@ -37,7 +37,7 @@ begin
   begin
     perform tinymist.duel_action(a,'duel_move',args);
     raise exception 'Earlier round replayed';
-  exception when raise_exception then if sqlerrm<>'Раунд уже закончился' then raise; end if; end;
+  exception when raise_exception then if sqlerrm<>'This round has already ended' then raise; end if; end;
   args:=args||'{"round":2}'::jsonb;
   update tinymist.players set hp=1 where id=b;
   perform tinymist.duel_action(b,'duel_move',args||'{"move":"scissors"}');

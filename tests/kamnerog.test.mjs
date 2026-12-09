@@ -7,9 +7,9 @@ const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const frames=vm.runInNewContext(source('actors.js')+'\nAtlasActors');
 test('mountain guard has a distinct identity and a neutral spawn',()=>{
   assert.equal(frames.groundedKind({kind:'mob',species:8}),'kamnerog');
-  assert.equal(frames.groundedKind({kind:'mob',name:'Камнерог'}),'kamnerog');
+  assert.equal(frames.groundedKind({kind:'mob',name:'Stonehorn'}),'kamnerog');
   assert.equal(frames.groundedKind({kind:'mob',species:6}),'cloverhorn');
-  assert.match(source('dark_fantasy_vector_rpg_mmo.html'),/species:8, name:'Камнерог', aggro:false/);
+  assert.match(source('dark_fantasy_vector_rpg_mmo.html'),/species:8, name:'Stonehorn', aggro:false/);
 });
 test('uses all angles, four attack stages, the rush and a five-frame fall',()=>{
   const keys=(state,ps)=>ps.map(p=>frames.kamnerogFrame(state,7,p).key);

@@ -9,11 +9,11 @@ const actors=vm.runInNewContext(actorCode+'\nAtlasActors',{Image:class {
   complete=true; naturalWidth=1600;
   set src(value){requests.push(value);}
 }});
-const actor={kind:'mob',name:'Углеглаз'};
+const actor={kind:'mob',name:'Cindereye'};
 test('map and encounter resolve the same renamed mob, with compatibility for the old name',()=>{
   assert.equal(actors.groundedKind(actor),'ugleglaz');
   assert.equal(actors.groundedKind({kind:'mob',species:4}),'ugleglaz');
-  assert.equal(actors.groundedKind({kind:'mob',name:'Теневой жнец'}),'ugleglaz');
+  assert.equal(actors.groundedKind({kind:'mob',name:'Shadow Reaper'}),'ugleglaz');
   assert.equal(actors.groundedKind({kind:'player',name:actor.name}),null);
   assert.equal(actors.nextCreatureMove(actor,'rock'),null);
 });

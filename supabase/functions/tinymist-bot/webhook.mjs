@@ -13,9 +13,9 @@ export async function replyToBot(request, secret) {
   // Telegram executes this Bot API method as the webhook response.
   return Response.json({
     method: 'sendMessage', chat_id: msg.chat.id,
-    text: 'Добро пожаловать в Сумеречный Дозор. Откройте игру, чтобы войти в общий мир.',
+    text: 'Welcome to Duskwatch. Open TinyMist to enter the shared world.',
     reply_markup: { inline_keyboard: [[{
-      text: 'Играть', web_app: { url: 'https://tinymist.vercel.app/' }
+      text: 'Play', web_app: { url: 'https://tinymist.vercel.app/' }
     }]] }
   });
 }

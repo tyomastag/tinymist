@@ -5,7 +5,7 @@ function connectTinymistWorld(session, { apply, interrupted, resumed, rejected }
 
   async function read(action, args = {}, requestId = null) {
     const snapshot = await session.rpc('tm_world', { p_action: action, p_args: args, p_request: requestId });
-    if (!snapshot?.nextRequest) throw new Error('Сервер мира обновляется. Повторите вход.');
+    if (!snapshot?.nextRequest) throw new Error('The world server is updating. Try signing in again.');
     nextRequest = snapshot.nextRequest;
     pollDelay = snapshot.battle?.status === 'active' ? 350 : snapshot.players?.length || snapshot.mobs?.some(mob => mob.alerted) ? 400 : 1250;
     return snapshot;

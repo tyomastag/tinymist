@@ -139,7 +139,7 @@ const AtlasActors = (() => {
     return cache.get(key);
   }
 
-  const isMsharik = ent => ent?.kind === 'mob' && (ent.species === 5 || ent.name === 'Мшарик');
+  const isMsharik = ent => ent?.kind === 'mob' && (ent.species === 5 || ent.name === 'Mossling');
 
   function msharikDirection(dx,dy,previous=0) {
     return Math.hypot(dx,dy)<.025 ? previous : (Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8;
@@ -281,19 +281,19 @@ const AtlasActors = (() => {
     if(state==='hit') path('M47 13l6-5m-2 9 7 0',null,'#ecc582',2.1);
   }
 
-  const isCloverhorn = ent => ent?.kind==='mob' && (ent.species===6 || ent.name==='Клеверорог');
-  const isUgleglaz = ent => ent?.kind==='mob' && (ent.species===4 || ent.name==='Углеглаз' || ent.name==='Теневой жнец');
-  const isZharokryl = ent => ent?.kind==='mob' && (ent.species===0 || ent.name==='Жарокрыл' || ent.name==='Пепельный страж');
-  const isShelesten = ent => ent?.kind==='mob' && (ent.species===7 || ent.name==='Шелестень');
-  const isKamnerog = ent => ent?.kind==='mob' && (ent.species===8 || ent.name==='Камнерог');
+  const isCloverhorn = ent => ent?.kind==='mob' && (ent.species===6 || ent.name==='Cloverhorn');
+  const isUgleglaz = ent => ent?.kind==='mob' && (ent.species===4 || ent.name==='Cindereye' || ent.name==='Shadow Reaper');
+  const isZharokryl = ent => ent?.kind==='mob' && (ent.species===0 || ent.name==='Emberwing' || ent.name==='Ashwarden');
+  const isShelesten = ent => ent?.kind==='mob' && (ent.species===7 || ent.name==='Shroudwight');
+  const isKamnerog = ent => ent?.kind==='mob' && (ent.species===8 || ent.name==='Stonehorn');
   const fieldIdentity = [
-    [1,'shadow','Синетень','Болотный дух'],
-    [2,'skull','Листвокост','Костяной гончий'],
-    [3,'wood','Корнеголем','Кристальный голем'],
-    [9,'panda','Бамбуковая панда'],
-    [10,'zombie','Тленыш'],
-    [11,'flint','Кремнезуб'],
-    [12,'fly','Жаломуха'],
+    [1,'shadow','Blueshade','Bog Wraith'],
+    [2,'skull','Briarbone','Bone Hound'],
+    [3,'wood','Root Golem','Crystal Golem'],
+    [9,'panda','Bamboo Panda'],
+    [10,'zombie','Rotling'],
+    [11,'flint','Flintfang'],
+    [12,'fly','Stingfly'],
   ];
   const fieldKind = ent => {
     if(ent?.kind!=='mob') return null;

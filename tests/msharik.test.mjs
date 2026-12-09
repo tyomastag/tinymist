@@ -4,9 +4,9 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const actors = vm.runInNewContext(`${readFileSync(new URL('../actors.js', import.meta.url), 'utf8')}\nAtlasActors`);
 
-test('Мшарик uses stable species identity and all eight camera directions', () => {
+test('Mossling uses stable species identity and all eight camera directions', () => {
   assert.equal(actors.isMsharik({kind:'mob',species:5}), true);
-  assert.equal(actors.isMsharik({kind:'mob',name:'Мшарик'}), true);
+  assert.equal(actors.isMsharik({kind:'mob',name:'Mossling'}), true);
   assert.equal(actors.isMsharik({kind:'mob',species:1,drop:'herb'}), false);
   assert.deepEqual([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(([x,y])=>actors.msharikDirection(x,y)), [0,1,2,3,4,5,6,7]);
   assert.equal(actors.msharikDirection(0,0,6),6);

@@ -14,7 +14,7 @@ begin
   s:=tinymist.encounter_snapshot(uid); e_id:=s->>'id';
   if s#>>'{opponent,species}' is distinct from '5'
      or s#>>'{opponent,cue}' is distinct from 'lunge'
-     or s#>>'{opponent,name}' is distinct from 'Мшарик' then
+     or s#>>'{opponent,name}' is distinct from 'Mossling' then
     raise exception 'Missing starter mob identity or opening tell';
   end if;
   perform tinymist.encounter_action(uid,'battle_move',jsonb_build_object('id',e_id,'round',1,'move','rock'));

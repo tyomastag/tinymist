@@ -39,17 +39,17 @@
     try {
       const response = await fetch(base + path, { method: 'POST', headers, body, signal: controller.signal, cache: 'no-store' });
       const result = await response.json().catch(() => null);
-      if (!response.ok) throw failure(response.status, result?.message || result?.error_description || result?.error || 'Сервис игры недоступен.', result?.code);
+      if (!response.ok) throw failure(response.status, result?.message || result?.error_description || result?.error || 'The game service is unavailable.', result?.code);
       return result;
     } catch (error) {
       if (typeof error.status === 'number') throw error;
-      throw failure(0, 'Нет связи с игровым сервером.');
+      throw failure(0, 'Could not reach the game server.');
     } finally { clearTimeout(timeout); }
   }
 
   async function connect() {
     if (!inTelegram) return null;
-    if (!initData) throw failure(401, 'Откройте игру кнопкой в чате с ботом Telegram.');
+    if (!initData) throw failure(401, 'Use the Play button in the Telegram bot to open TinyMist.');
     // Use this tab's session only when it was issued for this exact launch.
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(initData)));
     const launchId = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
@@ -66,8 +66,8 @@
     async function exchange() {
       const data = await post('/functions/v1/tinymist-telegram-auth', { 'Content-Type': 'text/plain;charset=UTF-8' }, initData);
       if (!data?.user_id || !data.publishable_key || !data.access_token || !data.refresh_token || !(data.expires_in > 0))
-        throw failure(503, 'Сервис входа вернул неполную сессию.');
-      if (session && data.user_id !== session.user_id) throw failure(401, 'Откройте игру заново из Telegram.');
+        throw failure(503, 'Sign-in returned an incomplete session.');
+      if (session && data.user_id !== session.user_id) throw failure(401, 'Reopen TinyMist from Telegram.');
       remember({ ...data, launchId, expiresAt: Date.now() + data.expires_in * 1000 });
     }
     async function refresh() {
@@ -82,7 +82,7 @@
         return;
       }
       if (!data?.access_token || !data.refresh_token || !(data.expires_in > 0) || data.user?.id !== session.user_id)
-        throw failure(401, 'Откройте игру заново из Telegram.');
+        throw failure(401, 'Reopen TinyMist from Telegram.');
       remember({ ...session, access_token: data.access_token, refresh_token: data.refresh_token,
         expiresAt: Date.now() + data.expires_in * 1000 });
     }

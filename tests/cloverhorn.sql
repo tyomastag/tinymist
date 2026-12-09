@@ -21,7 +21,7 @@ begin
   if tinymist.murder_ambush(uid) is not null then raise exception 'Cloverhorn attacked unprovoked'; end if;
   perform tinymist.encounter_action(uid,'battle_start',jsonb_build_object('x',tx,'y',ty,'id','mob:-1:1'));
   s:=tinymist.encounter_snapshot(uid); e_id:=s->>'id';
-  if s#>>'{opponent,species}' is distinct from '6' or s#>>'{opponent,name}' is distinct from 'Клеверорог'
+  if s#>>'{opponent,species}' is distinct from '6' or s#>>'{opponent,name}' is distinct from 'Cloverhorn'
     then raise exception 'Missing field mob identity'; end if;
   for i in 1..3 loop
     if s#>>'{opponent,cue}' is distinct from cue[i] then raise exception 'Wrong cue in round %',i;end if;

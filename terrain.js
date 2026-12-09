@@ -1,21 +1,21 @@
 // The terrain is a column of natural strata with a stack of player-placed blocks on top.
 const TinymistTerrain = (() => {
   const materials = {
-    earth:     { name: 'Земля',           top: '#816348', side: '#58452f' },
-    clay:      { name: 'Глина',           top: '#a76e54', side: '#754a36' },
-    stone:     { name: 'Камень',          top: '#859193', side: '#536063' },
-    coal:      { name: 'Уголь',           top: '#474753', side: '#30313a' },
-    iron:      { name: 'Железо',          top: '#946a53', side: '#68493c' },
-    crystal:   { name: 'Кристалл',        top: '#578799', side: '#375766' },
-    obsidian:  { name: 'Обсидиан',        top: '#514866', side: '#322e40' },
-    bld_block: { name: 'Каменная кладка', top: '#91968e', side: '#62675e' },
-    bld_board: { name: 'Дощатый настил',  top: '#ad8560', side: '#785334' },
-    bld_brick: { name: 'Кирпич',          top: '#bd7964', side: '#8b5143' },
-    bld_glass: { name: 'Рунное стекло',   top: '#78a99f', side: '#476f72' }
+    earth:     { name: 'Earth',           top: '#816348', side: '#58452f' },
+    clay:      { name: 'Clay',           top: '#a76e54', side: '#754a36' },
+    stone:     { name: 'Stone',          top: '#859193', side: '#536063' },
+    coal:      { name: 'Coal',           top: '#474753', side: '#30313a' },
+    iron:      { name: 'Iron',          top: '#946a53', side: '#68493c' },
+    crystal:   { name: 'Crystal',        top: '#578799', side: '#375766' },
+    obsidian:  { name: 'Obsidian',        top: '#514866', side: '#322e40' },
+    bld_block: { name: 'Dressed Stone', top: '#91968e', side: '#62675e' },
+    bld_board: { name: 'Wooden Decking',  top: '#ad8560', side: '#785334' },
+    bld_brick: { name: 'Brick',          top: '#bd7964', side: '#8b5143' },
+    bld_glass: { name: 'Runeglass',   top: '#78a99f', side: '#476f72' }
   };
   const minElevation = -48;
   const maxElevation = 48;
-  const tools = ['Руками', 'Каменная кирка', 'Железная кирка', 'Молот разрушения'];
+  const tools = ['Bare hands', 'Stone Pickaxe', 'Iron Pickaxe', 'Ruinhammer'];
 
   const grassGrowthMs = 180000;
   function canGrowGrass(tile) {

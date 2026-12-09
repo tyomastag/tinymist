@@ -16,7 +16,7 @@ begin
   end if;
   update tinymist.hunts set next_move='scissors' where (x,y)=(0,7);
   msg:=tinymist.hunt(uid,0,7,'scr_sight');
-  if position('Ножницы' in msg)=0 then raise exception 'Sight did not reveal the next move'; end if;
+  if position('Scissors' in msg)=0 then raise exception 'Sight did not reveal the next move'; end if;
   update tinymist.players set next_attack='-infinity' where id=uid;
   msg:=tinymist.hunt(uid,0,7,'scr_shadow');
   select hp into before_hp from tinymist.hunts where (x,y)=(0,7);

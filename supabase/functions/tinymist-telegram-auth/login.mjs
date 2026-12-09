@@ -45,7 +45,7 @@ export async function verifyLaunch(raw, botToken, publicKey = telegramPublicKey,
   if (!Number.isSafeInteger(user?.id) || user.id <= 0 || user.is_bot) throw new InvalidLaunch();
   const name = [user.first_name, user.last_name].filter(x => typeof x === 'string').join(' ')
     .replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, 48);
-  return { telegramId: String(user.id), botId, name: name || 'Призрак' };
+  return { telegramId: String(user.id), botId, name: name || 'Ghost' };
 }
 
 // A stable primary key lets the same Telegram identity reopen its Auth user
@@ -137,7 +137,7 @@ async function launchBody(request) {
 export async function handleLogin(request, env) {
   const reply = (data, status) => Response.json(data, { status, headers: cors });
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (request.method !== 'POST') return reply({ error: 'Требуется POST.' }, 405);
+  if (request.method !== 'POST') return reply({ error: 'POST required.' }, 405);
   try {
     const token = env('TELEGRAM_BOT_TOKEN');
     if (!token) throw new Error('Missing configuration');
@@ -150,9 +150,9 @@ export async function handleLogin(request, env) {
     const session = await createSession(identity, url, adminKey, publicKey);
     return reply({ ...session, publishable_key: publicKey }, 200);
   } catch (error) {
-    if (error instanceof InvalidLaunch) return reply({ error: 'Данные входа устарели или недействительны. Откройте игру заново из Telegram.' }, 401);
+    if (error instanceof InvalidLaunch) return reply({ error: 'This sign-in has expired or is invalid. Reopen TinyMist from Telegram.' }, 401);
     // Keep launch proofs, keys, OTPs, tokens, aliases and provider bodies out of logs.
     console.error('tinymist-telegram-auth failed', error instanceof AuthError ? error.status : 'server_error');
-    return reply({ error: 'Сервис входа временно недоступен.' }, 503);
+    return reply({ error: 'Sign-in is temporarily unavailable.' }, 503);
   }
 }

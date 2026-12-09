@@ -24,7 +24,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
   card.tabIndex = -1;
   overlay.append(card);
   game.append(overlay);
-  const inboxButton = button('Сообщения', 'interaction-inbox btn-ghost', () => {
+  const inboxButton = button('Messages', 'interaction-inbox btn-ghost', () => {
     chat = { inbox: true };
     render();
   });
@@ -32,12 +32,12 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
   game.append(inboxButton);
   const invitation = el('aside', 'interaction-invite glass');
   invitation.hidden = true;
-  invitation.setAttribute('aria-label', 'Предложение обмена');
+  invitation.setAttribute('aria-label', 'Trade invitation');
   const inviteText = el('p');
   inviteText.setAttribute('role', 'status');
   const inviteActions = el('div', 'interaction-actions');
-  const decline = button('Отклонить', 'btn-ghost', () => act('trade_decline', { id: world.trade.id }));
-  const accept = button('Принять', 'btn-mint', () => act('trade_accept', { id: world.trade.id }));
+  const decline = button('Decline', 'btn-ghost', () => act('trade_decline', { id: world.trade.id }));
+  const accept = button('Accept', 'btn-mint', () => act('trade_accept', { id: world.trade.id }));
   inviteActions.append(decline, accept);
   invitation.append(inviteText, inviteActions);
   game.append(invitation);
@@ -49,7 +49,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
   function act(action, args) {
     if (pending) return;
     if (!send(action, args)) {
-      notify?.('Дождитесь ответа на предыдущее действие');
+      notify?.('Wait for your last action to finish.');
       return;
     }
     pending = { action, args };
@@ -64,7 +64,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
     row.append(group);
     if (close) {
       const x = button('×', 'interaction-close btn-ghost', close);
-      x.setAttribute('aria-label', 'Закрыть');
+      x.setAttribute('aria-label', 'Close');
       row.append(x);
     }
     card.append(row);
@@ -80,8 +80,8 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
 
   function offerColumn(name, ready, offer, remove) {
     const side = el('section', 'interaction-side');
-    side.append(el('h3', '', name), el('span', 'interaction-ready' + (ready ? ' yes' : ''), ready ? 'Подтверждено' : 'Без подтверждения'));
-    if (!Object.keys(offer).length) side.append(el('p', 'interaction-sub', 'Пока пусто'));
+    side.append(el('h3', '', name), el('span', 'interaction-ready' + (ready ? ' yes' : ''), ready ? 'Confirmed' : 'Not confirmed'));
+    if (!Object.keys(offer).length) side.append(el('p', 'interaction-sub', 'Nothing offered yet'));
     for (const [id, quantity] of Object.entries(offer)) {
       const row = el('div', 'interaction-offer-row');
       const item = itemData(id);
@@ -89,7 +89,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
         el('span', 'interaction-offer-name', item.name));
       if (remove) {
         const x = button('×', 'interaction-remove btn-ghost', () => remove(id), !!pending);
-        x.setAttribute('aria-label', 'Убрать из обмена · ' + item.name);
+        x.setAttribute('aria-label', 'Remove from trade · ' + item.name);
         row.append(x);
       }
       side.append(row);
@@ -99,18 +99,18 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
   function tradePanel(t) {
     const id = { id: t.id };
     if (t.status === 'pending') {
-      head('Предложение обмена', 'Ожидаем ответа от ' + t.peerName + '.');
-      actions(sendButton('Отозвать предложение', 'btn-ghost', 'trade_cancel', id));
+      head('Trade invitation', 'Waiting for ' + t.peerName + '.');
+      actions(sendButton('Withdraw invitation', 'btn-ghost', 'trade_cancel', id));
       return;
     }
-    head('Обмен предметами', 'Партнёр · ' + t.peerName);
+    head('Trade', 'Trading with ' + t.peerName);
     const rev = { ...id, revision: t.revision };
     const sides = el('div', 'interaction-sides');
-    sides.append(offerColumn('Вы отдаёте', t.myReady, t.mine, key => {
+    sides.append(offerColumn('You offer', t.myReady, t.mine, key => {
       const offer = { ...t.mine };
       delete offer[key];
       act('trade_offer', { ...rev, offer });
-    }), offerColumn('Вы получаете', t.theirReady, t.theirs));
+    }), offerColumn('You receive', t.theirReady, t.theirs));
     card.append(sides);
     const own = world.player;
     const stock = { ...own.resources, ...own.items };
@@ -120,7 +120,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
     if (keys.length) {
       const picker = el('form', 'interaction-picker');
       const select = el('select'), quantity = el('input');
-      select.setAttribute('aria-label', 'Предмет из сумки');
+      select.setAttribute('aria-label', 'Item from your bag');
       select.dataset.control = 'item';
       for (const key of keys) {
         const option = el('option', '', itemData(key).name + ' · ' + (stock[key] - (t.mine[key] || 0)));
@@ -130,7 +130,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
       select.value = keys.includes(offerItem) ? offerItem : keys[0];
       quantity.type = 'number'; quantity.min = '1'; quantity.step = '1'; quantity.required = true;
       quantity.inputMode = 'numeric'; quantity.dataset.control = 'quantity';
-      quantity.setAttribute('aria-label', 'Количество');
+      quantity.setAttribute('aria-label', 'Quantity');
       function setLimit() { quantity.max = stock[select.value] - (t.mine[select.value] || 0); }
       setLimit();
       quantity.value = offerQuantity === '' ? '' : Math.min(Number(quantity.max), Number(offerQuantity));
@@ -138,7 +138,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
         offerItem = select.value; offerQuantity = quantity.value = '1'; setLimit();
       });
       quantity.addEventListener('input', () => { offerQuantity = quantity.value; });
-      const add = el('button', 'btn btn-primary', 'Добавить');
+      const add = el('button', 'btn btn-primary', 'Add');
       add.type = 'submit'; select.disabled = quantity.disabled = add.disabled = !!pending;
       picker.append(select, quantity, add);
       picker.addEventListener('submit', event => {
@@ -150,9 +150,9 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
       });
       card.append(picker);
     }
-    const info = t.myReady ? 'Ждём подтверждения партнёра.' : t.theirReady ? 'Партнёр подтвердил обмен. Проверьте предметы и подтвердите свою сторону.' : 'Обмен состоится после подтверждения с обеих сторон.';
+    const info = t.myReady ? 'Waiting for the other player to confirm.' : t.theirReady ? 'The other player has confirmed. Review the offer and confirm your side.' : 'Both players must confirm to complete the trade.';
     card.append(el('p', 'interaction-sub', info));
-    actions(sendButton('Отменить обмен', 'btn-ghost', 'trade_cancel', id), sendButton(t.myReady ? 'Вы подтвердили' : 'Подтвердить', 'btn-mint', 'trade_confirm', rev,
+    actions(sendButton('Cancel trade', 'btn-ghost', 'trade_cancel', id), sendButton(t.myReady ? 'You confirmed' : 'Confirm', 'btn-mint', 'trade_confirm', rev,
       t.myReady || !(Object.keys(t.mine).length + Object.keys(t.theirs).length)));
   }
 
@@ -177,23 +177,23 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
   }
   function closeChat() { chat = null; render(); }
   function inboxPanel(peers) {
-    head('Личные сообщения', '', closeChat);
+    head('Direct messages', '', closeChat);
     for (const peer of peers) {
       const row = button('', 'interaction-thread btn-ghost', () => write(peer));
       row.append(el('strong', '', peer.name), el('span', 'interaction-sub', peer.messages.at(-1).text));
-      if (unread(peer)) row.append(el('span', 'interaction-new', 'Новое'));
+      if (unread(peer)) row.append(el('span', 'interaction-new', 'New'));
       card.append(row);
     }
   }
   function createChat() {
-    head('Личные сообщения', 'Собеседник · ' + chat.name, closeChat);
+    head('Direct messages', 'Chat with ' + chat.name, closeChat);
     const log = el('div', 'interaction-log');
-    log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Переписка');
+    log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Conversation');
     const form = el('form', 'interaction-compose'), field = el('textarea');
     field.maxLength = 240; field.rows = 2; field.required = true;
-    field.placeholder = 'Ваше сообщение'; field.setAttribute('aria-label', 'Ваше сообщение');
+    field.placeholder = 'Your message'; field.setAttribute('aria-label', 'Your message');
     field.value = drafts.get(chat.id) || '';
-    const submit = el('button', 'btn btn-mint', 'Отправить');
+    const submit = el('button', 'btn btn-mint', 'Send');
     submit.type = 'submit';
     field.addEventListener('input', () => {
       drafts.set(chat.id, field.value);
@@ -213,11 +213,11 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
     if (log.dataset.newest !== newest) {
       const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
       log.replaceChildren();
-      if (!messages.length) log.append(el('p', 'interaction-sub', 'Переписка пока пуста.'));
+      if (!messages.length) log.append(el('p', 'interaction-sub', 'No messages yet.'));
       for (const msg of messages) {
         const mine = msg.fromId === world.player.id;
         const bubble = el('div', 'interaction-bubble' + (mine ? ' mine' : ''));
-        bubble.append(el('b', '', mine ? 'Вы' : msg.fromName), el('div', '', msg.text));
+        bubble.append(el('b', '', mine ? 'You' : msg.fromName), el('div', '', msg.text));
         log.append(bubble);
       }
       if (atEnd || !log.dataset.newest) log.scrollTop = log.scrollHeight;
@@ -239,7 +239,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
     const count = peers.filter(unread).length;
     inboxButton.hidden = !!view || peers.length === 0;
     inboxButton.classList.toggle('has-unread', count > 0);
-    inboxButton.textContent = count ? `Сообщения · ${count}` : 'Сообщения';
+    inboxButton.textContent = count ? `Messages · ${count}` : 'Messages';
     const own = world.player;
     const signature = JSON.stringify([key, pending?.action,
       view === 'trade' && [trade, own.resources, own.items, own.ownedEquip, own.equipped],
@@ -267,7 +267,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
     if (!invitation.hidden) {
       const host = view ? card : game;
       if (invitation.parentNode !== host) host.prepend(invitation);
-      const text = world.trade.peerName + ' предлагает обменяться предметами.';
+      const text = world.trade.peerName + ' wants to trade.';
       if (inviteText.textContent !== text) inviteText.textContent = text;
       decline.disabled = accept.disabled = !!pending;
     }
@@ -296,7 +296,7 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
       }
       if (snapshot.tradeNotice && snapshot.tradeNotice.id !== lastTradeNotice) {
         lastTradeNotice = snapshot.tradeNotice.id;
-        notify?.(snapshot.tradeNotice.message);
+        notify?.(TinyMistLegacy.copy(snapshot.tradeNotice.message));
       }
       render();
     },

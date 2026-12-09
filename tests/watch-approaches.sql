@@ -17,7 +17,7 @@ begin
       perform tinymist.terrain_action(p,a,8,7,'earth');
       raise exception 'Protected terrain edit was accepted';
     exception when raise_exception then
-      if sqlerrm<>'Подходы к Дозору защищены от раскопок и строительства' then raise; end if;
+      if sqlerrm<>'Digging and building are blocked on the approaches to Duskwatch' then raise; end if;
     end;
   end loop;
   p.x:=9; p.y:=7;

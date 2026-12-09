@@ -34,7 +34,7 @@ begin
    perform pg_temp.social(1,'poke',target);
    raise exception 'Pushed player out of safe town';
  exception when raise_exception then
-   if sqlerrm<>'Нельзя вытолкнуть игрока за границу' then raise; end if;
+   if sqlerrm<>'You cannot nudge a player across this boundary' then raise; end if;
  end;
  s:=pg_temp.social(1,'move','{"dx":0,"dy":1}');
  perform pg_temp.verify(s#>>'{player,y}'='3','occupied gate is passable');

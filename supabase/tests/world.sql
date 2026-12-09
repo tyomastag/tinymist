@@ -41,7 +41,7 @@ begin
    perform public.tm_world('attack',jsonb_build_object('id',(select id from tm_test_accounts where n=2)),pg_temp.ticket());
    raise exception 'Safe-zone attack was accepted';
  exception when raise_exception then
-   if sqlerrm<>'Дозор защищает от нападения' then raise; end if;
+   if sqlerrm<>'Duskwatch protects you from attacks' then raise; end if;
  end;
 end $$;
 reset role;

@@ -23,8 +23,8 @@ const TinymistUI = (() => {
       const badge = item.equipped ? '✓' : '×' + item.count;
       card.append(element('span', 'item-corner' + (item.equipped ? ' equipped' : ''), badge));
     }
-    const label = [item.name, item.slot, item.rank && 'Грейд ' + item.rank,
-      item.count > 0 && '×' + item.count, item.equipped && 'Надето'].filter(Boolean).join(' · ');
+    const label = [item.name, item.slot, item.rank && 'Grade ' + item.rank,
+      item.count > 0 && '×' + item.count, item.equipped && 'Equipped'].filter(Boolean).join(' · ');
     card.title = label;
     card.setAttribute('aria-label', label);
     if (choose) {
@@ -44,8 +44,8 @@ const TinymistUI = (() => {
     const panel = element('div', 'item-detail comic-card');
     const text = element('div', 'item-detail-text');
     text.append(element('strong', '', item.name + (item.count > 1 ? ' ×' + item.count : '')));
-    const meta = [item.slot && 'Слот · ' + item.slot, item.rank && 'Грейд ' + item.rank,
-      item.equipped && 'Надето'].filter(Boolean).join('  ·  ');
+    const meta = [item.slot && 'Slot · ' + item.slot, item.rank && 'Grade ' + item.rank,
+      item.equipped && 'Equipped'].filter(Boolean).join('  ·  ');
     if (meta) text.append(element('p', 'item-meta', meta));
     if (item.description) text.append(element('p', '', item.description));
     panel.append(itemCard(item), text);
@@ -62,7 +62,7 @@ const TinymistUI = (() => {
   function showItemDetails(item, openBag) {
     if (!itemDialog) {
       itemDialog = element('dialog', 'item-dialog comic-card');
-      itemDialog.setAttribute('aria-label', 'Предмет');
+      itemDialog.setAttribute('aria-label', 'Item');
       itemDialog.addEventListener('keydown', event => event.stopPropagation());
       itemDialog.addEventListener('click', event => {
         if (event.target !== itemDialog) return;
@@ -75,10 +75,10 @@ const TinymistUI = (() => {
     const head = element('header', 'item-dialog-head');
     const close = element('button', 'close-x', '×');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Закрыть сведения о предмете');
+    close.setAttribute('aria-label', 'Close item details');
     close.onclick = closeItemDetails;
-    head.append(element('h2', '', 'Предмет'), close);
-    const action = openBag && { name: 'Открыть в сумке', run() { closeItemDetails(); openBag(item.id); } };
+    head.append(element('h2', '', 'Item'), close);
+    const action = openBag && { name: 'Open in bag', run() { closeItemDetails(); openBag(item.id); } };
     itemDialog.replaceChildren(head, itemDetail(item, action));
     itemDialog.showModal();
   }

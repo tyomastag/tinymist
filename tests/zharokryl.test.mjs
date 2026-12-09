@@ -11,12 +11,12 @@ const actors=vm.runInNewContext(src('actors.js')+'\nAtlasActors',{Image:class {
 }});
 
 test('preserves the guard species and maps old and new names in live snapshots',()=>{
-  const actor={kind:'mob',name:'Жарокрыл'};
+  const actor={kind:'mob',name:'Emberwing'};
   assert.equal(actors.groundedKind(actor),'zharokryl');
   assert.ok(actors.isZharokryl({kind:'mob',species:0}));
-  assert.ok(actors.isZharokryl({kind:'mob',name:'Пепельный страж'}));
+  assert.ok(actors.isZharokryl({kind:'mob',name:'Ashwarden'}));
   assert.equal(actors.nextCreatureMove(actor,'rock'),null);
-  assert.match(src('dark_fantasy_vector_rpg_mmo.html'),/species:0, name: 'Жарокрыл', aggro: true, color: '#e26a3d', drop: 'coal'/);
+  assert.match(src('dark_fantasy_vector_rpg_mmo.html'),/species:0, name: 'Emberwing', aggro: true, color: '#e26a3d', drop: 'coal'/);
 });
 test('loads the reference sprite for all directions, motion and each combat action',()=>{
   let frame;

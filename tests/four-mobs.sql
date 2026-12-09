@@ -6,8 +6,8 @@ declare
  sx int; sy int; spawn_count int;
 begin
  if exists (
-   select from (values (1,'Синетень','herb'),(2,'Листвокост','bone'),(3,'Корнеголем','crystal'),
-                       (9,'Бамбуковая панда','herb')) expected(species,name,resource)
+   select from (values (1,'Blueshade','herb'),(2,'Briarbone','bone'),(3,'Root Golem','crystal'),
+                       (9,'Bamboo Panda','herb')) expected(species,name,resource)
    left join lateral tinymist.hunt_species(expected.species) actual on true
    where (actual.name,actual.resource) is distinct from (expected.name,expected.resource)
  ) then raise exception 'Unexpected mob identity or drop'; end if;
@@ -36,12 +36,12 @@ begin
  update tinymist.hunts set next_step='infinity' where species=9 and (x,y)=(sx,sy);
  draft:=tinymist.nearby_mobs(sx,sy);
  if not exists(select from jsonb_array_elements(draft) e where e->>'species'='9'
-       and e->>'name'='Бамбуковая панда' and e->>'aggro'='false' and e->>'alerted'='false') then
+       and e->>'name'='Bamboo Panda' and e->>'aggro'='false' and e->>'alerted'='false') then
    raise exception 'Panda not visible with neutral traits';
  end if;
  perform tinymist.encounter_action(uid,'battle_start',jsonb_build_object('x',sx,'y',sy));
  draft:=tinymist.encounter_snapshot(uid); e_id:=(draft->>'id')::uuid;
- if draft#>>'{opponent,species}' is distinct from '9' or draft#>>'{opponent,name}' is distinct from 'Бамбуковая панда'
+ if draft#>>'{opponent,species}' is distinct from '9' or draft#>>'{opponent,name}' is distinct from 'Bamboo Panda'
      or draft->>'status' is distinct from 'active' then raise exception 'Panda missing normal battle snapshot: %',draft; end if;
  update tinymist.hunts set hp=1 where (x,y)=(sx,sy);
  update tinymist.encounters set enemy_move='rock' where id=e_id;

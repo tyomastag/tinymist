@@ -1,45 +1,30 @@
-# Сумрачный Атлас
+# TinyMist
 
-В Telegram игроки исследуют один мир, встречают других персонажей, добывают материалы и строят на общей карте. Откройте чат с ботом, нажмите **Старт** (или отправьте `/start`), затем **Играть**. [@tinymist_bot](https://t.me/tinymist_bot)
+Venture beyond Duskwatch. Explore a shared world, gather materials, carve into the terrain, and build what the wilds won't give you. Open [@tinymist_bot](https://t.me/tinymist_bot) in Telegram, send `/start`, and choose **Play**. The [browser version](https://tinymist.vercel.app) runs a solo world with a local save.
 
-Коснитесь персонажа на карте, чтобы торговать, напасть, написать или ткнуть. Через клетку другого игрока можно пройти даже в воротах Дозора. Толчок сдвигает персонажа на одну проходимую клетку и не выталкивает его из города. Начатую личную переписку можно продолжить на расстоянии.
+## Your first expedition
 
-Для обмена подойдите вплотную. Второй игрок может принять или отклонить приглашение. Оба добавляют в окно обмена ресурсы, предметы или снятое снаряжение и подтверждают условия. Если кто-то меняет предложение, оба подтверждают заново.
+1. Open **Craft** and make a Stone Pickaxe from your starting wood and stone.
+2. Follow a road out of Duskwatch. Beyond the protected approaches, select a nearby tile and choose **Dig**. A pit beside water can flood.
+3. Pick another nearby tile, choose a building material, and select **Place**. Better tools let you mine deeper. Exposed dry earth grows grass after about three minutes.
 
-Дозор защищает от PvP. За воротами нападение открывает поединок у обоих игроков. И дуэли, и сражения с монстрами открываются в одном окне. На ход отведено 10 секунд. Если игрок не успевает выбрать, игра выбирает за него. В PvP ходы раскрываются после выбора обеих сторон. Журнал показывает приёмы и урон, а по окончании боя отображается исход, опыт и доступная добыча или оставленные на месте поражения вещи. При поражении персонаж возрождается в Дозоре, а его вещи остаются в мешке на месте боя. Если победил нападавший, он получает метку **Murder** на 30 минут. Пока действует метка, проходящие рядом с ним монстры могут ударить первыми. Свитки по-прежнему доступны в боях с монстрами.
+Tap a tile to inspect it. Double-tap it, select **Fly here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
 
-Позиция, открытая карта, уровень, инвентарь и экипировка сохраняются в Supabase за аккаунтом Telegram. На другом устройстве откройте бота с тем же аккаунтом. По кнопке «Осмотреть» в карточке другого игрока открываются его характеристики и экипировка. Во вкладке «Герой» видна экипировка своего персонажа, а предметы в сумке разложены по ячейкам. Обычная браузерная версия запускает одиночный мир с локальным сохранением и странствующими тенями. [Одиночная игра](https://tinymist.vercel.app)
+## The shared world
 
-## Первая вылазка
+- Select a player to inspect their gear, trade, message, nudge, or attack. You can pass through another player, including at the gates. Trade, nudging, and attacking require you to move next to the player. Ongoing conversations can continue at a distance.
+- Both players must confirm a trade. Changing the offer clears both confirmations. Unequip gear before offering it.
+- Duskwatch protects you from PvP. Outside the walls, fights use Rock, Paper, and Scissors with a ten-second turn timer. Miss the timer and the game chooses a move for you. In a duel, both moves are revealed together.
+- If you fall, you reawaken in Duskwatch and your gear stays where you fell. An attacker who wins a duel gets the **Murder** mark for 30 minutes. Hostile creatures can spot a marked player from farther away.
+- Your Telegram account keeps your position, explored map, stats, bag, and gear when you switch devices.
 
-1. Создайте каменную кирку во вкладке «Крафт». Стартового дерева и камня достаточно.
-2. Выйдите через любые ворота и пройдите по дороге Дозора. За пределами защищённых подходов коснитесь соседней клетки и нажмите «Копать». Рядом с водоёмами выемка может заполниться водой.
-3. Выберите другую соседнюю клетку, укажите материал и нажмите «Поставить». Уложенные блоки можно разбирать в обратном порядке. Более твёрдые пласты открываются с железной киркой и молотом.
+## Run and deploy
 
-За пределами дорог и четырёхклеточной полосы вокруг стен можно расчистить или вскопать клетку, на которой стоит герой. Добыча с существующих ресурсных узлов доступна и на подходах. Монстры патрулируют окрестности своей точки появления неспешными шагами в радиусе трёх клеток.
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root, then open [the local game](http://127.0.0.1:8000/dark_fantasy_vector_rpg_mmo.html). Vercel deploys from `main`.
 
-Касание или щелчок открывает карточку клетки. Чтобы переместиться, дважды коснитесь клетки или дважды щёлкните по ней мышью. Также можно нажать «Лететь сюда» или использовать стрелки и WASD. Перетащите карту для обзора, измените масштаб колёсиком или двумя пальцами.
+Supabase project: `zwinytfcaerbqrolatem`. The client sends game actions to `tm_world`; the database validates them and returns the current world state. The `tinymist-telegram-auth` Edge Function verifies signed Mini App launch data and creates or reopens the same Telegram-linked session. The `tinymist-bot` webhook handles `/start` in private chats. Its `TELEGRAM_WEBHOOK_SECRET` must match the webhook registration, and the auth function uses `TELEGRAM_BOT_TOKEN`. Set both through the [Edge Function secrets page](https://supabase.com/dashboard/project/zwinytfcaerbqrolatem/functions/secrets).
 
-Поставленная земля на открытой сухой поверхности постепенно зеленеет за три минуты. Трава не меняет материал блока и не растёт под другими блоками или под водой.
-
-## Локальный запуск и публикация
-
-Запустите `python3 -m http.server 8000 --bind 127.0.0.1` из корня проекта и откройте [локальную игру](http://127.0.0.1:8000/dark_fantasy_vector_rpg_mmo.html).
-
-Если клиент зависит от новой миграции, перед публикацией клиента примените миграцию в рабочем Supabase по инструкции ниже и проверьте соответствующее действие через `tm_world`.
-
-Vercel следит за веткой `main` в GitHub. После успешного деплоя новый коммит становится доступен по постоянному игровому адресу.
-
-
-## Сервер общего мира
-
-Проект Supabase — `zwinytfcaerbqrolatem`. Edge Function `tinymist-telegram-auth` проверяет подписанные данные запуска Mini App, находит или создаёт пользователя в Supabase Auth и выдаёт сессию. При смене токена того же бота привязка персонажа сохраняется. Обновите значение **TELEGRAM_BOT_TOKEN** в [секретах Edge Functions](https://supabase.com/dashboard/project/zwinytfcaerbqrolatem/functions/secrets).
-
-Webhook `tinymist-bot` отвечает на команду `/start` в личном чате кнопкой **Играть**. Для проверки входящих обновлений используется отдельный секрет `TELEGRAM_WEBHOOK_SECRET`. Его значение должно совпадать с параметром `secret_token` регистрации webhook в Telegram.
-
-Клиент отправляет игровые действия через RPC `tm_world`. Postgres проверяет расстояние, стоимость, доступность добычи и время между ударами. Завершив действие, клиент получает состояние персонажа и окрестностей. Открытая вкладка запрашивает окрестности через 1,25 секунды после ответа сервера, а рядом с другими игроками — через 0,4 секунды. Клиент воспроизводит пройденные другими игроками шаги по порядку. Игрок пропадает из вида через 30 секунд после последней активности.
-
-Для обновления схемы и функции из авторизованного Supabase CLI:
+Apply required migrations and verify them before publishing a dependent client:
 
 ```sh
 supabase link --project-ref zwinytfcaerbqrolatem
@@ -49,4 +34,4 @@ supabase functions deploy tinymist-telegram-auth --project-ref zwinytfcaerbqrola
 supabase functions deploy tinymist-bot --project-ref zwinytfcaerbqrolatem --use-api
 ```
 
-Клиентские проверки запускаются командой `node --test tests/*.test.mjs`. SQL-сценарии для тестовой базы после применения миграций находятся в `supabase/tests/world.sql` и `tests/*.sql`. Они откатывают тестовые изменения.
+Run browser module tests with `node --test tests/*.test.mjs`. Run the rolled-back SQL scenarios in `supabase/tests/world.sql` and `tests/*.sql` against a test database after applying migrations. See [AGENTS.md](AGENTS.md) for the English-only rule and [DESIGN.md](DESIGN.md) for the UI.

@@ -1,20 +1,20 @@
 // Fixed landmarks of the starting settlement. All coordinates are tile coordinates.
 const TinymistVillage = (() => {
-  const name = 'Сумеречный Дозор';
+  const name = 'Duskwatch';
   const labels = {
-    wall: 'Крепостная стена', tower: 'Дозорная башня', gate: 'Ворота Дозора',
-    hearth: 'Круг возрождения', forge: 'Кузница', inn: 'Дом путников',
-    apothecary: 'Дом травницы', hall: 'Зал хранителей'
+    wall: 'Rampart', tower: 'Watchtower', gate: 'Duskwatch Gate',
+    hearth: 'Spirit Circle', forge: 'Forge', inn: 'Wayfarer’s Rest',
+    apothecary: 'Herbalist’s Lodge', hall: 'Keepers’ Hall'
   };
   const descriptions = {
-    hearth: 'Здесь вы возрождаетесь после поражения. За южными воротами справа от дороги есть пруд с мягким берегом, слева растёт ель.',
-    gate: 'За воротами кончается защита от нападений. На дороге и в четырёх клетках от стен нельзя копать и строить.',
-    wall: 'Стены преграждают путь духам. Пройти можно через ворота с любой стороны поселения.',
-    tower: 'Фонари дозорных видны издалека. Внутри крепостных стен вы в безопасности.',
-    forge: 'В кузнице можно собрать первую кирку. Железная кирка откроет доступ к кристаллам в глубоких слоях.',
-    apothecary: 'Из трав за южными воротами можно сварить лечебное зелье.',
-    inn: 'Путники готовятся здесь к вылазкам. Проверьте запасы перед дорогой.',
-    hall: 'Здесь хранят карты окрестных земель и записи об открытых биомах.'
+    hearth: 'You return here when you fall. Beyond the south gate, look for a soft bank by the pond on the right and a fir on the left.',
+    gate: 'Protection ends beyond the gates. The roads and the four tiles nearest the walls are protected from digging and building.',
+    wall: 'The ramparts stop spirits from passing. Use one of the settlement’s four gates.',
+    tower: 'The watch lanterns are visible from afar. You are safe inside the walls.',
+    forge: 'Forge your first pickaxe here. An Iron Pickaxe can reach crystal in deeper layers.',
+    apothecary: 'Brew healing potions from herbs found beyond the south gate.',
+    inn: 'Wayfarers prepare for expeditions here. Check your supplies before you set out.',
+    hall: 'The Keepers record discoveries and chart the lands beyond the walls.'
   };
   const buildings = new Map([
     ['-2,-1', 'hall'], ['2,-1', 'forge'], ['-2,1', 'inn'], ['2,1', 'apothecary']
