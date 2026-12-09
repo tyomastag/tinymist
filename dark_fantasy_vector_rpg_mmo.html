@@ -525,46 +525,6 @@
     .drawer-body::-webkit-scrollbar { width: 4px; }
     .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
 
-    /* PAPER-DOLL HERO SCREEN (Reference Style) */
-    .paperdoll-stage {
-      background: radial-gradient(circle at 50% 42%, #262e33 0%, #161b20 75%);
-      border: 2px solid var(--ink);
-      box-shadow: 0 4px 0 var(--ink), 0 0 0 1px rgba(244, 232, 208, 0.12) inset;
-      border-radius: 16px;
-      padding: 12px 10px;
-      display: grid;
-      grid-template-columns: 74px 1fr 74px;
-      gap: 8px;
-      align-items: center;
-      position: relative;
-    }
-
-    .pd-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .pd-slot {
-      position: relative;
-      height: 68px;
-      border-radius: 11px;
-      background: #181d22;
-      border: 2px solid var(--ink);
-      box-shadow: 0 3px 0 var(--ink);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      cursor: pointer;
-    }
-    .pd-slot.filled { background: #262c2f; }
-    .pd-slot.rank-C { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-c) inset; }
-    .pd-slot.rank-B { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-b) inset; }
-    .pd-slot.rank-A { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-a) inset; }
-    .pd-slot.rank-S { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-s) inset; }
-
     .rank-badge {
       position: absolute;
       top: -6px;
@@ -587,81 +547,6 @@
     .rank-badge.A { background: var(--rank-a); }
     .rank-badge.S { background: var(--rank-s); }
 
-    .pd-slot-lbl {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-    .pd-stars {
-      position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-size: 8px;
-      color: var(--accent-amber);
-      letter-spacing: -1px;
-      text-shadow: 0 1px 0 var(--ink);
-    }
-
-    .pd-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .pd-lvl-banner {
-      background: #c79a44;
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      box-shadow: 0 3px 0 var(--ink);
-      border-radius: 9px;
-      padding: 3px 12px;
-      font-size: 11.5px;
-      font-weight: 900;
-      font-family: ui-monospace, monospace;
-      text-transform: uppercase;
-    }
-    .pd-ghost-wrap {
-      width: 112px;
-      height: 118px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .pd-hp-banner {
-      background: rgba(220, 92, 92, 0.16);
-      border: 1.5px solid rgba(220, 92, 92, 0.5);
-      border-radius: 8px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #f4a4a4;
-      font-family: ui-monospace, monospace;
-    }
-
-    /* Stat Cards */
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-card {
-      padding: 9px 7px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-    .stat-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .stat-val { font-size: 19px; font-weight: 800; font-family: ui-monospace, monospace; color: var(--text-main); }
-    .stat-bonus { font-size: 10px; color: var(--accent-mint); font-family: ui-monospace, monospace; }
     .stat-plus {
       margin-top: 3px;
       width: 100%;
@@ -703,7 +588,7 @@
       color: var(--accent-amber);
     }
 
-    .recipe-card, .bag-item {
+    .recipe-card {
       padding: 9px 10px;
       display: flex;
       align-items: center;
@@ -758,22 +643,6 @@
     .mini-btn.use { background: #2f664d; color: #e8fff3; }
     .mini-btn.unequip { background: #262c32; color: var(--text-muted); }
 
-    .res-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .res-box {
-      padding: 7px 4px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .res-count { font-size: 13px; font-weight: 800; font-family: ui-monospace, monospace; }
-    .res-name { font-size: 9.5px; color: var(--text-muted); }
-
     .atlas-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -790,179 +659,6 @@
       font-size: 11.5px;
     }
     .atlas-item.locked { opacity: 0.42; background: #14181c; }
-
-    /* COMBAT MODAL (RPS) */
-    .combat-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(6, 8, 10, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .combat-overlay.open { display: flex; }
-
-    .combat-card {
-      width: 100%;
-      max-width: 400px;
-      background: #14191e;
-      border: 2.5px solid var(--ink);
-      box-shadow: 0 0 0 1px rgba(244, 232, 208, 0.16) inset, 0 24px 60px rgba(0, 0, 0, 0.85);
-      border-radius: 20px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .ambush-banner {
-      background: rgba(220, 92, 92, 0.2);
-      border: 1.5px solid var(--accent-red);
-      color: #f4a4a4;
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 5px 8px;
-      border-radius: 9px;
-      display: none;
-    }
-    .ambush-banner.show { display: block; }
-
-    .combat-arena {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      background: #0e1216;
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      padding: 11px 9px;
-    }
-
-    .fighter-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      text-align: center;
-    }
-    .fighter-portrait {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      background: #171c22;
-      border: 2px solid var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .fighter-portrait.hit { animation: shakeHit 0.28s ease; border-color: var(--accent-red); }
-    @keyframes shakeHit {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-
-    .fighter-name { font-size: 11.5px; font-weight: 700; color: var(--text-main); line-height: 1.1; }
-    .fighter-hp-bar {
-      width: 100%;
-      height: 6px;
-      background: #090b0d;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .fighter-hp-fill { height: 100%; background: var(--accent-red); transition: width 0.25s ease; }
-    .fighter-hp-fill.player { background: var(--accent-mint); }
-    .fighter-hp-txt { font-size: 10.5px; font-family: ui-monospace, monospace; color: var(--text-muted); }
-
-    .fighter-stats {
-      display: flex;
-      gap: 4px;
-      font-size: 9.5px;
-      font-family: ui-monospace, monospace;
-      color: #a6b4af;
-    }
-    .fighter-stats span {
-      background: rgba(255,255,255,0.06);
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    .vs-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .vs-badge { font-size: 11px; font-weight: 900; color: var(--accent-amber); letter-spacing: 0.08em; }
-    .round-reveal { font-size: 10px; font-family: ui-monospace, monospace; color: var(--text-muted); text-align: center; min-height: 14px; }
-
-    .combat-log {
-      background: #0d1014;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      text-align: center;
-      color: #e4ece8;
-      min-height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .rps-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .rps-btn {
-      position: relative;
-      background: var(--parchment-card);
-      border: 2px solid var(--ink);
-      box-shadow: 0 3px 0 var(--ink);
-      border-radius: 13px;
-      padding: 10px 6px;
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .rps-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-    .rps-btn.hint {
-      border-color: var(--accent-mint);
-      background: rgba(158, 247, 200, 0.14);
-    }
-    .rps-label { font-size: 12px; font-weight: 800; }
-    .rps-sub { font-size: 9.5px; color: var(--text-muted); }
-    .rps-eye { position: absolute; top: 4px; right: 6px; font-size: 11px; display: none; }
-    .rps-btn.hint .rps-eye { display: block; }
-
-    .tactical-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 0.85fr;
-      gap: 7px;
-    }
-    .tac-btn {
-      background: #1c2228;
-      border: 2px solid var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      border-radius: 10px;
-      padding: 8px 6px;
-      color: #dbe4e0;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .tac-btn:disabled { opacity: 0.32; cursor: not-allowed; }
-    .tac-btn span.tac-sub { font-size: 9.5px; color: var(--text-muted); font-family: ui-monospace, monospace; }
 
     /* Toast */
     .toast-wrap {
@@ -996,6 +692,8 @@
     }
   </style>
   <link rel="stylesheet" href="interaction-panels.css">
+  <link rel="stylesheet" href="character-view.css">
+  <link rel="stylesheet" href="combat-panel.css">
 </head>
 <body>
   <main id="game" inert>
@@ -1131,84 +829,6 @@
     <div id="drawerBody" class="drawer-body"></div>
   </aside>
 
-  <!-- МОДАЛЬНОЕ ОКНО БОЯ (КНБ) -->
-  <div id="combatOverlay" class="combat-overlay">
-    <div class="combat-card">
-      <div id="ambushBanner" class="ambush-banner">На вас напали!</div>
-      <div class="combat-arena">
-        <div class="fighter-col">
-          <div id="playerPortrait" class="fighter-portrait">
-            <svg width="46" height="46" viewBox="0 0 48 48">
-              <circle cx="18" cy="22" r="9" fill="#0b0d10" stroke="#2c353d" stroke-width="1.4"/>
-              <circle cx="30" cy="21" r="8.5" fill="#0b0d10" stroke="#2c353d" stroke-width="1.4"/>
-              <circle cx="24" cy="16" r="9.5" fill="#0b0d10" stroke="#2c353d" stroke-width="1.4"/>
-              <circle cx="24" cy="26" r="10" fill="#0b0d10"/>
-              <ellipse cx="24" cy="27" rx="5.5" ry="3" fill="#f2f7f5"/>
-              <rect x="17" y="23" width="14" height="3.5" fill="#0b0d10"/>
-              <circle cx="25" cy="27.5" r="1.4" fill="#090b0d"/>
-            </svg>
-          </div>
-          <div class="fighter-name">Призрак</div>
-          <div class="fighter-hp-bar"><div id="cPlayerHpFill" class="fighter-hp-fill player" style="width:100%"></div></div>
-          <div id="cPlayerHpTxt" class="fighter-hp-txt">12 / 12</div>
-          <div id="cPlayerStats" class="fighter-stats"></div>
-        </div>
-
-        <div class="vs-col">
-          <div class="vs-badge">VS</div>
-          <div id="cRoundReveal" class="round-reveal"></div>
-        </div>
-
-        <div class="fighter-col">
-          <div id="enemyPortrait" class="fighter-portrait"><canvas id="enemyArt" width="172" height="172" style="width: 57px; height: 57px" role="img"></canvas></div>
-          <div id="cEnemyName" class="fighter-name">Враг</div>
-          <div class="fighter-hp-bar"><div id="cEnemyHpFill" class="fighter-hp-fill" style="width:100%"></div></div>
-          <div id="cEnemyHpTxt" class="fighter-hp-txt">12 / 12</div>
-          <div id="cEnemyStats" class="fighter-stats"></div>
-        </div>
-      </div>
-
-      <div id="cLog" class="combat-log">Выберите приём: Камень, Ножницы или Бумага.</div>
-
-      <div class="rps-row">
-        <button class="rps-btn" data-move="rock">
-          <span class="rps-eye">👁</span>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="#5e686d" stroke="#090b0d" stroke-width="2" stroke-linejoin="round">
-            <polygon points="5 16 3 10 8 4 16 5 21 11 18 18 9 20"></polygon>
-          </svg>
-          <span class="rps-label">Камень</span>
-          <span class="rps-sub">бьёт Ножницы</span>
-        </button>
-        <button class="rps-btn" data-move="scissors">
-          <span class="rps-eye">👁</span>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dce5e2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
-            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
-            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
-            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
-          </svg>
-          <span class="rps-label">Ножницы</span>
-          <span class="rps-sub">бьют Бумагу</span>
-        </button>
-        <button class="rps-btn" data-move="paper">
-          <span class="rps-eye">👁</span>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="#d9cfb8" stroke="#090b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-          </svg>
-          <span class="rps-label">Бумага</span>
-          <span class="rps-sub">бьёт Камень</span>
-        </button>
-      </div>
-
-      <div class="tactical-row">
-        <button id="cBtnPotion" class="tac-btn"><span>Зелье</span><span id="cPotionSub" class="tac-sub">нет</span></button>
-        <button id="cBtnScroll" class="tac-btn"><span>Свиток</span><span id="cScrollSub" class="tac-sub">нет</span></button>
-        <button id="cBtnFlee" class="tac-btn"><span>Побег</span><span id="cFleeSub" class="tac-sub">50%</span></button>
-      </div>
-    </div>
-  </div>
-
   </main>
   <section id="connectionGate" aria-labelledby="connectionTitle">
     <div class="glass connection-card">
@@ -1224,6 +844,8 @@
   <script src="terrain.js"></script>
   <script src="./actors.js"></script>
   <script src="village.js"></script>
+  <script src="character-view.js"></script>
+  <script src="combat-panel.js"></script>
   <script>
     (() => {
       'use strict';
@@ -1989,61 +1611,139 @@
       // =========================================================================
       // 8. БОЁВКА КНБ (С УЧЁТОМ АРТЕФАКТОВ И ПОТЕРИ ЛУТА)
       // =========================================================================
-      const combat = { active: false, enemy: null, ambush: false, nextEnemyMove: null, revealedMove: null, shadowShield: false };
+      const roundTimeMs = 10000;
+      const combat = { active: false, enemy: null };
       const RPS_NAMES = { rock: 'Камень', scissors: 'Ножницы', paper: 'Бумага' };
-      const RPS_COUNTER = { rock: 'paper', scissors: 'rock', paper: 'scissors' };
-      const RPS_LIST = ['rock', 'scissors', 'paper'];
+      const RPS_COUNTER = { rock: 'paper', paper: 'scissors', scissors: 'rock' };
+      const RPS_LIST = Object.keys(RPS_NAMES);
+      let visibleBattle = null, dismissedBattle = null, onlineBattlePending = false;
+      const battlePanel = createCombatPanel({
+        onMove: selectBattleMove,
+        onClose() {
+          dismissedBattle = visibleBattle?.id;
+          visibleBattle = null;
+          battlePanel.update(null);
+        },
+        itemName: id => RESOURCES[id]?.name || getRecipe(id)?.name || id,
+        itemIcon: id => getSvgIcon(getRecipe(id)?.icon || id)
+      });
 
-      function pickEnemyMove() { return RPS_LIST[Math.floor(Math.random() * 3)]; }
+      function pickEnemyMove() { return RPS_LIST[Math.floor(Math.random() * RPS_LIST.length)]; }
+
+      function extraMoves(allowed) {
+        return allowed.filter(id => !RPS_NAMES[id]).map(id => ({
+          id, label: id === 'flee' ? 'Побег' : getRecipe(id)?.name || id
+        }));
+      }
+
+      function showBattle(state) {
+        if (state?.id === dismissedBattle) state = null;
+        if (state && visibleBattle?.id !== state.id) {
+          stopPath(); closeTileSheet(); closeDrawer();
+        }
+        visibleBattle = state;
+        battlePanel.update(state && {
+          ...state,
+          player: { ...getPlayerStats(), name: player.name || 'Призрак', hp: player.hp,
+            level: player.level, kind: 'player', equipped: player.equipped, ...state.player },
+          moves: extraMoves(state.allowed || []),
+          busy: onlineBattlePending
+        });
+      }
+
+      function selectBattleMove(move) {
+        if (!visibleBattle || visibleBattle.result || onlineBattlePending) return;
+        if (!online) {
+          if (Date.now() >= combat.deadline) resolveLocalRound(pickEnemyMove(), true);
+          else resolveLocalRound(move);
+          return;
+        }
+        const { id, round } = visibleBattle;
+        onlineBattlePending = move === 'flee'
+          ? online.send('battle_flee', { id })
+          : online.send('battle_move', { id, round, move });
+        if (onlineBattlePending) showBattle(visibleBattle);
+      }
+
+      function applyOnlineBattle(state, action) {
+        if (action === 'battle_move' || action === 'battle_flee') onlineBattlePending = false;
+        // Anchor the displayed countdown to the server's clock.
+        const deadline = state?.deadline && (typeof state.deadline === 'number' ? state.deadline : Date.parse(state.deadline));
+        const localDeadline = state?.serverTime && deadline
+          ? Date.now() + deadline - state.serverTime : deadline;
+        if (state?.result) {
+          const outcome = state.result.outcome;
+          state = {
+            ...state,
+            player: outcome === 'defeat' ? { hp: 0 } : null,
+            opponent: outcome === 'victory' ? { ...state.opponent, hp: 0 } : state.opponent,
+            result: {
+              ...state.result,
+              detail: state.result.message || (outcome === 'defeat' ? 'Вы возродились в Дозоре.' : undefined)
+            }
+          };
+        }
+        showBattle(state && { ...state, deadline: localDeadline });
+      }
 
       function startCombat(enemy, isAmbush = false) {
-        if (online || combat.active) return;
+        if (battlePanel.isOpen()) return;
         if (isInSettlement(player.x, player.y) || isInSettlement(enemy.x, enemy.y)) {
           if (!isAmbush) showToast('Бой возможен только за воротами Дозора');
           return;
         }
-        const distance = Math.max(Math.abs(enemy.x - player.x), Math.abs(enemy.y - player.y));
-        if (distance !== 1 || !canStep(getTile(player.x, player.y), enemy.x - player.x, enemy.y - player.y)) {
+        const dx = enemy.x - player.x, dy = enemy.y - player.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1 || !canStep(getTile(player.x, player.y), dx, dy)) {
           if (!isAmbush) showToast('Для боя подойдите к противнику вплотную');
           return;
         }
-        combat.active = true; combat.enemy = enemy; combat.ambush = isAmbush;
-        combat.nextEnemyMove = pickEnemyMove(); combat.revealedMove = null; combat.shadowShield = false;
-        player.pathQueue = []; player.pendingAction = null;
-        closeTileSheet(); closeDrawer();
-
-        document.getElementById('ambushBanner').classList.toggle('show', isAmbush);
-        document.getElementById('cLog').textContent = isAmbush
-          ? `${enemy.name} внезапно атакует! Выберите приём.`
-          : `Бой с ${enemy.name}. Выберите приём: КНБ.`;
-        document.getElementById('cRoundReveal').textContent = '';
-
+        if (online) {
+          if (online.send('battle_start', { x: enemy.x, y: enemy.y })) stopPath();
+          return;
+        }
+        Object.assign(combat, {
+          id: 'local-' + Date.now(), active: true, enemy, ambush: isAmbush,
+          nextEnemyMove: pickEnemyMove(), revealedMove: null, shadowShield: false,
+          log: [], round: 1, deadline: Date.now() + roundTimeMs
+        });
         renderCombatUI();
-        document.getElementById('combatOverlay').classList.add('open');
+      }
+
+      function localBattleState(result = null, opponent = combat.enemy, fighter = null) {
+        const allowed = ['pot_large', 'pot_small'].filter(id =>
+          player.items[id] > 0 && player.hp < getPlayerStats().maxHp);
+        allowed.push(...['scr_sight', 'scr_ash', 'scr_shadow'].filter(id => player.items[id] > 0), 'flee');
+        return { id: combat.id, kind: 'pve', opponent, player: fighter, round: combat.round,
+          deadline: combat.deadline, log: combat.log, result, allowed, revealedMove: combat.revealedMove };
+      }
+
+      function renderCombatUI() {
+        if (combat.active) showBattle(localBattleState());
       }
 
       function endCombat(victory, fled = false) {
         if (!combat.active) return;
         const enemy = combat.enemy;
-        combat.active = false; combat.enemy = null;
+        const opponent = { ...enemy };
+        const st = getPlayerStats(), oldLevel = player.level;
+        const fighter = { hp: player.hp, maxHp: st.maxHp, equipped: { ...player.equipped } };
+        combat.active = false;
         player.graceTimer = 6;
-        document.getElementById('combatOverlay').classList.remove('open');
+        const result = { outcome: victory ? 'victory' : fled ? 'fled' : 'defeat', xp: 0, loot: {} };
 
-        if (victory && enemy) {
-          const xpGain = 14 + enemy.level * 8;
+        if (victory) {
+          result.xp = 14 + enemy.level * 8;
           const dropRes = enemy.drop || 'essence';
           const dropAmt = 1 + (Math.random() < 0.45 ? 1 : 0);
+          result.loot[dropRes] = dropAmt;
+          result.lootMode = 'inventory';
           addResource(dropRes, dropAmt);
-
-          // Если тень несла украденный мешок лута — роняет его обратно на карту!
           if (enemy.carryingLoot) {
             const droppedBag = enemy.carryingLoot;
             droppedBag.x = enemy.x; droppedBag.y = enemy.y;
             lootBags.push(droppedBag);
             enemy.carryingLoot = null;
-            showToast(`${enemy.name} повержен и выронил украденный мешок!`);
-          } else {
-            showToast(`Победа! +${xpGain} XP, +${dropAmt} ${RESOURCES[dropRes].name}`);
+            result.detail = 'Украденный мешок остался на месте боя.';
           }
 
           if (enemy.kind === 'mob') {
@@ -2060,159 +1760,102 @@
               enemy.renderElev = refuge.elev;
             }
           }
-          grantXP(xpGain);
-        } else if (fled) {
-          showToast('Вы скрылись в тумане');
-        } else {
-          // ПОРАЖЕНИЕ -> ПОЛНАЯ ПОТЕРЯ ЛУТА В МЕШОК НА КАРТЕ
+          grantXP(result.xp);
+          result.levelUps = player.level - oldLevel;
+        } else if (!fled) {
           const bag = dropAllPlayerLoot(player.x, player.y);
-          const st = getPlayerStats();
-          player.x = 0; player.y = 0;
-          player.renderX = 0; player.renderY = 0;
+          if (bag) {
+            result.loot = { ...bag.resources, ...bag.items };
+            for (const id of bag.ownedEquip) result.loot[id] = 1;
+            result.lootMode = 'dropped';
+          }
+          result.detail = bag ? 'Вы возродились в Дозоре. Мешок остался на месте гибели.' : 'Вы возродились в Дозоре.';
+          player.x = player.y = player.renderX = player.renderY = 0;
           player.renderElev = getTile(0, 0).elev;
-          player.pathQueue = []; player.pendingAction = null;
-          player.hp = Math.max(1, Math.ceil(st.maxHp * 0.5));
+          stopPath();
+          player.hp = Math.max(1, Math.ceil(getPlayerStats().maxHp * 0.5));
           player.graceTimer = 8;
           camera.followPlayer = true;
-          showToast(bag
-            ? 'Вы возродились в Дозоре. Мешок с вещами остался на месте гибели.'
-            : 'Вы возродились в Сумеречном Дозоре с 50% ОЗ.');
         }
+        updateTopHUD();
+        showBattle(localBattleState(result, opponent, fighter));
+        combat.enemy = null;
+        saveWorld();
+      }
+
+      function resolveLocalRound(move, automatic = false) {
+        if (!combat.active) return;
+        const e = combat.enemy, pSt = getPlayerStats();
+        const entry = { round: combat.round, mine: move, theirs: null, damage: 0, won: null,
+          autoMine: automatic, autoTheirs: false };
+        combat.revealedMove = null;
+        let fled = false;
+        if (move === 'flee') {
+          const chance = combat.shadowShield ? 1 : Math.max(0.25, Math.min(0.9, 0.5 + (pSt.spd - e.spd) * 0.07));
+          fled = Math.random() < chance;
+          if (!fled) {
+            entry.damage = Math.min(player.hp, Math.max(1, Math.round(e.str * 0.5)));
+            entry.won = false;
+            player.hp -= entry.damage;
+          }
+          entry.message = fled ? 'Вы скрылись в тумане.' : 'Противник сорвал побег.';
+        } else if (RPS_NAMES[move]) {
+          entry.theirs = combat.nextEnemyMove || pickEnemyMove();
+          combat.nextEnemyMove = pickEnemyMove();
+          if (move !== entry.theirs) {
+            entry.won = RPS_COUNTER[entry.theirs] === move;
+            if (entry.won) {
+              entry.damage = localStrike(pSt, e);
+            } else if (combat.shadowShield) {
+              combat.shadowShield = false;
+              entry.won = true;
+              entry.damage = Math.max(2, Math.round(pSt.str * 0.6));
+              entry.message = 'Свиток тени отразил удар.';
+            } else {
+              entry.damage = localStrike(e, pSt, true);
+            }
+          }
+        } else {
+          const rec = getRecipe(move);
+          if (!(player.items[move] > 0) || !rec) return;
+          player.items[move]--;
+          if (rec.effect.heal) {
+            const healed = Math.min(pSt.maxHp - player.hp, rec.effect.heal);
+            player.hp += healed;
+            entry.message = `Восстановлено ${healed} ОЗ.`;
+          } else if (move === 'scr_sight') {
+            combat.revealedMove = combat.nextEnemyMove;
+            entry.message = `Свиток прозрения раскрыл следующий ход: ${RPS_NAMES[combat.revealedMove]}.`;
+          } else if (move === 'scr_ash') {
+            entry.won = true;
+            entry.damage = Math.max(4, Math.round(pSt.str * 0.9 + 4));
+            entry.message = 'Свиток пепла обжёг противника.';
+          } else if (move === 'scr_shadow') {
+            combat.shadowShield = true;
+            entry.message = 'Свиток тени готов отразить следующий удар.';
+          }
+        }
+        if (move !== 'flee' && entry.damage) {
+          const target = entry.won ? e : player;
+          entry.damage = Math.min(target.hp, entry.damage);
+          target.hp -= entry.damage;
+        }
+        combat.log.push(entry);
+        if (combat.log.length > 100) combat.log.shift();
+        combat.round++;
+        combat.deadline = Date.now() + roundTimeMs;
+        if (!e.hp || !player.hp || fled) endCombat(!e.hp, fled);
+        else renderCombatUI();
         updateTopHUD();
       }
 
-      function renderCombatUI() {
-        if (!combat.active || !combat.enemy) return;
-        const pSt = getPlayerStats();
-        const e = combat.enemy;
-
-        document.getElementById('cPlayerHpFill').style.width = `${Math.max(0, (player.hp / pSt.maxHp) * 100)}%`;
-        document.getElementById('cPlayerHpTxt').textContent = `${player.hp} / ${pSt.maxHp}`;
-        document.getElementById('cPlayerStats').innerHTML = `<span>С:${pSt.str}</span><span>Ск:${pSt.spd}</span><span>З:${pSt.def}</span>`;
-
-        document.getElementById('cEnemyName').textContent = `${e.name} · Ур.${e.level}${e.carryingLoot ? ' 🎒' : ''}`;
-        document.getElementById('cEnemyHpFill').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
-        document.getElementById('cEnemyHpTxt').textContent = `${e.hp} / ${e.maxHp}`;
-        document.getElementById('cEnemyStats').innerHTML = `<span>С:${e.str}</span><span>Ск:${e.spd}</span><span>З:${e.def}</span>`;
-
-        const portrait = document.getElementById('enemyArt');
-        portrait.setAttribute('aria-label', e.name);
-        const portraitCtx = portrait.getContext('2d');
-        portraitCtx.clearRect(0, 0, portrait.width, portrait.height);
-        AtlasActors.draw(portraitCtx, e, portrait.width / 2, portrait.height, portrait.height);
-
-        const winningMove = combat.revealedMove ? RPS_COUNTER[combat.revealedMove] : null;
-        document.querySelectorAll('.rps-btn').forEach(btn => btn.classList.toggle('hint', btn.dataset.move === winningMove));
-
-        const healPot = (player.items.pot_large > 0 ? 'pot_large' : (player.items.pot_small > 0 ? 'pot_small' : null));
-        document.getElementById('cBtnPotion').disabled = !healPot || player.hp >= pSt.maxHp;
-        document.getElementById('cPotionSub').textContent = healPot ? `${getRecipe(healPot).name.split(' ')[0]} (${player.items[healPot]})` : 'нет';
-
-        const scrollId = ['scr_sight', 'scr_ash', 'scr_shadow'].find(id => (player.items[id] || 0) > 0);
-        document.getElementById('cBtnScroll').disabled = !scrollId;
-        document.getElementById('cScrollSub').textContent = scrollId ? `${getRecipe(scrollId).name.replace('Свиток ', '')} (${player.items[scrollId]})` : 'нет';
-
-        const fleeChance = Math.round(Math.max(25, Math.min(90, 50 + (pSt.spd - e.spd) * 7)));
-        document.getElementById('cFleeSub').textContent = combat.shadowShield ? '100%' : `${fleeChance}%`;
+      function localStrike(attacker, defender, incoming = false) {
+        const rawDamage = attacker.str * 0.85 - defender.def * 0.35 + Math.random() * 1.5;
+        const damage = Math.max(1, Math.round(rawDamage * (1 - (defender.dmgRed || 0))));
+        const crit = (incoming ? 0.10 : 0.12) + (attacker.spd - defender.spd) * 0.04;
+        return Math.random() < Math.max(incoming ? 0.06 : 0.08, Math.min(incoming ? 0.35 : 0.45, crit))
+          ? Math.max(2, Math.round(damage * 1.4)) : damage;
       }
-
-      function pulseHit(elId) {
-        const el = document.getElementById(elId);
-        el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
-      }
-
-      function playRpsRound(playerMove) {
-        if (!combat.active || !combat.enemy || !combat.enemy.hp || !player.hp) return;
-        const pSt = getPlayerStats(), e = combat.enemy;
-        const enemyMove = combat.nextEnemyMove || pickEnemyMove();
-        combat.nextEnemyMove = pickEnemyMove();
-        combat.revealedMove = null;
-        document.getElementById('cRoundReveal').textContent = `${RPS_NAMES[playerMove]} × ${RPS_NAMES[enemyMove]}`;
-
-        if (playerMove === enemyMove) {
-          document.getElementById('cLog').textContent = `Ничья! (${RPS_NAMES[playerMove]}).`;
-          renderCombatUI(); return;
-        }
-
-        const playerWins = (playerMove === 'rock' && enemyMove === 'scissors') ||
-          (playerMove === 'scissors' && enemyMove === 'paper') || (playerMove === 'paper' && enemyMove === 'rock');
-
-        if (playerWins) {
-          let dmg = Math.max(1, Math.round(pSt.str * 0.85 - e.def * 0.35 + Math.random() * 1.5));
-          const isCrit = Math.random() < Math.max(0.08, Math.min(0.45, 0.12 + (pSt.spd - e.spd) * 0.04));
-          if (isCrit) dmg = Math.max(2, Math.round(dmg * 1.4));
-          e.hp = Math.max(0, e.hp - dmg);
-          pulseHit('enemyPortrait');
-          document.getElementById('cLog').textContent = isCrit ? `КРИТ! Вы нанесли ${dmg} урона!` : `Успех! Вы нанесли ${dmg} урона.`;
-          if (e.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(true, false), 420); return; }
-        } else {
-          if (combat.shadowShield) {
-            combat.shadowShield = false;
-            const cDmg = Math.max(2, Math.round(pSt.str * 0.6));
-            e.hp = Math.max(0, e.hp - cDmg);
-            pulseHit('enemyPortrait');
-            document.getElementById('cLog').textContent = `Свиток тени отразил удар (${cDmg} урона)!`;
-            if (e.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(true, false), 420); return; }
-          } else {
-            let dmg = Math.max(1, Math.round((e.str * 0.85 - pSt.def * 0.35 + Math.random() * 1.5) * (1 - pSt.dmgRed)));
-            const isCrit = Math.random() < Math.max(0.06, Math.min(0.35, 0.10 + (e.spd - pSt.spd) * 0.04));
-            if (isCrit) dmg = Math.max(2, Math.round(dmg * 1.4));
-            player.hp = Math.max(0, player.hp - dmg);
-            pulseHit('playerPortrait');
-            document.getElementById('cLog').textContent = isCrit ? `КРИТ врага! Вы получили ${dmg} урона.` : `${e.name} нанёс ${dmg} урона.`;
-            if (player.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(false, false), 450); return; }
-          }
-        }
-        renderCombatUI(); updateTopHUD();
-      }
-
-      document.querySelectorAll('.rps-btn').forEach(b => b.addEventListener('click', () => playRpsRound(b.dataset.move)));
-      document.getElementById('cBtnPotion').addEventListener('click', () => {
-        if (!combat.active || !combat.enemy.hp || !player.hp) return;
-        const pSt = getPlayerStats();
-        const id = (player.items.pot_large > 0 ? 'pot_large' : (player.items.pot_small > 0 ? 'pot_small' : null));
-        if (!id) return;
-        const rec = getRecipe(id);
-        player.items[id]--;
-        player.hp = Math.min(pSt.maxHp, player.hp + rec.effect.heal);
-        document.getElementById('cLog').textContent = `Выпито: ${rec.name} (+${rec.effect.heal} ОЗ).`;
-        renderCombatUI(); updateTopHUD();
-      });
-      document.getElementById('cBtnScroll').addEventListener('click', () => {
-        if (!combat.active || !combat.enemy || !combat.enemy.hp || !player.hp) return;
-        const id = ['scr_sight', 'scr_ash', 'scr_shadow'].find(k => (player.items[k] || 0) > 0);
-        if (!id) return;
-        player.items[id]--;
-        const pSt = getPlayerStats(), e = combat.enemy;
-        if (id === 'scr_sight') {
-          combat.revealedMove = combat.nextEnemyMove;
-          document.getElementById('cLog').textContent = `Прозрение: враг готовит «${RPS_NAMES[combat.revealedMove]}»!`;
-        } else if (id === 'scr_ash') {
-          const dmg = Math.max(4, Math.round(pSt.str * 0.9 + 4));
-          e.hp = Math.max(0, e.hp - dmg);
-          pulseHit('enemyPortrait');
-          document.getElementById('cLog').textContent = `Свиток пепла нанёс ${dmg} урона!`;
-          if (e.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(true, false), 420); return; }
-        } else if (id === 'scr_shadow') {
-          combat.shadowShield = true;
-          document.getElementById('cLog').textContent = `Свиток тени активен: контрудар или 100% побег!`;
-        }
-        renderCombatUI();
-      });
-      document.getElementById('cBtnFlee').addEventListener('click', () => {
-        if (!combat.active || !combat.enemy || !combat.enemy.hp || !player.hp) return;
-        const pSt = getPlayerStats(), e = combat.enemy;
-        const chance = combat.shadowShield ? 1 : Math.max(0.25, Math.min(0.90, 0.50 + (pSt.spd - e.spd) * 0.07));
-        if (Math.random() < chance) endCombat(false, true);
-        else {
-          const dmg = Math.max(1, Math.round(e.str * 0.5));
-          player.hp = Math.max(0, player.hp - dmg);
-          pulseHit('playerPortrait');
-          document.getElementById('cLog').textContent = `Побег сорвался! Вы получили ${dmg} урона.`;
-          if (player.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(false, false), 450); return; }
-          renderCombatUI(); updateTopHUD();
-        }
-      });
 
       // =========================================================================
       // 9. 8-НАПРАВЛЕННЫЙ A* И ПЕРЕДВИЖЕНИЕ ПРИЗРАКА
@@ -2272,7 +1915,7 @@
       }
 
       function stepPlayer(dx, dy) {
-        if (combat.active) return false;
+        if (battlePanel.isOpen()) return false;
         const nx = player.x + dx, ny = player.y + dy;
         const curTile = getTile(player.x, player.y);
         const nextTile = getTile(nx, ny);
@@ -2624,9 +2267,16 @@
         const size = ent.drop === 'crystal' ? 42 : 38;
         const feet = y + 12 + bob - (airborne ? 2 : 0);
         c.save();
-        c.fillStyle = 'rgba(9,11,13,0.42)';
-        c.beginPath(); c.ellipse(x, y + 9.5, 10.5, 3.1, 0, 0, Math.PI * 2); c.fill();
-        AtlasActors.draw(c, ent.avatar || ent, x, feet, size);
+        if (ent.kind === 'player') {
+          const motion = ent.motionQueue?.[0];
+          const dx = motion ? motion.x - motion.fromX : 0;
+          const dy = motion ? motion.y - motion.fromY : 0;
+          TinymistCharacter.drawGhost(c, x, y, time, motion ? { vx: dx * 45, vy: dy * 45, lookX: dx, lookY: dy } : {});
+        } else {
+          c.fillStyle = 'rgba(9,11,13,0.42)';
+          c.beginPath(); c.ellipse(x, y + 9.5, 10.5, 3.1, 0, 0, Math.PI * 2); c.fill();
+          AtlasActors.draw(c, ent, x, feet, size);
+        }
 
         c.lineWidth = 2.5;
         c.lineJoin = 'round';
@@ -2659,10 +2309,6 @@
 
       function drawGhostPlayer(c, time) {
         const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
-        const speed = Math.hypot(player.vx, player.vy);
-        const bob = Math.sin(time * 3.1) * 2.6;
-        const breathe = Math.sin(time * 2.4) * 0.045;
-
         const tileLeft = player.x * TILE_W;
         const tileTop = player.y * TILE_H - tileOffset(getTile(player.x, player.y));
         const p = 4, l = 6;
@@ -2676,42 +2322,7 @@
         c.moveTo(tileLeft + TILE_W - p - l, tileTop + TILE_H - p); c.lineTo(tileLeft + TILE_W - p, tileTop + TILE_H - p); c.lineTo(tileLeft + TILE_W - p, tileTop + TILE_H - p - l);
         c.stroke();
 
-        const shadowScale = 1 - (bob + 2.6) * 0.035;
-        c.fillStyle = 'rgba(9, 11, 13, 0.48)';
-        c.beginPath(); c.ellipse(pc.x, pc.y + 7, 10 * shadowScale, 4.2 * shadowScale, 0, 0, Math.PI * 2); c.fill();
-
-        c.translate(pc.x, pc.y - 6 + bob);
-        const tilt = Math.max(-0.28, Math.min(0.28, player.vx * 0.0022));
-        const stretch = 1 + Math.min(0.22, speed * 0.0014);
-        c.rotate(tilt);
-        c.scale(stretch + breathe, (1 / Math.sqrt(stretch)) - breathe * 0.6);
-
-        const wispA = time * 2.1;
-        c.fillStyle = '#0a0c0e'; c.strokeStyle = '#2e363d'; c.lineWidth = 0.9;
-        for (const side of [-1, 1]) {
-          const wx = side * (12.5 + Math.cos(wispA + side) * 1.5);
-          const wy = -7 + Math.sin(wispA * 1.2 + side) * 2.2;
-          c.beginPath(); c.ellipse(wx, wy, 2.3, 1.4, side * 0.5, 0, Math.PI * 2); c.fill(); c.stroke();
-        }
-
-        const lobes = [
-          { x: -5.5, y: -2.5, r: 6.8 }, { x: 5.2, y: -3.2, r: 6.5 }, { x: 0.5, y: -6.8, r: 7.4 },
-          { x: -4.2, y: 3.2, r: 5.2 },  { x: 4.2, y: 3.0, r: 5.0 },  { x: 0.0, y: 0.5, r: 7.8 }
-        ];
-        c.fillStyle = '#0a0c0e';
-        for (const lb of lobes) { c.beginPath(); c.arc(lb.x, lb.y, lb.r, 0, Math.PI * 2); c.fill(); }
-        c.fillStyle = '#2e363d';
-        for (const lb of [lobes[0], lobes[1], lobes[2]]) {
-          c.beginPath(); c.arc(lb.x - 1.2, lb.y - 1.4, lb.r * 0.58, Math.PI * 0.9, Math.PI * 1.85); c.fill();
-        }
-
-        const ex = player.lookX * 2.4, ey = 2.2 + player.lookY * 1.4;
-        c.fillStyle = '#f2f7f5';
-        c.beginPath(); c.ellipse(ex, ey, 4.6, 2.6, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#0a0c0e';
-        c.beginPath(); c.rect(ex - 6, ey - 4.2, 12, 3.2); c.fill();
-        c.fillStyle = '#090b0d';
-        c.beginPath(); c.arc(ex + player.lookX * 1.1, ey + 0.5 + player.lookY * 0.4, 1.15, 0, Math.PI * 2); c.fill();
+        TinymistCharacter.drawGhost(c, pc.x, pc.y, time, player);
         c.restore();
       }
 
@@ -2770,7 +2381,7 @@
           }
         }
 
-        if (combat.active) return;
+        if (battlePanel.isOpen()) return;
 
         // Тени замечают мешки лута в радиусе 6 клеток и летят забрать их!
         let targetBag = null;
@@ -2859,6 +2470,7 @@
       });
 
       function update(dt) {
+        if (combat.active && Date.now() >= combat.deadline) resolveLocalRound(pickEnemyMove(), true);
         if (player.graceTimer > 0 && !combat.active) player.graceTimer = Math.max(0, player.graceTimer - dt);
 
         const pSt = getPlayerStats();
@@ -2900,7 +2512,7 @@
           emitSmokePuff(pc.x, pc.y - 3, player.vx, player.vy, false);
         }
 
-        if (!combat.active && !online?.busy && player.pathQueue.length > 0) {
+        if (!battlePanel.isOpen() && !online?.busy && player.pathQueue.length > 0) {
           player.stepTimer -= dt;
           if (player.stepTimer <= 0) {
             const next = player.pathQueue.shift();
@@ -3212,6 +2824,7 @@
           const act = (action, args) => {
             if (!online.send(action, args)) showToast('Дождитесь предыдущего действия');
           };
+          addTileAction(actions, 'Осмотреть', 'btn-primary', () => openDrawer('profile', ent.id));
           addTileAction(actions, 'Торговать', 'btn-mint', () => act('trade_invite', { target: ent.id })).disabled = !reachable;
           addTileAction(actions, 'Напасть', 'btn-danger', () => act('attack', { id: ent.id })).disabled = !reachable || protectedByTown;
           addTileAction(actions, 'Написать', 'btn-primary', () => interactions.write(ent));
@@ -3235,19 +2848,7 @@
           document.getElementById('sheetSub').textContent = `♥ ${ent.hp}/${ent.maxHp} · С:${ent.str} Ск:${ent.spd} З:${ent.def}`;
 
           if (!isInSettlement(player.x, player.y) && !isInSettlement(tile.x, tile.y) && cheb === 1 && Math.abs(tile.elev - curTile.elev) <= 1) {
-            if (online) {
-              const moves = [...RPS_LIST, ...['scr_sight', 'scr_ash', 'scr_shadow'].filter(id => player.items[id] > 0)];
-              for (const move of moves) {
-                const name = RPS_NAMES[move] || getRecipe(move).name;
-                addTileAction(actions, name, RPS_NAMES[move] ? 'btn-danger' : 'btn-amber', () =>
-                  online.send('hunt', { x: ent.x, y: ent.y, move }));
-              }
-            } else {
-              const btn = document.createElement('button');
-              btn.className = 'btn btn-danger'; btn.textContent = 'Атаковать (КНБ)';
-              btn.onclick = () => startCombat(ent, false);
-              actions.appendChild(btn);
-            }
+            addTileAction(actions, 'Напасть', 'btn-danger', () => startCombat(ent));
           } else {
             const path = findPath8(player.x, player.y, tile.x, tile.y, true);
             if (path.length > 0) {
@@ -3293,6 +2894,7 @@
           const location = tile.x === player.x && tile.y === player.y ? 'Вы здесь' :
             (village ? 'Безопасная зона' : tile.biome.name);
           document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${tile.y}`;
+          if (cheb === 0) addTileAction(actions, 'Осмотреть героя', 'btn-primary', () => openDrawer('hero'));
           if (village && tile.settlement) showSettlementDetails(tile, actions, lore);
           if (cheb > 0 && !TinymistVillage.blocks(tile.settlement)) {
             const path = findPath8(player.x, player.y, tile.x, tile.y);
@@ -3348,12 +2950,20 @@
       // Выдвижные панели
       let activeDrawer = null;
       let craftTab = 'tool';
+      let viewedProfileId = null, lastViewedProfile = '';
+      let bagFilter = 'all', selectedBagItem = null;
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const mainDrawer = document.getElementById('mainDrawer');
+      mainDrawer.addEventListener('transitionend', event => {
+        if (event.target === mainDrawer && event.propertyName === 'transform' && !activeDrawer) {
+          document.getElementById('drawerBody').replaceChildren();
+        }
+      });
 
-      function openDrawer(type) {
+      function openDrawer(type, peerId = null) {
         closeTileSheet();
         activeDrawer = type;
+        viewedProfileId = peerId;
         if (type === 'craft') { hasNewBlueprint = false; updateTopHUD(); }
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.drawer === type));
         renderDrawerContent();
@@ -3363,6 +2973,7 @@
 
       function closeDrawer() {
         activeDrawer = null;
+        viewedProfileId = null;
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         drawerBackdrop.classList.remove('open');
         mainDrawer.classList.remove('open');
@@ -3395,21 +3006,70 @@
         renderDrawerContent();
       }
 
-      function renderPaperDollSlot(slot, label, placeholderIcon) {
-        const id = player.equipped[slot];
-        const rec = id ? getRecipe(id) : null;
-        if (!rec) {
-          return `<div class="pd-slot" data-slot="${slot}">
-            ${getSvgIcon(placeholderIcon, 28)}
-            <div class="pd-slot-lbl">${label}</div>
-          </div>`;
+      const equipmentSlots = [
+        ['weapon', 'Оружие'], ['armor', 'Броня'], ['boots', 'Сапоги'],
+        ['artifact', 'Артефакт'], ['tool', 'Инструмент']
+      ];
+      function profileState(actor) {
+        return JSON.stringify([actor.name, actor.level, actor.hp, actor.maxHp,
+          actor.str, actor.spd, actor.def, actor.equipped, actor.murder]);
+      }
+
+      function useBagItem(rec) {
+        const { id, effect } = rec;
+        if (online) return online.send(effect.heal ? 'heal' : 'return', { id });
+        if (effect.heal) {
+          const maxHp = getPlayerStats().maxHp;
+          const amount = Math.min(maxHp - player.hp, effect.heal);
+          if (amount <= 0) { showToast('Здоровье уже полное'); return; }
+          player.hp += amount;
+          player.items[id]--;
+          showToast(`Восстановлено +${amount} ОЗ`);
+        } else {
+          const bag = lootBags.find(b => b.isPlayerBag);
+          player.x = bag ? bag.x : 0; player.y = bag ? bag.y : 0;
+          player.renderX = player.x; player.renderY = player.y;
+          player.items[id]--;
+          camera.followPlayer = true;
+          if (bag) pickupLootBag(bag);
+          showToast(bag ? 'Телепорт прямо к вашему мешку!' : 'Телепорт на стартовую точку (0, 0)');
+          closeDrawer();
         }
-        return `<div class="pd-slot filled rank-${rec.rank}" data-slot="${slot}" title="${rec.name}">
-          <span class="rank-badge ${rec.rank}">${rec.rank}</span>
-          ${getSvgIcon(rec.icon, 34)}
-          <div class="pd-slot-lbl">${rec.name}</div>
-          <span class="pd-stars">${'★'.repeat(rec.stars)}</span>
-        </div>`;
+        updateTopHUD();
+        if (activeDrawer === 'bag') renderDrawerContent();
+      }
+
+      function setBagEquipment(rec) {
+        const isEquipped = player.equipped[rec.slot] === rec.id;
+        if (online) return online.send(isEquipped ? 'unequip' : 'equip', { id: isEquipped ? rec.slot : rec.id });
+        player.equipped[rec.slot] = isEquipped ? null : rec.id;
+        player.hp = Math.min(getPlayerStats().maxHp, player.hp);
+        updateTopHUD();
+        renderDrawerContent();
+      }
+
+      function inventoryContents() {
+        const contents = [];
+        for (const [id, meta] of Object.entries(RESOURCES)) {
+          const count = player.resources[id] || 0;
+          if (count) contents.push({ id, name: meta.name, description: meta.desc || 'Материал для крафта и строительства', icon: id, count, group: 'resource' });
+        }
+        for (const [id, count] of Object.entries(player.items)) {
+          const rec = getRecipe(id);
+          if (!rec || count <= 0) continue;
+          let action;
+          if (rec.effect?.heal) action = { name: 'Выпить', run: () => useBagItem(rec) };
+          if (rec.effect?.teleport) action = { name: 'Телепорт', run: () => useBagItem(rec) };
+          contents.push({ id, name: rec.name, description: rec.desc, icon: rec.icon, rank: rec.rank, count, group: 'supplies', action });
+        }
+        for (const id of player.ownedEquip) {
+          const rec = getRecipe(id);
+          if (!rec) continue;
+          const equipped = player.equipped[rec.slot] === id;
+          contents.push({ id, name: rec.name, description: rec.desc, icon: rec.icon, rank: rec.rank, equipped, group: 'gear',
+            action: { name: equipped ? 'Снять' : 'Надеть', run: () => setBagEquipment(rec) } });
+        }
+        return contents;
       }
 
       function renderDrawerContent() {
@@ -3418,70 +3078,23 @@
         const body = document.getElementById('drawerBody');
         body.innerHTML = '';
 
-        if (activeDrawer === 'hero') {
-          const st = getPlayerStats();
-          title.textContent = online ? player.name : 'Герой · Призрак';
-          sub.textContent = `Уровень ${player.level} · Опыт ${player.xp}/${player.xpNext} · Очков: ${player.statPoints}`;
-
-          body.innerHTML = `
-            <div class="paperdoll-stage">
-              <div class="pd-col">
-                ${renderPaperDollSlot('weapon', 'Оружие', 'slot_weapon')}
-                ${renderPaperDollSlot('armor', 'Броня', 'slot_armor')}
-                ${renderPaperDollSlot('boots', 'Сапоги', 'slot_boots')}
-              </div>
-
-              <div class="pd-center">
-                <div class="pd-lvl-banner">Уровень ${player.level}</div>
-                <div class="pd-ghost-wrap">
-                  <svg width="106" height="114" viewBox="0 0 110 116">
-                    <!-- Каменный постамент -->
-                    <polygon points="18,96 34,84 76,84 92,96 80,108 30,108" fill="#5e5144" stroke="#090b0d" stroke-width="2.5" stroke-linejoin="round"/>
-                    <polygon points="24,94 36,86 74,86 86,94 74,100 36,100" fill="#7a6855" stroke="#090b0d" stroke-width="2"/>
-                    <!-- Тень -->
-                    <ellipse cx="55" cy="92" rx="18" ry="6" fill="rgba(9,11,13,0.55)"/>
-                    <!-- Парящий призрак -->
-                    <g transform="translate(55,48)">
-                      <circle cx="-13" cy="-5" r="14" fill="#0b0d10" stroke="#2c353d" stroke-width="2"/>
-                      <circle cx="13" cy="-6" r="13" fill="#0b0d10" stroke="#2c353d" stroke-width="2"/>
-                      <circle cx="0" cy="-14" r="15" fill="#0b0d10" stroke="#2c353d" stroke-width="2"/>
-                      <circle cx="0" cy="4" r="16" fill="#0b0d10"/>
-                      <ellipse cx="0" cy="7" rx="9" ry="5" fill="#f2f7f5"/>
-                      <rect x="-11" y="0" width="22" height="5.5" fill="#0b0d10"/>
-                      <circle cx="1.5" cy="8" r="2.2" fill="#090b0d"/>
-                    </g>
-                  </svg>
-                </div>
-                <div class="pd-hp-banner">♥ ${player.hp} / ${st.maxHp} ${st.dmgRed > 0 ? '· -15% ур.' : ''}</div>
-              </div>
-
-              <div class="pd-col">
-                ${renderPaperDollSlot('artifact', 'Артефакт', 'slot_artifact')}
-                ${renderPaperDollSlot('tool', 'Инструм.', 'slot_tool')}
-              </div>
-            </div>
-
-            <div class="stat-grid">
-              <div class="stat-card comic-card">
-                <span class="stat-label">Сила</span>
-                <span class="stat-val">${st.str}</span>
-                <span class="stat-bonus">${st.bonusStr ? `+${st.bonusStr} снар.` : 'урон'}</span>
-                <button class="stat-plus" data-up="str" ${player.statPoints <= 0 ? 'disabled' : ''}>+1</button>
-              </div>
-              <div class="stat-card comic-card">
-                <span class="stat-label">Скорость</span>
-                <span class="stat-val">${st.spd}</span>
-                <span class="stat-bonus">${st.bonusSpd ? `+${st.bonusSpd} снар.` : 'крит/побег'}</span>
-                <button class="stat-plus" data-up="spd" ${player.statPoints <= 0 ? 'disabled' : ''}>+1</button>
-              </div>
-              <div class="stat-card comic-card">
-                <span class="stat-label">Защита</span>
-                <span class="stat-val">${st.def}</span>
-                <span class="stat-bonus">${st.bonusDef ? `+${st.bonusDef} снар.` : 'броня'}</span>
-                <button class="stat-plus" data-up="def" ${player.statPoints <= 0 ? 'disabled' : ''}>+1</button>
-              </div>
-            </div>
-          `;
+        if (activeDrawer === 'hero' || activeDrawer === 'profile') {
+          const own = activeDrawer === 'hero';
+          const actor = own ? player : nearbyPlayers.get(viewedProfileId);
+          if (!actor) { closeDrawer(); return; }
+          if (!own) lastViewedProfile = profileState(actor);
+          const stats = own ? getPlayerStats() : actor;
+          title.textContent = own && !online ? 'Герой · Призрак' : actor.name;
+          sub.textContent = own ? `Опыт ${player.xp}/${player.xpNext} · Очков развития: ${player.statPoints}` : 'Профиль игрока';
+          const equipment = equipmentSlots.map(([slot, label]) => {
+            const rec = getRecipe(actor.equipped?.[slot]);
+            return rec ? { id: rec.id, name: rec.name, description: rec.desc, icon: rec.icon, rank: rec.rank }
+              : { name: label, icon: 'slot_' + slot };
+          });
+          body.append(TinymistCharacter.profile({
+            actor, stats, equipment, icon: getSvgIcon, onSpend: own ? spendStat : null,
+            onSlot: own ? id => { bagFilter = 'gear'; selectedBagItem = id; openDrawer('bag'); } : null,
+          }));
           if (!online) {
             const telegram = document.createElement('a');
             telegram.href = 'https://t.me/tinymist_bot';
@@ -3489,10 +3102,8 @@
             telegram.textContent = 'Общий мир · Играть в Telegram ↗';
             telegram.target = '_blank';
             telegram.rel = 'noopener noreferrer';
-            body.prepend(telegram);
+            body.append(telegram);
           }
-          body.querySelectorAll('.stat-plus').forEach(b => b.addEventListener('click', () => spendStat(b.dataset.up)));
-          body.querySelectorAll('.pd-slot').forEach(el => el.addEventListener('click', () => openDrawer('bag')));
         } else if (activeDrawer === 'craft') {
           title.textContent = 'Верстак · Чертежи';
           sub.textContent = `Открыто чертежей: ${unlockedRecipes.size} / ${RECIPES.length}`;
@@ -3552,81 +3163,13 @@
           }
         } else if (activeDrawer === 'bag') {
           title.textContent = 'Сумка';
-          sub.textContent = 'Материалы для крафта и строительства, припасы и снаряжение';
-
-          const resGrid = document.createElement('div');
-          resGrid.className = 'res-grid';
-          for (const [k, meta] of Object.entries(RESOURCES)) {
-            resGrid.innerHTML += `<div class="res-box comic-card">
-              ${getSvgIcon(k, 24)}
-              <div class="res-count">${player.resources[k] || 0}</div>
-              <div class="res-name">${meta.name}</div>
-            </div>`;
-          }
-          body.appendChild(resGrid);
-
-          for (const [id, count] of Object.entries(player.items).filter(([, c]) => c > 0)) {
-            const rec = getRecipe(id);
-            const row = document.createElement('div');
-            row.className = 'bag-item comic-card';
-            const canUse = rec.effect && (rec.effect.heal || rec.effect.teleport);
-            row.innerHTML = `
-              <div class="item-icon-box">${getSvgIcon(rec.icon, 30)}</div>
-              <div class="recipe-info">
-                <div class="recipe-name">${rec.name} ×${count}</div>
-                <div class="recipe-desc">${rec.desc}</div>
-              </div>
-              ${canUse ? `<button class="mini-btn use">${rec.effect.teleport ? 'Телепорт' : 'Выпить'}</button>` : `<span class="pill-tag">${rec.cat === 'build' ? 'На карте' : 'В бою'}</span>`}
-            `;
-            if (canUse) {
-              row.querySelector('button').addEventListener('click', () => {
-                if (online) return online.send(rec.effect.heal ? 'heal' : 'return', { id });
-                if (rec.effect.heal) {
-                  const st = getPlayerStats();
-                  if (player.hp >= st.maxHp) { showToast('Здоровье уже полное'); return; }
-                  player.hp = Math.min(st.maxHp, player.hp + rec.effect.heal);
-                  player.items[id]--;
-                  showToast(`Восстановлено +${rec.effect.heal} ОЗ`);
-                } else if (rec.effect.teleport) {
-                  const bag = lootBags.find(b => b.isPlayerBag);
-                  player.x = bag ? bag.x : 0; player.y = bag ? bag.y : 0;
-                  player.renderX = player.x; player.renderY = player.y;
-                  player.items[id]--;
-                  camera.followPlayer = true;
-                  if (bag) pickupLootBag(bag);
-                  showToast(bag ? 'Телепорт прямо к вашему мешку!' : 'Телепорт на стартовую точку (0, 0)');
-                  closeDrawer();
-                }
-                updateTopHUD();
-                if (activeDrawer === 'bag') renderDrawerContent();
-              });
-            }
-            body.appendChild(row);
-          }
-
-          for (const id of player.ownedEquip) {
-            const rec = getRecipe(id);
-            const isEq = player.equipped[rec.slot] === id;
-            const row = document.createElement('div');
-            row.className = 'bag-item comic-card';
-            row.innerHTML = `
-              <div class="item-icon-box"><span class="rank-badge ${rec.rank}">${rec.rank}</span>${getSvgIcon(rec.icon, 30)}</div>
-              <div class="recipe-info">
-                <div class="recipe-name">${rec.name}</div>
-                <div class="recipe-desc">${rec.desc}</div>
-              </div>
-              <button class="mini-btn ${isEq ? 'unequip' : 'use'}">${isEq ? 'Снять' : 'Надеть'}</button>
-            `;
-            row.querySelector('button').addEventListener('click', () => {
-              if (online) return online.send(isEq ? 'unequip' : 'equip', { id: isEq ? rec.slot : id });
-              player.equipped[rec.slot] = isEq ? null : id;
-              const st = getPlayerStats();
-              player.hp = Math.min(st.maxHp, player.hp);
-              updateTopHUD();
-              renderDrawerContent();
-            });
-            body.appendChild(row);
-          }
+          const items = inventoryContents();
+          sub.textContent = 'Занято слотов: ' + items.length;
+          body.append(TinymistCharacter.inventory({
+            items, icon: getSvgIcon, filter: bagFilter, selected: selectedBagItem,
+            onFilter(filter) { bagFilter = filter; selectedBagItem = null; renderDrawerContent(); },
+            onSelect(id) { selectedBagItem = id; },
+          }));
         } else if (activeDrawer === 'atlas') {
           title.textContent = 'Атлас мира';
           sub.textContent = `Открыто биомов: ${discoveredBiomes.size} / ${BIOMES.length}`;
@@ -3683,7 +3226,7 @@
         // Wait for the second tap before letting the sheet cover the tapped cell.
         const timer = setTimeout(() => {
           firstTap = null;
-          if (combat.active || activeDrawer || interactions?.isOpen() || document.getElementById('game').inert) return;
+          if (battlePanel.isOpen() || activeDrawer || interactions?.isOpen() || document.getElementById('game').inert) return;
           const currentPeer = nearbyPlayers.get(peer?.id);
           inspectedPeer = currentPeer?.id ?? null;
           openTileSheet(currentPeer ? getTile(currentPeer.x, currentPeer.y) : tile);
@@ -3699,7 +3242,7 @@
       let pinchStartDist = 0, pinchStartZoom = 1;
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (combat.active || e.button !== 0) return;
+        if (battlePanel.isOpen() || e.button !== 0) return;
         canvas.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (activePointers.size === 1) {
@@ -3745,7 +3288,7 @@
         activePointers.delete(e.pointerId);
         if (activePointers.size === 0) { isDragging = false; canvas.classList.remove('dragging'); }
 
-        if (wasTap && !combat.active) {
+        if (wasTap && !battlePanel.isOpen()) {
           const rect = canvas.getBoundingClientRect();
           const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
           const point = screenToWorld(sx, sy);
@@ -3775,7 +3318,7 @@
 
       window.addEventListener('keydown', (e) => {
         clearFirstTap();
-        if (!gameReady || document.getElementById('game').inert || combat.active || interactions?.isOpen()) return;
+        if (!gameReady || document.getElementById('game').inert || battlePanel.isOpen() || interactions?.isOpen()) return;
         const key = e.key.toLowerCase();
         if (key === 'escape') { closeTileSheet(); closeDrawer(); return; }
         if (activeDrawer || e.ctrlKey || e.metaKey || e.altKey ||
@@ -3831,6 +3374,7 @@
           const duel = combat.active ? {
             kind: combat.enemy.kind, index: (combat.enemy.kind === 'mob' ? mobs : shadows).indexOf(combat.enemy),
             ambush: combat.ambush, nextEnemyMove: combat.nextEnemyMove,
+            log: combat.log, deadline: combat.deadline, round: combat.round,
             revealedMove: combat.revealedMove, shadowShield: combat.shadowShield
           } : null;
           const snapshot = JSON.stringify({
@@ -3890,6 +3434,9 @@
               if (player.hp <= 0 || enemy.hp <= 0) endCombat(enemy.hp <= 0);
               else if (combat.active) {
                 combat.nextEnemyMove = duel.nextEnemyMove;
+                combat.log = duel.log || [];
+                combat.round = duel.round || 1;
+                combat.deadline = duel.deadline || Date.now() + roundTimeMs;
                 combat.revealedMove = duel.revealedMove;
                 combat.shadowShield = duel.shadowShield;
                 renderCombatUI();
@@ -3962,8 +3509,7 @@
           present.add(peer.id);
           let actor = nearbyPlayers.get(peer.id);
           if (!actor) {
-            const skin = parseInt(peer.id.slice(0, 6), 16) % SHADOW_NAMES.length;
-            actor = { kind: 'player', avatar: { kind: 'shadow', name: SHADOW_NAMES[skin] } };
+            actor = { kind: 'player' };
             nearbyPlayers.set(peer.id, actor);
           }
           syncPeerMotion(actor, peer, reset);
@@ -3971,6 +3517,11 @@
           Object.assign(actor, peer);
         }
         for (const id of nearbyPlayers.keys()) if (!present.has(id)) nearbyPlayers.delete(id);
+        if (activeDrawer === 'profile') {
+          const actor = nearbyPlayers.get(viewedProfileId);
+          if (!actor) closeDrawer();
+          else if (profileState(actor) !== lastViewedProfile) renderDrawerContent();
+        }
       }
 
       function sheetState() {
@@ -3985,6 +3536,7 @@
       let lastSheetState = '', lastHeroState = '';
       function applyWorld(snapshot, action) {
         const own = snapshot.player;
+        const inBattle = snapshot.battle && snapshot.battle.id !== dismissedBattle;
         const oldX = player.x, oldY = player.y, oldHp = player.hp;
         Object.assign(player, own);
         applySharedEdits(snapshot.edits);
@@ -4010,10 +3562,10 @@
           stopPath();
           player.renderX = own.x; player.renderY = own.y; player.renderElev = getTile(own.x, own.y).elev;
           camera.followPlayer = true;
-          if (gameReady && own.x === 0 && own.y === 0 && action !== 'return') {
+          if (!inBattle && gameReady && own.x === 0 && own.y === 0 && action !== 'return') {
             showToast('Вы вернулись в Дозор. На месте поражения остался ваш лут.');
           }
-        } else if (gameReady && own.hp < oldHp) {
+        } else if (!inBattle && gameReady && own.hp < oldHp) {
           showToast(`Вас атаковали · −${oldHp - own.hp} ОЗ`);
         }
         if (action === 'sync' && !jumped && (oldX !== own.x || oldY !== own.y)) {
@@ -4021,10 +3573,11 @@
           showToast('Вас оттолкнули на клетку');
         }
         interactions.update(snapshot, action);
-        if (snapshot.message) showToast(snapshot.message);
+        applyOnlineBattle(snapshot.battle, action);
+        if (snapshot.message && !inBattle) showToast(snapshot.message);
         updateTopHUD();
         const heroState = JSON.stringify([own, snapshot.discovered]);
-        if (activeDrawer && heroState !== lastHeroState) renderDrawerContent();
+        if (activeDrawer && activeDrawer !== 'profile' && heroState !== lastHeroState) renderDrawerContent();
         lastHeroState = heroState;
         if (selectedTile && inspectedPeer) {
           const peer = nearbyPlayers.get(inspectedPeer);
@@ -4063,6 +3616,8 @@
             online = connectTinymistWorld(session, {
               apply: applyWorld,
               rejected(error) {
+                onlineBattlePending = false;
+                if (visibleBattle) showBattle(visibleBattle);
                 interactions.rejected();
                 stopPath();
                 showToast(error.message || 'Действие недоступно');

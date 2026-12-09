@@ -7,7 +7,7 @@ function connectTinymistWorld(session, { apply, interrupted, resumed, rejected }
     const snapshot = await session.rpc('tm_world', { p_action: action, p_args: args, p_request: requestId });
     if (!snapshot?.nextRequest) throw new Error('Сервер мира обновляется. Повторите вход.');
     nextRequest = snapshot.nextRequest;
-    pollDelay = snapshot.players?.length ? 400 : 1250;
+    pollDelay = snapshot.battle?.status === 'active' ? 350 : snapshot.players?.length ? 400 : 1250;
     return snapshot;
   }
 

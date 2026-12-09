@@ -42,9 +42,8 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
   invitation.append(inviteText, inviteActions);
   game.append(invitation);
 
-  let world = {}, chat, pending, lastView = '', lastKey = '', closedDuel, lastTradeNotice, opener;
+  let world = {}, chat, pending, lastView = '', lastKey = '', lastTradeNotice, opener;
   const drafts = new Map(), read = new Map();
-  const moves = { rock: 'Камень', scissors: 'Ножницы', paper: 'Бумага' };
   let offerItem = '', offerQuantity = '1';
 
   function act(action, args) {
@@ -155,59 +154,6 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
       t.myReady || !(Object.keys(t.mine).length + Object.keys(t.theirs).length)));
   }
 
-  function fighter(name, hp, maxHp, self) {
-    const side = el('div', 'interaction-fighter');
-    const track = el('div', 'fighter-hp-bar'), fill = el('div', 'fighter-hp-fill' + (self ? ' player' : ''));
-    fill.style.width = Math.max(0, Math.min(100, 100 * hp / maxHp)) + '%';
-    track.append(fill);
-    side.append(el('strong', '', name), track, el('span', 'fighter-hp-txt', hp + ' / ' + maxHp + ' ОЗ'));
-    return side;
-  }
-  function closeDuel() { closedDuel = world.duel.id; render(); }
-  function duelPanel(d) {
-    const active = d.status === 'active';
-    const title = active ? 'Поединок' : d.status === 'expired' ? 'Время вышло' : d.won ? 'Победа' : 'Поражение';
-    head(title, active ? `Раунд ${d.round} · ${d.attacker ? 'Вы напали на ' + d.opponent.name : d.opponent.name + ' нападает на вас'}` : 'Противник · ' + d.opponent.name);
-    if (active) {
-      const arena = el('div', 'combat-arena');
-      arena.append(fighter('Вы', world.player.hp, world.player.maxHp, true), el('span', 'vs-badge', 'VS'), fighter(d.opponent.name, d.opponent.hp, d.opponent.maxHp, false));
-      card.append(arena);
-    }
-    if (d.lastRound) {
-      const r = d.lastRound, result = r.won == null ? 'Ничья' : r.won ? `Вы нанесли ${r.damage} урона` : `Вы получили ${r.damage} урона`;
-      const summary = el('div', 'interaction-round');
-      summary.append(el('h3', '', `Раунд ${r.round} · ${result}`), el('p', 'interaction-sub', `Вы — ${moves[r.mine]}. ${d.opponent.name} — ${moves[r.theirs]}.`));
-      card.append(summary);
-    }
-    if (!active) {
-      let result = 'Один из игроков не выбрал ход вовремя. Бой окончен.';
-      if (d.status === 'finished') {
-        result = d.won ? (d.attacker ? 'Вы получили метку Murder на 30 минут. Монстры поблизости будут нападать на вас.' : 'Вы защитились от нападения.') : 'Вы вернулись в Дозор. На месте боя остался мешок с вашими вещами.';
-      }
-      card.append(el('p', 'interaction-sub', result));
-      actions(button('Вернуться к карте', 'btn-primary', closeDuel));
-      return;
-    }
-    const text = d.myMove ? `Ваш ход — ${moves[d.myMove]}. Ожидаем противника.` : d.opponentReady ? 'Противник сделал ход. Выберите свой приём.' : 'Выберите приём. Ходы откроются одновременно.';
-    const status = el('p', 'interaction-turn', text);
-    status.setAttribute('role', 'status');
-    card.append(status);
-    const row = el('div', 'rps-row');
-    for (const [key, name] of Object.entries(moves)) {
-      const btn = sendButton(name, 'rps-btn', 'duel_move', { id: d.id, round: d.round, move: key }, !!d.myMove);
-      const existing = document.querySelector(`#combatOverlay [data-move="${key}"] svg`);
-      if (existing) btn.prepend(existing.cloneNode(true));
-      if (key === d.myMove) btn.classList.add('hint');
-      row.append(btn);
-    }
-    card.append(row);
-    if (d.deadline) {
-      const timer = el('p', 'interaction-sub');
-      timer.dataset.deadline = '';
-      card.append(timer);
-    }
-  }
-
   function conversations() {
     const peers = new Map(), self = world.player?.id;
     for (const msg of world.messages || []) {
@@ -281,11 +227,10 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
     card.querySelector('.interaction-compose button').disabled = !!pending || !value.trim();
   }
   function render() {
-    const duel = world.duel?.id !== closedDuel ? world.duel : null;
     const incoming = world.trade?.incoming && world.trade.status === 'pending';
     const trade = incoming ? null : world.trade, peers = conversations();
-    const view = duel ? 'duel' : trade ? 'trade' : chat?.id ? 'chat' : chat?.inbox ? 'inbox' : '';
-    const key = [view, duel?.id || trade?.id || chat?.id].join('/');
+    const view = trade ? 'trade' : chat?.id ? 'chat' : chat?.inbox ? 'inbox' : '';
+    const key = [view, trade?.id || chat?.id].join('/');
     const changed = key !== lastKey;
     const peer = view === 'chat' ? peers.find(p => p.id === chat.id) : null;
     if (peer?.newestIncoming != null) read.set(peer.id, peer.newestIncoming);
@@ -295,7 +240,6 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
     inboxButton.textContent = count ? `Сообщения · ${count}` : 'Сообщения';
     const own = world.player;
     const signature = JSON.stringify([key, pending?.action,
-      view === 'duel' && [duel, own.hp, own.maxHp],
       view === 'trade' && [trade, own.resources, own.items, own.ownedEquip, own.equipped],
       view === 'inbox' && peers.map(p => [p.id, p.messages.at(-1).id, unread(p)])]);
     if (changed) {
@@ -312,17 +256,12 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
     } else if (signature !== lastView) {
       const focused = document.activeElement?.dataset.control;
       card.replaceChildren();
-      if (view === 'duel') duelPanel(duel);
-      else if (view === 'trade') tradePanel(trade);
+      if (view === 'trade') tradePanel(trade);
       else if (view === 'inbox') inboxPanel(peers);
       if (!changed && focused) card.querySelector(`[data-control="${focused}"]:not(:disabled)`)?.focus({ preventScroll: true });
       if (!changed && view && !overlay.contains(document.activeElement)) card.focus({ preventScroll: true });
     }
-    if (view === 'duel' && duel.status === 'active' && duel.deadline) {
-      const left = Math.max(0, Math.ceil((Date.parse(duel.deadline) - Date.now()) / 1000));
-      card.querySelector('[data-deadline]').textContent = `До конца хода · ${left} с`;
-    }
-    invitation.hidden = !incoming || !!duel;
+    invitation.hidden = !incoming || world.battle?.status === 'active';
     if (!invitation.hidden) {
       const host = view ? card : game;
       if (invitation.parentNode !== host) host.prepend(invitation);
@@ -336,8 +275,7 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
   }
   overlay.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      if (world.duel && world.duel.status !== 'active' && world.duel.id !== closedDuel) closeDuel();
-      else if (chat && (world.trade?.status !== 'open') && (!world.duel || world.duel.id === closedDuel)) closeChat();
+      if (chat && world.trade?.status !== 'open') closeChat();
       event.stopPropagation();
     }
     if (event.key !== 'Tab') return;

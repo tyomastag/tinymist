@@ -59,11 +59,6 @@
 .interaction-card textarea { resize: vertical; font-size: 16px; max-height: 24dvh; }
 .interaction-actions .btn, .interaction-picker .btn, .interaction-compose .btn { min-height: 40px; }
 .interaction-actions { flex-wrap: wrap; }
-.interaction-fighter { display: grid; gap: 6px; text-align: center; min-width: 0; }
-.interaction-card .combat-arena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.interaction-card .rps-btn:disabled { opacity: .58; }
-.interaction-card .rps-btn.hint { opacity: 1; }
-.interaction-turn { font-weight: 600; }
 .interaction-inbox { position: fixed; left: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px); z-index: 24; }
 .interaction-inbox.has-unread { border-color: var(--accent-mint); }
 .interaction-thread { display: grid; grid-template-columns: 1fr auto; justify-items: start; text-align: left; min-width: 0; }

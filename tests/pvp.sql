@@ -70,11 +70,17 @@ begin
   perform tinymist.duel_action(b,'attack',jsonb_build_object('id',a));
   duel:=(tinymist.duel_snapshot(b)->>'id')::uuid;
   update tinymist.duels set deadline=statement_timestamp()-interval '1 second' where id=duel;
-  if tinymist.duel_active(a) or tinymist.duel_snapshot(b)->>'status' is distinct from 'expired'
-    or tinymist.duel_snapshot(a)->>'won' is not null then raise exception 'Idle encounter did not release both players'; end if;
-  begin
-    perform tinymist.duel_action(b,'attack',jsonb_build_object('id',a));
-    raise exception 'Timed-out encounter immediately restarted';
-  exception when raise_exception then if sqlerrm<>'Подождите перед следующим нападением' then raise; end if; end;
+  if not tinymist.duel_active(a) or tinymist.auto_duel(b) is distinct from duel then
+    raise exception 'An unanswered turn must remain eligible for automatic moves'; end if;
+  perform tinymist.duel_action(b,'auto',jsonb_build_object('id',duel));
+  state:=tinymist.timed_duel_snapshot(a);
+  if state->>'round' is distinct from '2' or state#>>'{log,0,autoMine}' is distinct from 'true'
+    or state#>>'{log,0,autoTheirs}' is distinct from 'true' then raise exception 'Both missing moves were not picked by the server'; end if;
+  perform tinymist.duel_action(a,'auto',jsonb_build_object('id',duel));
+  if tinymist.timed_duel_snapshot(a)->>'round' is distinct from '2' then raise exception 'An automatic round was resolved twice'; end if;
+  update tinymist.duels set winner=null,deadline=statement_timestamp()-interval '3 minutes' where id=duel;
+  if tinymist.duel_active(a) or tinymist.auto_duel(b) is not null or
+     tinymist.timed_duel_snapshot(a)#>>'{result,outcome}' is distinct from 'draw' then
+    raise exception 'An abandoned duel must release players and report a draw on return'; end if;
 end $$;
 rollback;

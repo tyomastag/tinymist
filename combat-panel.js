@@ -1,0 +1,332 @@
+/* One arena renders local fights and authoritative online encounters. */
+function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait }) {
+  const signs = {
+    rock: ['Камень', 'Бьёт ножницы', '<path d="M5 22 3 13l7-7 11 1 7 8-4 9-11 3Z" fill="#849294" stroke="#1b2022" stroke-width="2"/><path d="m3 13 10 5 8-11m-8 11 0 9m0-9 15-3" stroke="#c1c6b6" stroke-width="1.25" fill="none"/>'],
+    scissors: ['Ножницы', 'Бьют бумагу', '<path d="M11 19 25 6 22 17l-8 5m0-8L7 6l12 6 6 11" fill="none" stroke="#d4d7cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/><circle cx="10" cy="23" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/><circle cx="25" cy="24" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/>'],
+    paper: ['Бумага', 'Бьёт камень', '<path d="M7 4h13l6 6v17H7Z" fill="#d9c596" stroke="#3b3426" stroke-width="2"/><path d="M20 4v7h6M11 15h11m-11 5h8" stroke="#706246" stroke-width="1.3" fill="none"/>']
+  };
+  const counters = { rock: 'paper', scissors: 'rock', paper: 'scissors' };
+  const outcomes = {
+    victory: 'Победа',
+    defeat: 'Поражение',
+    fled: 'Вы отступили',
+    draw: 'Ничья',
+    expired: 'Поединок завершён'
+  };
+  function element(tag, cls, label) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (label != null) node.textContent = label;
+    return node;
+  }
+  function button(cls, label, action) {
+    const node = element('button', cls, label);
+    node.type = 'button';
+    node.addEventListener('click', action);
+    return node;
+  }
+  function moveName(id) {
+    if (id === 'flee') return 'Побег';
+    return signs[id]?.[0] || (id && itemName?.(id)) || '—';
+  }
+  function moveLine(id, auto) {
+    return moveName(id) + (auto ? ' · авто' : '');
+  }
+
+  const overlay = element('div', 'battle-overlay');
+  overlay.hidden = true;
+  const panel = element('section', 'battle-panel');
+  panel.role = 'dialog';
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-labelledby', 'battle-title');
+  panel.tabIndex = -1;
+  overlay.append(panel);
+  (document.getElementById('game') || document.body).append(overlay);
+
+  const header = element('header', 'battle-header');
+  const title = element('h2', '', 'Поединок');
+  title.id = 'battle-title';
+  const round = element('span', 'battle-round');
+  header.append(title, round);
+  panel.append(header);
+
+  const arena = element('div', 'battle-arena');
+  function fighter(side) {
+    const card = element('div', 'battle-fighter battle-fighter-' + side);
+    const stage = element('div', 'battle-stage');
+    const art = element('div', 'battle-art');
+    const name = element('h3', 'battle-name');
+    const details = element('div', 'battle-vitals');
+    const level = element('span', 'battle-level');
+    const hp = element('span', 'battle-hp');
+    const health = element('div', 'battle-bar');
+    const fill = element('div', 'battle-bar-fill');
+    health.setAttribute('aria-hidden', 'true');
+    details.append(level, hp);
+    health.append(fill);
+    stage.append(art);
+    card.append(stage, name, details, health);
+    return { card, stage, art, name, level, hp, fill };
+  }
+  const self = fighter('self');
+  const enemy = fighter('enemy');
+  const marker = element('span', 'battle-arena-mark');
+  marker.setAttribute('aria-hidden', 'true');
+  marker.innerHTML = '<svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="m18 2 16 16-16 16L2 18Z" stroke="currentColor"/><path d="m12 11 12 12m0-12L12 23m-1-5 7 7m0-7 7 7" stroke="currentColor" stroke-width="1.4"/><path d="M18 2v3M2 18h3m13 13v3m13-16h3" stroke="currentColor" stroke-width="2"/></svg>';
+  arena.append(self.card, marker, enemy.card);
+  panel.append(arena);
+
+  const controls = element('div', 'battle-controls');
+  const clockRow = element('div', 'battle-clock');
+  const status = element('p', 'battle-status');
+  status.role = 'status';
+  const timer = element('span', 'battle-timer');
+  timer.setAttribute('aria-label', 'Осталось времени');
+  const clockTrack = element('div', 'battle-clock-track');
+  clockTrack.setAttribute('aria-hidden', 'true');
+  const clockFill = element('div', 'battle-clock-fill');
+  clockTrack.append(clockFill);
+  clockRow.append(status, timer, clockTrack);
+  const primary = element('div', 'battle-choices');
+  let view, deadline, tickHandle, opener, lastLog = '', lastExtras = '', lastResult = '', lastHit = '';
+  const choices = new Map(Object.entries(signs).map(([id, [label, hint, svg]]) => {
+    const action = button('battle-choice', '', () => onMove(id));
+    const icon = element('span', 'battle-choice-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 32 32" width="32" height="32">' + svg + '</svg>';
+    action.append(icon, element('strong', '', label), element('span', 'battle-counter', hint));
+    action.setAttribute('aria-label', label);
+    action.setAttribute('aria-description', hint);
+    action.dataset.move = id;
+    primary.append(action);
+    return [id, action];
+  }));
+  const extras = element('div', 'battle-extras');
+  controls.append(clockRow, primary, extras);
+  panel.append(controls);
+
+  const outcome = element('section', 'battle-outcome');
+  panel.append(outcome);
+
+  const journal = element('section', 'battle-journal');
+  const journalHeading = element('h3', '', 'Журнал боя');
+  journalHeading.id = 'battle-journal-title';
+  const history = element('ol', 'battle-log');
+  history.tabIndex = 0;
+  history.setAttribute('aria-labelledby', journalHeading.id);
+  const emptyLog = element('p', 'battle-empty-log', 'Ходы и урон появятся здесь после первого действия.');
+  journal.append(journalHeading, emptyLog, history);
+  panel.append(journal);
+
+  function updateFighter(slot, actor, isSelf) {
+    const identity = JSON.stringify([actor.id, actor.kind, actor.name, actor.drop, actor.equipped, actor.skin]);
+    if (identity !== slot.identity) {
+      slot.identity = identity;
+      const data = isSelf ? { ...actor, kind: 'player', self: true } : actor;
+      const portrait = createPortrait?.(data) || (
+        typeof createTinymistPortrait === 'function' && createTinymistPortrait(data)
+      );
+      slot.art.replaceChildren(portrait || element('span', 'battle-fallback', actor.name?.[0] || (isSelf ? 'В' : 'П')));
+    }
+    const hp = Math.max(0, actor.hp ?? 0);
+    const maxHp = Math.max(1, actor.maxHp ?? 1);
+    slot.name.textContent = actor.name || (isSelf ? 'Вы' : 'Противник');
+    slot.level.textContent = actor.level ? 'Ур. ' + actor.level : '';
+    slot.hp.textContent = hp + ' / ' + maxHp + ' ОЗ';
+    slot.fill.style.width = Math.min(100, 100 * hp / maxHp) + '%';
+    slot.card.classList.toggle('low', hp / maxHp <= .25);
+  }
+
+  function tick() {
+    if (!view || view.result) return;
+    const remaining = Math.max(0, deadline - Date.now());
+    timer.textContent = deadline ? Math.ceil(remaining / 1000) + ' с' : '—';
+    clockFill.style.width = Math.min(100, remaining / 100) + '%';
+    clockRow.classList.toggle('urgent', remaining <= 3000 && !!deadline);
+    for (const action of choices.values()) action.disabled = !!(view.busy || view.myMove || (deadline && !remaining));
+    for (const action of extras.querySelectorAll('button')) {
+      action.disabled = !!(view.busy || view.myMove || action.dataset.disabled === 'true' || (deadline && !remaining));
+    }
+  }
+
+  function renderChoices() {
+    const chosen = view.myMove;
+    const advantage = view.revealedMove;
+    const label = chosen ? 'Ход принят · ' + moveName(chosen) :
+      advantage ? 'Ход противника раскрыт · ' + moveName(advantage) :
+      view.opponentReady ? 'Противник готов. Ваш ход.' : 'Выберите приём';
+    if (status.textContent !== label) status.textContent = label;
+    for (const [id, action] of choices) {
+      action.classList.toggle('chosen', chosen === id);
+      action.classList.toggle('advantage', !chosen && counters[advantage] === id);
+      action.setAttribute('aria-pressed', String(chosen === id));
+    }
+    const moves = JSON.stringify(view.moves || []);
+    if (moves !== lastExtras) {
+      lastExtras = moves;
+      extras.replaceChildren(...(view.moves || []).map(move => {
+        const action = button('battle-extra', move.label || moveName(move.id), () => onMove(move.id));
+        action.dataset.disabled = String(!!move.disabled);
+        return action;
+      }));
+      extras.hidden = !extras.childElementCount;
+    }
+  }
+
+  function renderLog() {
+    const log = view.log || [];
+    const key = JSON.stringify(log);
+    if (key === lastLog) return;
+    const atEnd = history.scrollHeight - history.scrollTop - history.clientHeight < 16;
+    lastLog = key;
+    emptyLog.hidden = !!log.length;
+    history.hidden = !log.length;
+    history.replaceChildren(...log.map(entry => {
+      const row = element('li', 'battle-entry');
+      const attacks = element('div', 'battle-entry-moves');
+      const wasHit = entry.dealt ?? entry.won;
+      const damage = entry.damage || 0;
+      const bothChose = entry.mine && entry.theirs;
+      if (entry.round != null) attacks.append(element('b', 'battle-entry-round', String(entry.round).padStart(2, '0')));
+      if (entry.mine) attacks.append(element('span', 'battle-entry-own', moveLine(entry.mine, entry.autoMine)));
+      if (bothChose) attacks.append(element('span', 'battle-entry-vs', '×'));
+      if (entry.theirs) attacks.append(element('span', 'battle-entry-foe', moveLine(entry.theirs, entry.autoTheirs)));
+      if (attacks.childElementCount) row.append(attacks);
+      const note = entry.text || entry.message;
+      if (note) row.append(element('p', '', note));
+      if (damage) {
+        const damageLabel = wasHit === true ? 'Вы нанесли ' + damage + ' ед. урона' :
+          wasHit === false ? 'Вы получили ' + damage + ' ед. урона' : 'Урон · ' + damage;
+        row.append(element('p', wasHit === false ? 'battle-entry-damage' : '', damageLabel));
+      } else if (bothChose && !note) {
+        row.append(element('p', '', 'Ничья'));
+      }
+      return row;
+    }));
+    if (atEnd) history.scrollTop = history.scrollHeight;
+  }
+
+  function animateHit() {
+    const latest = view.log?.at(-1);
+    if (!latest || view.result) return;
+    const key = JSON.stringify([view.id, view.log.length, latest]);
+    if (key === lastHit) return;
+    lastHit = key;
+    if (!latest.damage) return;
+    const marker = element('span', 'battle-damage', '−' + latest.damage);
+    const target = (latest.dealt ?? latest.won) ? enemy : self;
+    target.stage.querySelector('.battle-damage')?.remove();
+    target.stage.append(marker);
+    marker.addEventListener('animationend', () => marker.remove(), { once: true });
+  }
+
+  function renderResult() {
+    const result = view.result;
+    if (!result) return;
+    const key = JSON.stringify(result);
+    if (key === lastResult) return;
+    lastResult = key;
+    const resultHeader = element('div', 'battle-result-header');
+    const headline = element('h3', 'battle-result-title', outcomes[result.outcome] || 'Итоги боя');
+    const experience = element('span', 'battle-xp', '+' + (result.xp || 0) + ' ОП');
+    resultHeader.append(headline, experience);
+    outcome.dataset.outcome = result.outcome;
+    outcome.replaceChildren(resultHeader);
+    const badges = element('div', 'battle-rewards');
+    if (result.levelUps > 0) badges.append(element('span', '', 'Уровень +' + result.levelUps));
+    if (result.murder) badges.append(element('span', 'battle-murder', 'Murder · 30 мин'));
+    if (badges.childElementCount) outcome.append(badges);
+    const detail = result.detail || result.message;
+    if (detail) outcome.append(element('p', 'battle-result-detail', detail));
+    const items = Object.entries(result.loot || {}).filter(([, count]) => count > 0);
+    const label = {
+      received: 'Полученная добыча', inventory: 'Полученная добыча',
+      available: 'Мешок на месте боя', bag: 'Мешок на месте боя',
+      dropped: 'Ваши вещи в мешке на месте боя'
+    }[result.lootMode];
+    if (items.length) {
+      outcome.append(element('h4', 'battle-loot-title', label || 'Добыча'));
+      const grid = element('ul', 'battle-loot');
+      for (const [id, quantity] of items) {
+        const label = itemName?.(id) || id;
+        const item = element('li', 'battle-loot-cell');
+        const icon = element('div', 'battle-loot-icon');
+        icon.innerHTML = itemIcon?.(id) || '';
+        icon.setAttribute('aria-hidden', 'true');
+        item.append(icon, element('span', 'battle-loot-name', label), element('b', 'battle-loot-count', '×' + quantity));
+        grid.append(item);
+      }
+      outcome.append(grid);
+    } else {
+      outcome.append(element('p', 'battle-result-detail', 'Добычи нет.'));
+    }
+    outcome.append(button('battle-return', 'Вернуться к карте', () => onClose()));
+  }
+
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      if (view?.result) onClose();
+    }
+    if (event.key !== 'Tab') return;
+    const tabStops = [...panel.querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(node => node.getClientRects().length);
+    if (!tabStops.length) { event.preventDefault(); return; }
+    const first = tabStops[0], last = tabStops.at(-1), focused = document.activeElement;
+    if (!tabStops.includes(focused) || (event.shiftKey ? focused === first : focused === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+
+  function update(next) {
+    const changed = next?.id !== view?.id;
+    const finished = !!next?.result && !view?.result;
+    if (!next) {
+      if (!view) return;
+      clearInterval(tickHandle);
+      tickHandle = null;
+      view = null;
+      overlay.hidden = true;
+      self.art.replaceChildren();
+      enemy.art.replaceChildren();
+      self.identity = enemy.identity = null;
+      if (opener?.isConnected && !opener.closest('[hidden]')) opener.focus({ preventScroll: true });
+      opener = null;
+      return;
+    }
+    if (changed) {
+      if (overlay.hidden) opener = document.activeElement;
+      lastLog = lastExtras = lastResult = lastHit = '';
+      for (const slot of [self, enemy]) slot.stage.querySelector('.battle-damage')?.remove();
+      panel.scrollTop = 0;
+    }
+    view = next;
+    overlay.hidden = false;
+    overlay.classList.toggle('battle-result-open', !!view.result);
+    deadline = typeof view.deadline === 'number' ? view.deadline : Date.parse(view.deadline) || 0;
+    title.textContent = view.kind === 'pvp' ? 'Поединок' : 'Схватка';
+    round.textContent = view.result ? 'Итоги' : 'Раунд ' + (view.round || 1);
+    panel.classList.toggle('battle-ended', !!view.result);
+    outcome.hidden = !view.result;
+    controls.hidden = !!view.result;
+    const fighterState = view.player || {}, opponentState = view.opponent || {};
+    updateFighter(self, view.result?.outcome === 'defeat' ? { ...fighterState, hp: 0 } : fighterState, true);
+    updateFighter(enemy, view.result?.outcome === 'victory' ? { ...opponentState, hp: 0 } : opponentState, false);
+    renderLog();
+    animateHit();
+    if (view.result) {
+      self.stage.querySelector('.battle-damage')?.remove();
+      enemy.stage.querySelector('.battle-damage')?.remove();
+      clearInterval(tickHandle);
+      tickHandle = null;
+      renderResult();
+      if (finished || changed) outcome.querySelector('button').focus({ preventScroll: true });
+    } else {
+      renderChoices();
+      tick();
+      if (!tickHandle) tickHandle = setInterval(tick, 100);
+      if (changed) panel.focus({ preventScroll: true });
+    }
+  }
+  return { update, isOpen: () => !overlay.hidden };
+}
