@@ -286,7 +286,18 @@ const AtlasActors = (() => {
   const isZharokryl = ent => ent?.kind==='mob' && (ent.species===0 || ent.name==='Жарокрыл' || ent.name==='Пепельный страж');
   const isShelesten = ent => ent?.kind==='mob' && (ent.species===7 || ent.name==='Шелестень');
   const isKamnerog = ent => ent?.kind==='mob' && (ent.species===8 || ent.name==='Камнерог');
-  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : isShelesten(ent) ? 'shelesten' : isKamnerog(ent) ? 'kamnerog' : null;
+  const fieldIdentity = [
+    [1,'shadow','Синетень','Болотный дух'],
+    [2,'skull','Листвокост','Костяной гончий'],
+    [3,'wood','Корнеголем','Кристальный голем'],
+    [9,'panda','Бамбуковая панда'],
+  ];
+  const fieldKind = ent => {
+    if(ent?.kind!=='mob') return null;
+    const type=fieldIdentity.find(([id, ,name,old])=>ent.species===id || ent.name===name || (old && ent.name===old));
+    return type?.[1]??null;
+  };
+  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : isShelesten(ent) ? 'shelesten' : isKamnerog(ent) ? 'kamnerog' : fieldKind(ent);
   const nextCreatureMove = (ent,move) => isCloverhorn(ent) ?
     ({rock:'scissors',scissors:'paper',paper:'rock'}[move]||'rock') :
     isMsharik(ent) ? (move==='rock' ? 'paper' : 'rock') : null;
@@ -608,10 +619,11 @@ const AtlasActors = (() => {
     const grounded=groundedKind(ent);
     if(grounded) {
       c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
+      if(fieldKind(ent)) { AtlasFieldCreatures.draw(c,grounded,motion||{}); c.restore(); return; }
       (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : grounded==='ugleglaz' ? drawUgleglaz : grounded==='zharokryl' ? drawZharokryl : grounded==='shelesten' ? drawShelesten : drawKamnerog)(c,motion||{}); c.restore(); return;
     }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, isCloverhorn, isZharokryl, isShelesten, isKamnerog, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh, kamnerogFrame };
+  return { draw, isMsharik, isCloverhorn, isZharokryl, isShelesten, isKamnerog, fieldKind, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh, kamnerogFrame };
 })();

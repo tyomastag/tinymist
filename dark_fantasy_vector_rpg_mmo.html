@@ -803,10 +803,12 @@
   <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
   <script src="terrain.js"></script>
-  <script src="./actors.js?v=kamnerog-2"></script>
+  <script src="field-creature-data.js?v=1"></script>
+  <script src="field-creatures.js?v=1"></script>
+  <script src="./actors.js?v=field-1"></script>
   <script src="village.js"></script>
   <script src="character-view.js?v=kamnerog-2"></script>
-  <script src="combat-panel.js?v=kamnerog-1"></script>
+  <script src="combat-panel.js?v=field-1"></script>
   <script>
     (() => {
       'use strict';
@@ -1513,15 +1515,16 @@
       // =========================================================================
       const MOB_TEMPLATES = [
         { species:0, name: 'Жарокрыл', aggro: true, color: '#e26a3d', drop: 'coal' },
-        { name: 'Болотный дух',      aggro: false, color: '#6be8d4', drop: 'herb' },
-        { name: 'Костяной гончий',   aggro: true,  color: '#e6dec8', drop: 'bone' },
-        { name: 'Кристальный голем', aggro: false, color: '#63c5eb', drop: 'crystal' },
+        { species:1, name: 'Синетень', aggro: false, color: '#6fb9ed', drop: 'herb' },
+        { species:2, name: 'Листвокост', aggro: true, color: '#a7aa65', drop: 'bone' },
+        { species:3, name: 'Корнеголем', aggro: false, color: '#927349', drop: 'crystal' },
         { species:4, name: 'Углеглаз', aggro: true, color: '#d44a46', drop: 'essence' }
       ];
 
       const MSHARIK = { species:5, name:'Мшарик', aggro:false, color:'#4a3952', drop:'herb' };
       const CLOVERHORN = { species:6, name:'Клеверорог', aggro:false, color:'#d4a36a', drop:'herb' };
       const KAMNEROG = { species:8, name:'Камнерог', aggro:false, color:'#a69b83', drop:'stone' };
+      const BAMBOO_PANDA = { species:9, name:'Бамбуковая панда', aggro:false, color:'#7fb66b', drop:'herb' };
       const SHELESTEN = { species:7, name: 'Шелестень', aggro:false, color:'#d7c6a5', drop:'bone' };
       const shelestenRuins = tile => [3,20,21,23].includes(tile.biome.id);
       const cloverField = tile => tile.elev>0 && (tile.biome.id===12 || (tile.elev===1 && tile.biome.id===3));
@@ -1554,7 +1557,8 @@
 
           const distFromOrigin = Math.hypot(rx, ry);
           const level = Math.min(20, 1 + Math.max(0, Math.floor((distFromOrigin - 10) / 10)));
-          const tpl = level===1 ? MSHARIK : cloverField(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),628)<.70 ? CLOVERHORN : level>=3 && shelestenRuins(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),631)<.35 ? SHELESTEN : level>=5 && t.elev>=3 && hash2D(Math.floor(rx/12),Math.floor(ry/12),632)<.40 ? KAMNEROG : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
+          const tpl = defeated?.species === 9 ? ([6,8].includes(t.biome.id) && level>=2 ? BAMBOO_PANDA : null) : level===1 ? MSHARIK : cloverField(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),628)<.70 ? CLOVERHORN : level>=3 && shelestenRuins(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),631)<.35 ? SHELESTEN : level>=5 && t.elev>=3 && hash2D(Math.floor(rx/12),Math.floor(ry/12),632)<.40 ? KAMNEROG : level>=2 && [6,8].includes(t.biome.id) && hash2D(Math.floor(rx/12),Math.floor(ry/12),633)<.50 ? BAMBOO_PANDA : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
+          if (!tpl) continue;
           const st = tpl===MSHARIK ? {str:2,spd:2,def:2,hp:6,maxHp:6} : buildEntityStats(level);
           if(tpl===CLOVERHORN) st.hp=st.maxHp=4+3*level;
           mobs.push({
@@ -3508,7 +3512,12 @@
           for (const key of data.discovered) discoveredResources.add(key);
           lootBags.push(...data.lootBags);
           shadows.push(...data.shadows);
-          mobs.push(...data.mobs.map(mob => ({ homeX: mob.x, homeY: mob.y, ...mob })));
+          const legacyField = {'Болотный дух':1,'Костяной гончий':2,'Кристальный голем':3};
+          mobs.push(...data.mobs.map(mob => {
+            const renamed=MOB_TEMPLATES.find(t => [1,2,3].includes(t.species) && t.species===(mob.species ?? legacyField[mob.name]));
+            return { homeX: mob.x, homeY: mob.y, ...mob,
+              ...(renamed && {species:renamed.species,name:renamed.name,color:renamed.color}) };
+          }));
           for (let i = mobs.length; i < 10; i++) spawnSingleMob(player.x, player.y, 13, 5);
           if (data.duel) {
             const duel = data.duel;
@@ -3617,7 +3626,7 @@
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
           Object.assign(mob, snapshot, { id,
-            aggro: snapshot.aggro ?? (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot))),
+            aggro: snapshot.aggro ?? (snapshot.species===2 || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
             alerted: !!snapshot.alerted
           });
           mobs.push(mob);

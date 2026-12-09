@@ -7,7 +7,7 @@ test('field ram has a stable species and separate battle sequence',()=>{
   const ram={kind:'mob',species:6};
   assert.equal(actors.groundedKind(ram),'cloverhorn');
   assert.equal(actors.groundedKind({kind:'mob',species:5}),'msharik');
-  assert.equal(actors.groundedKind({kind:'mob',species:1}),null);
+  assert.equal(actors.groundedKind({kind:'mob',species:1}),'shadow');
   assert.deepEqual(['rock','scissors','paper'].map(m=>actors.nextCreatureMove(ram,m)),['scissors','paper','rock']);
   assert.deepEqual(['rock','scissors','paper'].map(m=>actors.creatureCue(ram,m)),['headbutt','feint','brace']);
 });

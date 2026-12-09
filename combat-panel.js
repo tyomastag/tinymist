@@ -225,7 +225,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       else if (latest.damage && (latest.dealt ?? latest.won)) portrait.playActorPose('hit',380);
       else if (latest.theirs) {
         const pose=latest.theirs==='paper' ? 'defend' :
-          latest.theirs==='scissors' && (AtlasActors.isCloverhorn(view.opponent) || AtlasActors.isKamnerog(view.opponent)) ? 'feint' : 'attack';
+          latest.theirs==='scissors' && (AtlasActors.isCloverhorn(view.opponent) || AtlasActors.isKamnerog(view.opponent) || AtlasActors.fieldKind(view.opponent)) ? 'feint' : 'attack';
         portrait.playActorPose(pose,490);
       }
     }
