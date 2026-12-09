@@ -284,7 +284,8 @@ const AtlasActors = (() => {
   const isCloverhorn = ent => ent?.kind==='mob' && (ent.species===6 || ent.name==='Клеверорог');
   const isUgleglaz = ent => ent?.kind==='mob' && (ent.species===4 || ent.name==='Углеглаз' || ent.name==='Теневой жнец');
   const isZharokryl = ent => ent?.kind==='mob' && (ent.species===0 || ent.name==='Жарокрыл' || ent.name==='Пепельный страж');
-  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : null;
+  const isShelesten = ent => ent?.kind==='mob' && (ent.species===7 || ent.name==='Шелестень');
+  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : isShelesten(ent) ? 'shelesten' : null;
   const nextCreatureMove = (ent,move) => isCloverhorn(ent) ?
     ({rock:'scissors',scissors:'paper',paper:'rock'}[move]||'rock') :
     isMsharik(ent) ? (move==='rock' ? 'paper' : 'rock') : null;
@@ -486,14 +487,56 @@ const AtlasActors = (() => {
     c.restore();
   }
 
+  // Preserve the supplied bandage silhouette, ribbon lash and empty shroud.
+  const shelestenFrames = {
+    s0:[0, 0, 189, 170, 94, 162],
+    s1:[330, 0, 171, 169, 93, 162],
+    s2:[660, 0, 156, 169, 86, 163],
+    s3:[990, 0, 157, 169, 75, 162],
+    s4:[1320, 0, 177, 169, 83, 163],
+    s5:[0, 260, 159, 169, 81, 161],
+    s6:[330, 260, 157, 170, 75, 163],
+    s7:[660, 260, 185, 170, 93, 163],
+    i0:[990, 260, 195, 177, 104, 174],
+    i1:[1320, 260, 192, 202, 96, 215],
+    m0:[0, 520, 187, 176, 94, 170],
+    m1:[330, 520, 180, 178, 96, 172],
+    m2:[660, 520, 180, 178, 95, 171],
+    m3:[990, 520, 191, 177, 99, 174],
+    attack:[1320, 520, 278, 199, 118, 195],
+    hit:[0, 780, 245, 220, 120, 214],
+    defend:[330, 780, 283, 227, 136, 224],
+    death:[660, 780, 268, 207, 140, 198],
+    alert:[990, 780, 248, 216, 118, 216],
+  };
+  let shelestenAtlas;
+  function drawShelesten(c,{state='idle',direction=0,progress=0,reduced=false}) {
+    if(!shelestenAtlas) {
+      shelestenAtlas=new Image();
+      shelestenAtlas.src='assets/shelesten-reference.webp';
+    }
+    if(!shelestenAtlas.complete||!shelestenAtlas.naturalWidth) return;
+    const frame=selectUgleglazFrame(state,direction,progress);
+    const [sx,sy,sw,sh,ax,ay]=shelestenFrames[frame.key];
+    const lash=frame.key==='attack',scale=lash?.263:frame.key==='defend'?.259:.285;
+    const offset=lash?(ax-sw/2)*scale*(frame.mirror?-1:1):0;
+    const p=Math.max(0,Math.min(1,progress));
+    const lift=!reduced && state==='crawl' && frame.key[0]==='s' ? 1.8*Math.abs(Math.sin(p*2*Math.PI)) : 0;
+    c.save();c.globalAlpha*=.25;c.fillStyle='#211b14';c.beginPath();
+    c.ellipse(32,60,14.4,2.1,0,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.translate(32+offset,60-lift);if(frame.mirror)c.scale(-1,1);
+    c.drawImage(shelestenAtlas,sx,sy,sw,sh,-ax*scale,-ay*scale,sw*scale,sh*scale);
+    c.restore();
+  }
+
   function draw(c, ent, centerX, feetY, size, motion) {
     const grounded=groundedKind(ent);
     if(grounded) {
       c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
-      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : grounded==='ugleglaz' ? drawUgleglaz : drawZharokryl)(c,motion||{}); c.restore(); return;
+      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : grounded==='ugleglaz' ? drawUgleglaz : grounded==='zharokryl' ? drawZharokryl : drawShelesten)(c,motion||{}); c.restore(); return;
     }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, isCloverhorn, isZharokryl, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh };
+  return { draw, isMsharik, isCloverhorn, isZharokryl, isShelesten, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh };
 })();
