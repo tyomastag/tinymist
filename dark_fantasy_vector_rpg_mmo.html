@@ -1416,6 +1416,7 @@
 
       function finishTerrainAction(tile, text) {
         rebuildFlooding();
+        TinymistTerrain.restartGrass(tile);
         const pos = tileToWorldCenter(tile.x, tile.y, isTileWater(tile) ? 0 : tile.elev);
         floatingTexts.push({ wx: pos.x, wy: pos.y - 14, text, alpha: 1, color: '#f4d293' });
         for (let i = 0; i < 6; i++) emitSmokePuff(pos.x, pos.y - 4, (Math.random() - 0.5) * 55, (Math.random() - 0.5) * 55, false);
@@ -1477,6 +1478,7 @@
         player.items[itemId]--;
         tile.modified = true;
         tile.prop = { type: propType, seed: Math.random(), depletedUntil: 0, playerBuilt: true };
+        TinymistTerrain.restartGrass(tile);
         showToast(msg);
         openTileSheet(tile);
       }
@@ -2121,6 +2123,7 @@
         const tx = tile.x, ty = tile.y;
         const left = tx * TILE_W, top = ty * TILE_H - tileOffset(tile);
         const surface = terrainSurface(tile);
+        const grass = TinymistTerrain.grassGrowth(tile);
 
         const nN = tileCache.get(tileKey(tx, ty - 1));
         const nS = tileCache.get(tileKey(tx, ty + 1));
@@ -2160,7 +2163,21 @@
         c.fillStyle = surface.top;
         c.fillRect(left - 0.5, top - 0.5, TILE_W + 1, TILE_H + 1);
 
-        if (tile.terrain && !isTileWater(tile)) {
+        if (grass > 0) {
+          c.fillStyle = `rgba(86, 128, 69, ${grass * 0.94})`;
+          c.fillRect(left, top, TILE_W, TILE_H);
+          c.strokeStyle = `rgba(185, 210, 135, ${grass * 0.52})`;
+          c.lineWidth = 1;
+          c.beginPath();
+          for (let i=0; i<7; i++) {
+            const x = left + 5 + hash2D(tx, ty, 810+i) * (TILE_W-10);
+            const y = top + 7 + hash2D(tx, ty, 827+i) * (TILE_H-12);
+            c.moveTo(x, y); c.lineTo(x-1.6, y-2.7); c.moveTo(x, y); c.lineTo(x+2.2, y-3.1);
+          }
+          c.stroke();
+        }
+
+        if (tile.terrain && !isTileWater(tile) && grass < 0.65) {
           const material = TinymistTerrain.layerAt(tile, 0, hash2D).id;
           c.strokeStyle = 'rgba(24,22,25,.45)'; c.lineWidth = 1.2;
           c.beginPath();
@@ -2713,6 +2730,8 @@
         sub.textContent += ` · Пласт ${depth} · ${bottom ? 'Коренная порода' : floorName}`;
         if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Коренная порода' : geo.materials[nextLayer.id].name);
         if (tile.flooded) sub.textContent += ' · Затоплено';
+        else if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
+          TinymistTerrain.grassGrowth(tile) === 1 ? ' · Заросло травой' : ' · Зарастает травой';
         if (distance > 1) {
           const path = findPath8(player.x, player.y, tile.x, tile.y, true);
           if (path.length > 0) {
@@ -3404,6 +3423,12 @@
             }
           }
           rebuildFlooding();
+          for (const edit of data.edits) {
+            const tile = getTile(edit.x, edit.y);
+            if (TinymistTerrain.canGrowGrass(tile) && !Number.isFinite(tile.terrain.earthSince)) {
+              TinymistTerrain.restartGrass(tile);
+            }
+          }
           for (const key of savedPlayerFields) {
             if (Object.hasOwn(data.player, key)) player[key] = data.player[key];
           }

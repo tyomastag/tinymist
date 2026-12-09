@@ -17,6 +17,20 @@ const TinymistTerrain = (() => {
   const maxElevation = 48;
   const tools = ['Руками', 'Каменная кирка', 'Железная кирка', 'Молот разрушения'];
 
+  const grassGrowthMs = 180000;
+  function canGrowGrass(tile) {
+    return tile.elev > 0 && !tile.flooded && !tile.prop?.playerBuilt &&
+      tile.terrain?.placed?.at(-1) === 'earth';
+  }
+  function grassGrowth(tile, now = Date.now()) {
+    const since = tile.terrain?.earthSince;
+    if (!canGrowGrass(tile) || !Number.isFinite(since)) return 0;
+    return Math.max(0, Math.min(1, (now - since) / grassGrowthMs));
+  }
+  function restartGrass(tile, now = Date.now()) {
+    if (tile.terrain) tile.terrain.earthSince = canGrowGrass(tile) ? now : null;
+  }
+
   function layerAt(tile, offset, noise) {
     const stack = tile.terrain?.placed || [];
     if (offset < stack.length) return { id: stack[stack.length - 1 - offset], tier: 0 };
@@ -64,5 +78,5 @@ const TinymistTerrain = (() => {
     }
   }
 
-  return { materials, minElevation, maxElevation, tools, layerAt, flood };
+  return { materials, minElevation, maxElevation, tools, canGrowGrass, grassGrowth, restartGrass, layerAt, flood };
 })();
