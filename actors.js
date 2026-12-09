@@ -283,7 +283,8 @@ const AtlasActors = (() => {
 
   const isCloverhorn = ent => ent?.kind==='mob' && (ent.species===6 || ent.name==='Клеверорог');
   const isUgleglaz = ent => ent?.kind==='mob' && (ent.species===4 || ent.name==='Углеглаз' || ent.name==='Теневой жнец');
-  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : null;
+  const isZharokryl = ent => ent?.kind==='mob' && (ent.species===0 || ent.name==='Жарокрыл' || ent.name==='Пепельный страж');
+  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : isZharokryl(ent) ? 'zharokryl' : null;
   const nextCreatureMove = (ent,move) => isCloverhorn(ent) ?
     ({rock:'scissors',scissors:'paper',paper:'rock'}[move]||'rock') :
     isMsharik(ent) ? (move==='rock' ? 'paper' : 'rock') : null;
@@ -442,14 +443,57 @@ const AtlasActors = (() => {
     c.restore();
   }
 
+  // The cut-out artwork preserves the original horn curls, wings and fire poses.
+  const zharokrylFrames = {
+    s0:[0, 0, 182, 163, 87, 153],
+    s1:[340, 0, 171, 163, 84, 154],
+    s2:[680, 0, 146, 163, 75, 154],
+    s3:[1020, 0, 174, 164, 84, 155],
+    s4:[1360, 0, 183, 164, 90, 156],
+    s5:[0, 260, 172, 165, 86, 155],
+    s6:[340, 260, 153, 164, 78, 154],
+    s7:[680, 260, 182, 164, 92, 156],
+    i0:[1020, 260, 195, 161, 99, 159],
+    i1:[1360, 260, 188, 161, 96, 171],
+    m0:[0, 520, 176, 174, 94, 166],
+    m1:[340, 520, 169, 178, 88, 171],
+    m2:[680, 520, 173, 174, 87, 165],
+    m3:[1020, 520, 172, 183, 89, 175],
+    attack:[1360, 520, 322, 184, 146, 181],
+    hit:[0, 780, 215, 213, 107, 195],
+    defend:[340, 780, 289, 242, 146, 216],
+    death:[680, 780, 247, 191, 123, 185],
+    alert:[1020, 780, 236, 212, 100, 209],
+  };
+  let zharokrylAtlas;
+  function drawZharokryl(c,{state='idle',direction=0,progress=0,reduced=false}) {
+    if(!zharokrylAtlas) {
+      zharokrylAtlas=new Image();
+      zharokrylAtlas.src='assets/zharokryl-reference.webp';
+    }
+    if(!zharokrylAtlas.complete||!zharokrylAtlas.naturalWidth) return;
+    const frame=selectUgleglazFrame(state,direction,progress);
+    const [sx,sy,sw,sh,ax,ay]=zharokrylFrames[frame.key];
+    // Center the full flame slash so the portrait canvas doesn't crop the fire.
+    const flame=frame.key==='attack',scale=flame?.234:frame.key==='defend'?.253:.285;
+    const offset=flame?(ax-sw/2)*scale*(frame.mirror?-1:1):0;
+    const p=Math.max(0,Math.min(1,progress));
+    const lift=!reduced && state==='crawl' && frame.key[0]==='s' ? 2.8*Math.abs(Math.sin(p*2*Math.PI)) : 0;
+    c.save();c.globalAlpha*=.25;c.fillStyle='#160c0a';c.beginPath();
+    c.ellipse(32,60,14,2.1,0,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.translate(32+offset,60-lift);if(frame.mirror)c.scale(-1,1);
+    c.drawImage(zharokrylAtlas,sx,sy,sw,sh,-ax*scale,-ay*scale,sw*scale,sh*scale);
+    c.restore();
+  }
+
   function draw(c, ent, centerX, feetY, size, motion) {
     const grounded=groundedKind(ent);
     if(grounded) {
       c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
-      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : drawUgleglaz)(c,motion||{}); c.restore(); return;
+      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : grounded==='ugleglaz' ? drawUgleglaz : drawZharokryl)(c,motion||{}); c.restore(); return;
     }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, isCloverhorn, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh };
+  return { draw, isMsharik, isCloverhorn, isZharokryl, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame, ugleglazAsh };
 })();

@@ -802,7 +802,7 @@
   <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
   <script src="terrain.js"></script>
-  <script src="./actors.js?v=ugleglaz-ash-1"></script>
+  <script src="./actors.js?v=zharokryl-1"></script>
   <script src="village.js"></script>
   <script src="character-view.js?v=ugleglaz-ash-1"></script>
   <script src="combat-panel.js"></script>
@@ -1487,7 +1487,7 @@
       // 7. СУЩНОСТИ МИРА (МОБЫ И ТЕНИ-ИГРОКИ, ОХОТЯЩИЕСЯ ЗА МЕШКАМИ ЛУТА)
       // =========================================================================
       const MOB_TEMPLATES = [
-        { name: 'Пепельный страж',   aggro: true,  color: '#d95d5d', drop: 'coal' },
+        { species:0, name: 'Жарокрыл', aggro: true, color: '#e26a3d', drop: 'coal' },
         { name: 'Болотный дух',      aggro: false, color: '#6be8d4', drop: 'herb' },
         { name: 'Костяной гончий',   aggro: true,  color: '#e6dec8', drop: 'bone' },
         { name: 'Кристальный голем', aggro: false, color: '#63c5eb', drop: 'crystal' },
@@ -3569,7 +3569,7 @@
           const mob = previous.get(id) || {};
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
-          Object.assign(mob, snapshot, { id, aggro:aggro && !AtlasActors.groundedKind(snapshot) });
+          Object.assign(mob, snapshot, { id, aggro:aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)) });
           mobs.push(mob);
         }
       }
