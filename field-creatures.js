@@ -30,7 +30,7 @@ const AtlasFieldCreatures = (() => {
     const scale=portrait && !moving && state!=='death' ? size/landmark : Math.min(size/landmark,fit(w,y));
     return {key,mirror,scale,verticalTravel:moving&&!seq?1.6*Math.abs(Math.sin(p*Math.PI*2)):0};
   }
-  function draw(c,kind,{state='idle',direction=0,progress=0,portrait=false,reduced=false}={}) {
+  function draw(c,kind,{state='idle',direction=0,progress=0,portrait=false,reduced=false,time=0}={}) {
     let image=images.get(kind);
     if(!image){ image=new Image();image.src='assets/field-'+kind+'.webp?v=1';images.set(kind,image); }
     if(!image.complete||!image.naturalWidth)return;
@@ -39,7 +39,8 @@ const AtlasFieldCreatures = (() => {
     const [sx,sy,sw,sh,ax,ay]=raw, s=pose.scale, side=pose.mirror?-1:1;
     c.save();c.globalAlpha*=.25;c.fillStyle='#171416';c.beginPath();
     c.ellipse(32,60,state==='death'&&progress>.6?17:11,2,0,0,Math.PI*2);c.fill();c.restore();
-    c.save();c.translate(32+side*placement(raw,s),60-(reduced?0:pose.verticalTravel));
+    const hover=kind==='fly' && state!=='death' ? 3.2+(!reduced&&!portrait ? 1.15*Math.sin(time*8) : 0) : 0;
+    c.save();c.translate(32+side*placement(raw,s),60-hover-(reduced?0:pose.verticalTravel));
     if(pose.mirror)c.scale(-1,1);
     c.drawImage(image,sx,sy,sw,sh,-ax*s,-ay*s,sw*s,sh*s);
     c.restore();

@@ -652,7 +652,7 @@
   <link rel="stylesheet" href="game-ui.css">
   <link rel="stylesheet" href="interaction-panels.css">
   <link rel="stylesheet" href="character-view.css">
-  <link rel="stylesheet" href="combat-panel.css">
+  <link rel="stylesheet" href="combat-panel.css?v=rare-1">
 </head>
 <body>
   <main id="game" inert>
@@ -803,12 +803,13 @@
   <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
   <script src="terrain.js"></script>
-  <script src="field-creature-data.js?v=2"></script>
-  <script src="field-creatures.js?v=1"></script>
-  <script src="./actors.js?v=field-2"></script>
+  <script src="field-creature-data.js?v=3"></script>
+  <script src="field-creatures.js?v=2"></script>
+  <script src="./actors.js?v=field-3"></script>
   <script src="village.js"></script>
   <script src="character-view.js?v=kamnerog-2"></script>
-  <script src="combat-panel.js?v=field-1"></script>
+  <script src="mob-rewards.js?v=rare-1"></script>
+  <script src="combat-panel.js?v=rare-1"></script>
   <script>
     (() => {
       'use strict';
@@ -1528,6 +1529,7 @@
       const SHELESTEN = { species:7, name: 'Шелестень', aggro:false, color:'#d7c6a5', drop:'bone' };
       const TLENYSH = { species:10, name:'Тленыш', aggro:true, color:'#a1b65c', drop:'bone' };
       const FLINT = { species:11, name:'Кремнезуб', aggro:true, color:'#aa7356', drop:'stone' };
+      const MARSH_FLY = { species:12, name:'Жаломуха', aggro:true, color:'#91bc56', drop:'herb' };
       const shelestenRuins = tile => [3,20,21,23].includes(tile.biome.id);
       const cloverField = tile => tile.elev>0 && (tile.biome.id===12 || (tile.elev===1 && tile.biome.id===3));
       const SHADOW_NAMES = ['Vex', 'Kael', 'Nyx', 'Mora', 'Sable', 'Dusk', 'Orin'];
@@ -1549,10 +1551,12 @@
         const forest=[6,8].includes(t.biome.id) && level>=2;
         const ruins=shelestenRuins(t) && level>=3;
         const rocky=t.elev>=3 && level>=4;
+        const marsh=t.elev>=1 && t.elev<=2 && level>=2 && [4,10,11].includes(t.biome.id);
         const p=seed=>hash2D(Math.floor(rx/12),Math.floor(ry/12),seed);
         if(defeated?.species===9) return forest ? BAMBOO_PANDA : null;
         if(defeated?.species===10) return ruins ? TLENYSH : null;
         if(defeated?.species===11) return rocky ? FLINT : null;
+        if(defeated?.species===12) return marsh ? MARSH_FLY : null;
         if(level===1) return MSHARIK;
         if(cloverField(t) && p(628)<.70) return CLOVERHORN;
         if(ruins && p(634)<.27) return TLENYSH;
@@ -1560,6 +1564,7 @@
         if(rocky && level>=5 && p(632)<.40) return KAMNEROG;
         if(rocky && p(635)<.30) return FLINT;
         if(forest && p(633)<.50) return BAMBOO_PANDA;
+        if(marsh && p(636)<.42) return MARSH_FLY;
         return MOB_TEMPLATES[Math.floor(Math.random()*MOB_TEMPLATES.length)];
       }
 
@@ -1769,6 +1774,13 @@
           result.loot[dropRes] = dropAmt;
           result.lootMode = 'inventory';
           addResource(dropRes, dropAmt);
+          const rare = TinymistRewards.rare(enemy, oldLevel, Math.random());
+          if (rare) {
+            if (rare.item) player.items[rare.id] = (player.items[rare.id] || 0) + 1;
+            else addResource(rare.id, 1);
+            result.loot[rare.id] = 1;
+            result.rareLoot = rare.id;
+          }
           if (enemy.carryingLoot) {
             const droppedBag = enemy.carryingLoot;
             droppedBag.x = enemy.x; droppedBag.y = enemy.y;
@@ -3653,7 +3665,7 @@
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
           Object.assign(mob, snapshot, { id,
-            aggro: snapshot.aggro ?? ([2,10,11].includes(snapshot.species) || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
+            aggro: snapshot.aggro ?? ([2,10,11,12].includes(snapshot.species) || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
             alerted: !!snapshot.alerted
           });
           mobs.push(mob);

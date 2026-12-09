@@ -293,6 +293,7 @@ const AtlasActors = (() => {
     [9,'panda','Бамбуковая панда'],
     [10,'zombie','Тленыш'],
     [11,'flint','Кремнезуб'],
+    [12,'fly','Жаломуха'],
   ];
   const fieldKind = ent => {
     if(ent?.kind!=='mob') return null;

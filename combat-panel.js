@@ -252,6 +252,8 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     const badges = element('div', 'battle-rewards');
     if (result.levelUps > 0) badges.append(element('span', '', 'Уровень +' + result.levelUps));
     if (result.murder) badges.append(element('span', 'battle-murder', 'Murder · 30 мин'));
+    if (result.rareLoot && result.loot?.[result.rareLoot] > 0)
+      badges.append(element('span', 'battle-rare', 'Редкая находка: ' + itemData(result.rareLoot).name));
     if (badges.childElementCount) outcome.append(badges);
     const detail = result.detail || result.message;
     if (detail) outcome.append(element('p', 'battle-result-detail', detail));

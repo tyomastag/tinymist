@@ -220,6 +220,7 @@
 .battle-outcome[data-outcome="defeat"] .battle-result-title { color: #f4a4a4; }
 .battle-xp { background: #23352c; }
 .battle-rewards { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.battle-rewards .battle-rare { color: #f4c96b; background: #3a2d16; }
 .battle-rewards .battle-murder { color: #f4a4a4; background: #40282a; }
 .battle-panel :is(.battle-loot-title,.battle-result-detail) { margin: 7px 0 0; }
 .battle-result-detail { color: #a9b5b0; font-size: 11.5px; line-height: 1.35; }
