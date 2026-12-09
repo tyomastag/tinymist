@@ -562,6 +562,12 @@ const AtlasActors = (() => {
     q:[600, 1300, 194, 240, 101, 229],
     alert:[900, 1300, 216, 241, 96, 232],
   };
+  // Calibrate the screen scale to the near horn, not the sprite rectangle:
+  // spear sweeps, dust, and alert marks change the rectangle independently.
+  const kamnerogHornWidth = {
+    i0:107,a0:92,a1:93,a2:93,a3:91,hit:90,defend:97,rush:100,
+    q:104,alert:105,d0:98,d1:96,d2:91,d3:110,
+  };
   let kamnerogAtlas;
   function kamnerogFrame(state,direction,progress) {
     const d=((direction%8)+8)%8, p=Math.min(1,Math.max(0,progress));
@@ -576,16 +582,19 @@ const AtlasActors = (() => {
     return {key:'s'+d,mirror:false};
   }
 
-  function drawKamnerog(c,{state='idle',direction=0,progress=0,reduced=false}) {
+  function drawKamnerog(c,{state='idle',direction=0,progress=0,reduced=false,portrait=false}) {
     if(!kamnerogAtlas) {
       kamnerogAtlas=new Image();
-      kamnerogAtlas.src='assets/kamnerog-reference.webp';
+      kamnerogAtlas.src='assets/kamnerog-reference.webp?v=clean-2';
     }
     if(!kamnerogAtlas.complete||!kamnerogAtlas.naturalWidth) return;
-    const frame=kamnerogFrame(state,direction,progress);
+    const frame=portrait && (state==='idle' || (state==='feint' && (progress<.18||progress>.91)))
+      ? {key:'i0',mirror:direction>=5} : kamnerogFrame(state,direction,progress);
     const [sx,sy,sw,sh,ax,ay]=kamnerogFrames[frame.key];
-    const scale=Math.min(.258,74/sw,70/sh);
-    const offset=Math.max(-36+ax*scale,Math.min(36-(sw-ax)*scale,0))*(frame.mirror?-1:1);
+    const horn=kamnerogHornWidth[frame.key];
+    const scale=portrait ? (horn ? 23.5/horn : .235) : Math.min(.258,74/sw,70/sh);
+    const half=portrait ? 37 : 36;
+    const offset=Math.max(-half+ax*scale,Math.min(half-(sw-ax)*scale,0))*(frame.mirror?-1:1);
     const p=Math.max(0,Math.min(1,progress));
     const lift=!reduced && state==='crawl' && frame.key[0]==='s' ? 1.6*Math.abs(Math.sin(p*Math.PI*2)) : 0;
     c.save();c.globalAlpha*=.25;c.fillStyle='#171416';c.beginPath();

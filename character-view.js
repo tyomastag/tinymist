@@ -71,7 +71,7 @@ const TinymistCharacter = (() => {
           const progress = reducedMotion.matches ? (state === 'death' ? 1 : active ? .55 : 0) :
             (active ? p : (time/1.65)%1);
           AtlasActors.draw(c, actor, 120, 203, 198, {
-            state, progress, direction: 7, time, reduced: reducedMotion.matches,
+            state, progress, direction: 7, time, portrait: true, reduced: reducedMotion.matches,
             age: motion ? Math.max(0, (now-motion.start)/1000) : null
           });
         } else {
