@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/dark_fantasy_vector_rpg_mmo.html" }
+  ]
+}

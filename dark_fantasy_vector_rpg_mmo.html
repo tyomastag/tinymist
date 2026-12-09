@@ -1,0 +1,3742 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Сумрачный Атлас</title>
+  <meta name="theme-color" content="#101619" />
+  <meta name="description" content="Отправляйтесь за стены Сумеречного Дозора. Исследуйте дикие земли, добывайте породу и стройте свой мир." />
+  <link rel="icon" href="mist.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg-void: #090b0d;
+      --ink: #090b0d;
+      --surface: rgba(14, 18, 22, 0.92);
+      --surface-solid: #12161b;
+      --parchment-dark: #1d2226;
+      --parchment-card: #242a2e;
+      --parchment-warm: #2c2924;
+      --border: rgba(220, 230, 226, 0.14);
+      --border-strong: rgba(220, 230, 226, 0.25);
+      --text-main: #ede9df;
+      --text-muted: #8e9a95;
+      --accent-amber: #f4c96b;
+      --accent-mint: #9ef7c8;
+      --accent-red: #dc5c5c;
+      --accent-blue: #7ab8e8;
+      --accent-violet: #c084fc;
+      --rank-c: #7f8c8d;
+      --rank-b: #5c9ce6;
+      --rank-a: #a4c639;
+      --rank-s: #f4b942;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+
+    #worldCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #worldCanvas.dragging { cursor: grabbing; }
+
+    /* Comic Inked Surfaces */
+    .glass {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: 0 0 0 1px rgba(235, 228, 212, 0.14) inset, 0 8px 24px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .comic-card {
+      background: var(--parchment-card);
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px rgba(240, 232, 214, 0.1) inset;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: calc(100% - 20px);
+      max-width: 440px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-bar {
+      pointer-events: auto;
+      border-radius: 14px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .biome-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1.5px solid var(--ink);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.22);
+      flex-shrink: 0;
+    }
+
+    .hud-title-wrap { min-width: 0; }
+    .hud-biome-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .hud-coords {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hp-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .hp-text-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .hp-heart { color: var(--accent-red); }
+    .regen-tag {
+      font-size: 9.5px;
+      color: var(--accent-mint);
+      background: rgba(158, 247, 200, 0.12);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .hp-track {
+      width: 74px;
+      height: 5px;
+      background: #090b0d;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      background: var(--accent-red);
+      transition: width 0.25s ease;
+    }
+
+    .lvl-pill {
+      background: var(--parchment-warm);
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      border-radius: 9px;
+      padding: 4px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .lvl-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-amber);
+      font-family: ui-monospace, monospace;
+      line-height: 1;
+    }
+    .xp-track {
+      width: 32px;
+      height: 3px;
+      background: #090b0d;
+      border-radius: 2px;
+      margin-top: 3px;
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      background: var(--accent-amber);
+      transition: width 0.25s ease;
+    }
+
+    /* Loot Bag Compass Pill */
+    .compass-pill {
+      pointer-events: auto;
+      align-self: center;
+      background: rgba(34, 22, 22, 0.92);
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink), 0 0 14px rgba(244, 201, 107, 0.22);
+      border-radius: 20px;
+      padding: 4px 11px;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-amber);
+      cursor: pointer;
+    }
+    .compass-pill.show { display: inline-flex; }
+    .compass-arrow {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s linear;
+    }
+
+    /* Side Controls */
+    .side-controls {
+      position: fixed;
+      right: 10px;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform 0.22s ease;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px rgba(255,255,255,0.12) inset;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 0.15s ease;
+    }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .icon-btn.active { color: var(--accent-amber); }
+
+    /* Bottom Action Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 25;
+      width: calc(100% - 20px);
+      max-width: 420px;
+      border-radius: 15px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .dock-btn {
+      position: relative;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 11px;
+      color: var(--text-muted);
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn.active {
+      background: var(--parchment-warm);
+      border-color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      color: var(--accent-amber);
+    }
+    .dock-badge {
+      position: absolute;
+      top: 3px;
+      right: 12%;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 9px;
+      background: var(--accent-amber);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      font-size: 9.5px;
+      font-weight: 900;
+      font-family: ui-monospace, monospace;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: pulseBadge 1.6s infinite;
+    }
+    .dock-badge.show { display: inline-flex; }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* Tile Inspector Bottom Sheet */
+    .tile-sheet {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%) translateY(135%);
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px);
+      z-index: 30;
+      width: calc(100% - 20px);
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 13px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .tile-sheet.open {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .sheet-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-main);
+    }
+    .pill-tag {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(0,0,0,0.6);
+      color: #b8c4bf;
+    }
+    .pill-tag.hostile { background: rgba(220, 92, 92, 0.22); color: #f49b9b; }
+    .pill-tag.res { background: rgba(158, 247, 200, 0.14); color: var(--accent-mint); }
+    .pill-tag.gold { background: rgba(244, 201, 107, 0.18); color: var(--accent-amber); }
+
+    .sheet-sub {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .sheet-lore {
+      margin: 7px 0 0;
+      font-size: 11px;
+      font-style: italic;
+      color: #d4dfd7;
+      background: rgba(0,0,0,0.28);
+      border-left: 2.5px solid var(--accent-amber);
+      padding: 5px 8px;
+      border-radius: 0 6px 6px 0;
+      display: none;
+    }
+    .sheet-lore.show { display: block; }
+
+    .close-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .close-x:hover { color: #fff; }
+
+    .sheet-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tile-sheet { max-height: 48dvh; overflow-y: auto; }
+    .build-controls { flex: 1 1 100%; display: flex; gap: 7px; }
+    .build-controls select {
+      min-width: 0; flex: 2; border-radius: 9px; padding: 6px 9px;
+      color: var(--text-main); background: #282b2a; border: 1px solid #58564c;
+      font: inherit; font-size: 12px;
+    }
+    /* Buttons */
+    .btn {
+      flex: 1 1 auto;
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn-primary { background: #e8e0cf; color: var(--ink); }
+    .btn-amber { background: var(--accent-amber); color: var(--ink); }
+    .btn-danger { background: var(--accent-red); color: #fff; }
+    .btn-mint { background: #2f664d; color: #e8fff3; }
+    .btn-ghost { background: #23292f; color: var(--text-main); }
+
+    /* Drawer Modals */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 6, 8, 0.72);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%) translateY(105%);
+      z-index: 50;
+      width: 100%;
+      max-width: 450px;
+      max-height: 84dvh;
+      background: var(--surface-solid);
+      border: 2px solid var(--ink);
+      border-bottom: none;
+      box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.14) inset, 0 -10px 40px rgba(0,0,0,0.8);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .drawer.open { transform: translateX(-50%) translateY(0); }
+
+    .drawer-head {
+      padding: 13px 16px;
+      background: #171c22;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title { font-size: 14.5px; font-weight: 800; color: var(--text-main); letter-spacing: 0.02em; }
+    .drawer-sub { font-size: 11px; color: var(--text-muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+    .drawer-body {
+      padding: 13px 14px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .drawer-body::-webkit-scrollbar { width: 4px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+
+    /* PAPER-DOLL HERO SCREEN (Reference Style) */
+    .paperdoll-stage {
+      background: radial-gradient(circle at 50% 42%, #262e33 0%, #161b20 75%);
+      border: 2px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink), 0 0 0 1px rgba(244, 232, 208, 0.12) inset;
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: grid;
+      grid-template-columns: 74px 1fr 74px;
+      gap: 8px;
+      align-items: center;
+      position: relative;
+    }
+
+    .pd-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pd-slot {
+      position: relative;
+      height: 68px;
+      border-radius: 11px;
+      background: #181d22;
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .pd-slot.filled { background: #262c2f; }
+    .pd-slot.rank-C { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-c) inset; }
+    .pd-slot.rank-B { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-b) inset; }
+    .pd-slot.rank-A { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-a) inset; }
+    .pd-slot.rank-S { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 1.5px var(--rank-s) inset; }
+
+    .rank-badge {
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      line-height: 1;
+      z-index: 2;
+    }
+    .rank-badge.C { background: var(--rank-c); color: #fff; }
+    .rank-badge.B { background: var(--rank-b); color: #fff; }
+    .rank-badge.A { background: var(--rank-a); }
+    .rank-badge.S { background: var(--rank-s); }
+
+    .pd-slot-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .pd-stars {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 8px;
+      color: var(--accent-amber);
+      letter-spacing: -1px;
+      text-shadow: 0 1px 0 var(--ink);
+    }
+
+    .pd-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pd-lvl-banner {
+      background: #c79a44;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 9px;
+      padding: 3px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+    }
+    .pd-ghost-wrap {
+      width: 112px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pd-hp-banner {
+      background: rgba(220, 92, 92, 0.16);
+      border: 1.5px solid rgba(220, 92, 92, 0.5);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f4a4a4;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* Stat Cards */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      padding: 9px 7px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .stat-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .stat-val { font-size: 19px; font-weight: 800; font-family: ui-monospace, monospace; color: var(--text-main); }
+    .stat-bonus { font-size: 10px; color: var(--accent-mint); font-family: ui-monospace, monospace; }
+    .stat-plus {
+      margin-top: 3px;
+      width: 100%;
+      padding: 5px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      background: var(--accent-amber);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .stat-plus:disabled { opacity: 0.25; cursor: default; background: #262c30; color: var(--text-muted); box-shadow: none; }
+
+    /* Tabs & Crafting */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: #0d1014;
+      padding: 4px;
+      border-radius: 11px;
+      border: 2px solid var(--ink);
+    }
+    .tab-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 3px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--parchment-warm);
+      border-color: var(--ink);
+      color: var(--accent-amber);
+    }
+
+    .recipe-card, .bag-item {
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .recipe-card.locked {
+      opacity: 0.52;
+      background: #171b1f;
+      border-style: dashed;
+    }
+    .item-icon-box {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: #171c21;
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .recipe-info { min-width: 0; flex: 1; }
+    .recipe-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
+    .recipe-desc { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+    .recipe-costs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .cost-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--ink);
+    }
+    .cost-chip.ok { color: var(--accent-mint); background: rgba(158, 247, 200, 0.12); }
+    .cost-chip.no { color: #f08a8a; background: rgba(220, 92, 92, 0.14); }
+
+    .mini-btn {
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mini-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
+    .mini-btn.craft { background: var(--accent-amber); color: var(--ink); }
+    .mini-btn.craft:disabled { opacity: 0.3; cursor: not-allowed; background: #2c3338; color: var(--text-muted); }
+    .mini-btn.use { background: #2f664d; color: #e8fff3; }
+    .mini-btn.unequip { background: #262c32; color: var(--text-muted); }
+
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .res-box {
+      padding: 7px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .res-count { font-size: 13px; font-weight: 800; font-family: ui-monospace, monospace; }
+    .res-name { font-size: 9.5px; color: var(--text-muted); }
+
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .atlas-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--ink);
+      background: var(--parchment-card);
+      font-size: 11.5px;
+    }
+    .atlas-item.locked { opacity: 0.42; background: #14181c; }
+
+    /* COMBAT MODAL (RPS) */
+    .combat-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 8, 10, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .combat-overlay.open { display: flex; }
+
+    .combat-card {
+      width: 100%;
+      max-width: 400px;
+      background: #14191e;
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 0 0 1px rgba(244, 232, 208, 0.16) inset, 0 24px 60px rgba(0, 0, 0, 0.85);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ambush-banner {
+      background: rgba(220, 92, 92, 0.2);
+      border: 1.5px solid var(--accent-red);
+      color: #f4a4a4;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      border-radius: 9px;
+      display: none;
+    }
+    .ambush-banner.show { display: block; }
+
+    .combat-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: #0e1216;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 11px 9px;
+    }
+
+    .fighter-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .fighter-portrait {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: #171c22;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fighter-portrait.hit { animation: shakeHit 0.28s ease; border-color: var(--accent-red); }
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .fighter-name { font-size: 11.5px; font-weight: 700; color: var(--text-main); line-height: 1.1; }
+    .fighter-hp-bar {
+      width: 100%;
+      height: 6px;
+      background: #090b0d;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .fighter-hp-fill { height: 100%; background: var(--accent-red); transition: width 0.25s ease; }
+    .fighter-hp-fill.player { background: var(--accent-mint); }
+    .fighter-hp-txt { font-size: 10.5px; font-family: ui-monospace, monospace; color: var(--text-muted); }
+
+    .fighter-stats {
+      display: flex;
+      gap: 4px;
+      font-size: 9.5px;
+      font-family: ui-monospace, monospace;
+      color: #a6b4af;
+    }
+    .fighter-stats span {
+      background: rgba(255,255,255,0.06);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .vs-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .vs-badge { font-size: 11px; font-weight: 900; color: var(--accent-amber); letter-spacing: 0.08em; }
+    .round-reveal { font-size: 10px; font-family: ui-monospace, monospace; color: var(--text-muted); text-align: center; min-height: 14px; }
+
+    .combat-log {
+      background: #0d1014;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      text-align: center;
+      color: #e4ece8;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rps-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .rps-btn {
+      position: relative;
+      background: var(--parchment-card);
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 13px;
+      padding: 10px 6px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .rps-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .rps-btn.hint {
+      border-color: var(--accent-mint);
+      background: rgba(158, 247, 200, 0.14);
+    }
+    .rps-label { font-size: 12px; font-weight: 800; }
+    .rps-sub { font-size: 9.5px; color: var(--text-muted); }
+    .rps-eye { position: absolute; top: 4px; right: 6px; font-size: 11px; display: none; }
+    .rps-btn.hint .rps-eye { display: block; }
+
+    .tactical-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 7px;
+    }
+    .tac-btn {
+      background: #1c2228;
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: #dbe4e0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tac-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+    .tac-btn span.tac-sub { font-size: 9.5px; color: var(--text-muted); font-family: ui-monospace, monospace; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 90px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: calc(100% - 32px);
+      max-width: 360px;
+    }
+    .toast {
+      background: #171c22;
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px rgba(244, 201, 107, 0.35) inset;
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      animation: toastIn 0.2s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- ВЕРХНИЙ HUD + КОМПАС ДО МЕШКА ПАВШЕГО -->
+  <header class="top-hud">
+    <div class="hud-bar glass">
+      <div class="hud-left">
+        <span id="hudBiomeDot" class="biome-dot" style="background:#566d48"></span>
+        <div class="hud-title-wrap">
+          <div id="hudBiomeName" class="hud-biome-name">Сумеречный Дозор</div>
+          <div id="hudCoords" class="hud-coords">Под защитой стен</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hp-pill">
+          <div class="hp-text-row">
+            <span id="hudRegen" class="regen-tag" style="display:none">+1 ♥ 60с</span>
+            <span class="hp-heart">♥</span>
+            <span id="hudHpText">12/12</span>
+          </div>
+          <div class="hp-track"><div id="hudHpFill" class="hp-fill" style="width:100%"></div></div>
+        </div>
+
+        <button id="hudLvlBtn" class="lvl-pill" title="Профиль героя">
+          <div id="hudLvlText" class="lvl-num">Ур.1</div>
+          <div class="xp-track"><div id="hudXpFill" class="xp-fill" style="width:0%"></div></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Компас до твоего мешка лута -->
+    <button id="compassPill" class="compass-pill" title="Показать мешок на карте">
+      <span id="compassArrow" class="compass-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 20,20 12,15 4,20"/></svg>
+      </span>
+      <span id="compassText">Твой мешок: 0 кл.</span>
+    </button>
+  </header>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- БОКОВЫЕ КНОПКИ КАМЕРЫ -->
+  <div id="sideControls" class="side-controls">
+    <button id="btnRecenter" class="icon-btn" title="К призраку (Пробел)">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+      </svg>
+    </button>
+    <button id="btnGrid" class="icon-btn" title="Тонкая сетка (G)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+        <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- НИЖНЯЯ КАРТОЧКА ИНСПЕКТОРА КЛЕТКИ (С ТЕРРАФОРМИНГОМ И ДОБЫЧЕЙ) -->
+  <section id="tileSheet" class="tile-sheet glass">
+    <div class="sheet-head">
+      <div style="min-width:0;flex:1">
+        <div class="sheet-title-row">
+          <span id="sheetSwatch" class="biome-dot"></span>
+          <h2 id="sheetTitle" class="sheet-title">Мшистые руины</h2>
+          <span id="sheetBadge" class="pill-tag">H1</span>
+          <span id="sheetResBadge" class="pill-tag res" style="display:none"></span>
+        </div>
+        <p id="sheetSub" class="sheet-sub">0, 0</p>
+        <p id="sheetLore" class="sheet-lore"></p>
+      </div>
+      <button id="btnCloseSheet" class="close-x" aria-label="Закрыть">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="sheetActions" class="sheet-actions"></div>
+  </section>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <nav class="bottom-dock glass">
+    <button class="dock-btn" data-drawer="hero">
+      <span id="heroBadge" class="dock-badge">5</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0-6 6c0 4 2 6 2 9h8c0-3 2-5 2-9a6 6 0 0 0-6-6z"></path>
+        <circle cx="12" cy="10" r="1.5"></circle>
+      </svg>
+      <span>Герой</span>
+    </button>
+    <button class="dock-btn" data-drawer="craft">
+      <span id="craftBadge" class="dock-badge">!</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+      </svg>
+      <span>Крафт</span>
+    </button>
+    <button class="dock-btn" data-drawer="bag">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+      <span>Сумка</span>
+    </button>
+    <button class="dock-btn" data-drawer="atlas">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </svg>
+      <span>Атлас</span>
+    </button>
+  </nav>
+
+  <!-- ВЫДВИЖНАЯ ПАНЕЛЬ -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="mainDrawer" class="drawer">
+    <div class="drawer-head">
+      <div>
+        <div id="drawerTitle" class="drawer-title">Герой</div>
+        <div id="drawerSub" class="drawer-sub">Уровень 1</div>
+      </div>
+      <button id="btnCloseDrawer" class="close-x" aria-label="Закрыть">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- МОДАЛЬНОЕ ОКНО БОЯ (КНБ) -->
+  <div id="combatOverlay" class="combat-overlay">
+    <div class="combat-card">
+      <div id="ambushBanner" class="ambush-banner">На вас напали!</div>
+      <div class="combat-arena">
+        <div class="fighter-col">
+          <div id="playerPortrait" class="fighter-portrait">
+            <svg width="46" height="46" viewBox="0 0 48 48">
+              <circle cx="18" cy="22" r="9" fill="#0b0d10" stroke="#2c353d" stroke-width="1.4"/>
+              <circle cx="30" cy="21" r="8.5" fill="#0b0d10" stroke="#2c353d" stroke-width="1.4"/>
+              <circle cx="24" cy="16" r="9.5" fill="#0b0d10" stroke="#2c353d" stroke-width="1.4"/>
+              <circle cx="24" cy="26" r="10" fill="#0b0d10"/>
+              <ellipse cx="24" cy="27" rx="5.5" ry="3" fill="#f2f7f5"/>
+              <rect x="17" y="23" width="14" height="3.5" fill="#0b0d10"/>
+              <circle cx="25" cy="27.5" r="1.4" fill="#090b0d"/>
+            </svg>
+          </div>
+          <div class="fighter-name">Призрак</div>
+          <div class="fighter-hp-bar"><div id="cPlayerHpFill" class="fighter-hp-fill player" style="width:100%"></div></div>
+          <div id="cPlayerHpTxt" class="fighter-hp-txt">12 / 12</div>
+          <div id="cPlayerStats" class="fighter-stats"></div>
+        </div>
+
+        <div class="vs-col">
+          <div class="vs-badge">VS</div>
+          <div id="cRoundReveal" class="round-reveal"></div>
+        </div>
+
+        <div class="fighter-col">
+          <div id="enemyPortrait" class="fighter-portrait"><canvas id="enemyArt" width="172" height="172" style="width: 57px; height: 57px" role="img"></canvas></div>
+          <div id="cEnemyName" class="fighter-name">Враг</div>
+          <div class="fighter-hp-bar"><div id="cEnemyHpFill" class="fighter-hp-fill" style="width:100%"></div></div>
+          <div id="cEnemyHpTxt" class="fighter-hp-txt">12 / 12</div>
+          <div id="cEnemyStats" class="fighter-stats"></div>
+        </div>
+      </div>
+
+      <div id="cLog" class="combat-log">Выберите приём: Камень, Ножницы или Бумага.</div>
+
+      <div class="rps-row">
+        <button class="rps-btn" data-move="rock">
+          <span class="rps-eye">👁</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#5e686d" stroke="#090b0d" stroke-width="2" stroke-linejoin="round">
+            <polygon points="5 16 3 10 8 4 16 5 21 11 18 18 9 20"></polygon>
+          </svg>
+          <span class="rps-label">Камень</span>
+          <span class="rps-sub">бьёт Ножницы</span>
+        </button>
+        <button class="rps-btn" data-move="scissors">
+          <span class="rps-eye">👁</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dce5e2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+          <span class="rps-label">Ножницы</span>
+          <span class="rps-sub">бьют Бумагу</span>
+        </button>
+        <button class="rps-btn" data-move="paper">
+          <span class="rps-eye">👁</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#d9cfb8" stroke="#090b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span class="rps-label">Бумага</span>
+          <span class="rps-sub">бьёт Камень</span>
+        </button>
+      </div>
+
+      <div class="tactical-row">
+        <button id="cBtnPotion" class="tac-btn"><span>Зелье</span><span id="cPotionSub" class="tac-sub">нет</span></button>
+        <button id="cBtnScroll" class="tac-btn"><span>Свиток</span><span id="cScrollSub" class="tac-sub">нет</span></button>
+        <button id="cBtnFlee" class="tac-btn"><span>Побег</span><span id="cFleeSub" class="tac-sub">50%</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="terrain.js"></script>
+  <script src="./actors.js"></script>
+  <script src="village.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. КОНСТАНТЫ ПРОЕКЦИИ (100% ВЕКТОР, ПРЯМАЯ 3/4 КВАДРАТНАЯ СЕТКА)
+      // =========================================================================
+      const TILE_W = 48;
+      const TILE_H = 44;
+      const ELEV_STEP = 12;
+      const INITIAL_RADIUS = 14.5;
+      const REVEAL_RADIUS = 9.2;
+      const INK = '#090b0d';
+      const VOID_BG = '#090b0d';
+
+      const DIRS_8 = [
+        { dx:  0, dy: -1, cost: 1 }, { dx:  1, dy: -1, cost: Math.SQRT2 },
+        { dx:  1, dy:  0, cost: 1 }, { dx:  1, dy:  1, cost: Math.SQRT2 },
+        { dx:  0, dy:  1, cost: 1 }, { dx: -1, dy:  1, cost: Math.SQRT2 },
+        { dx: -1, dy:  0, cost: 1 }, { dx: -1, dy: -1, cost: Math.SQRT2 }
+      ];
+
+      // =========================================================================
+      // 2. ДЕТЕРМИНИРОВАННЫЙ ШУМ
+      // =========================================================================
+      function hash2D(x, y, seed = 1337) {
+        let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+      function smoothstep(t) { return t * t * (3 - 2 * t); }
+      function valueNoise2D(x, y, seed) {
+        const xi = Math.floor(x), yi = Math.floor(y);
+        const xf = smoothstep(x - xi), yf = smoothstep(y - yi);
+        const v00 = hash2D(xi, yi, seed), v10 = hash2D(xi + 1, yi, seed);
+        const v01 = hash2D(xi, yi + 1, seed), v11 = hash2D(xi + 1, yi + 1, seed);
+        return (v00 + (v10 - v00) * xf) + ((v01 + (v11 - v01) * xf) - (v00 + (v10 - v00) * xf)) * yf;
+      }
+      function fbm2D(x, y, seed, octaves = 3) {
+        let val = 0, amp = 0.5, freq = 1, norm = 0;
+        for (let i = 0; i < octaves; i++) {
+          val += valueNoise2D(x * freq, y * freq, seed + i * 97) * amp;
+          norm += amp; amp *= 0.5; freq *= 2.02;
+        }
+        return val / norm;
+      }
+
+      // =========================================================================
+      // 3. ДЕТАЛИЗИРОВАННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ (СТИЛЬ INKED COMICS)
+      // =========================================================================
+      function getSvgIcon(key, size = 32) {
+        const s = `width="${size}" height="${size}" viewBox="0 0 32 32"`;
+        const map = {
+          earth: `<svg ${s} fill="#9e7852" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
+          clay: `<svg ${s} fill="#c78667" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
+          obsidian: `<svg ${s} fill="#76678b" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
+          bld_brick: `<svg ${s} fill="#c37c67" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
+          bld_glass: `<svg ${s} fill="#8cc3bb" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
+          bld_board: `<svg ${s} fill="#ba936d" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
+          // 8 Ресурсов
+          wood: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="5" y="13" width="22" height="9" rx="3" fill="#8f623d"/><ellipse cx="7.5" cy="17.5" rx="2.5" ry="4.5" fill="#c79767"/><path d="M12 13l5-5 3 2-3 3" fill="#734c2d"/></g></svg>`,
+          stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="6,23 4,14 11,7 22,8 28,16 24,24" fill="#7c878c"/><polygon points="11,7 22,8 17,15 8,14" fill="#a2aeb3"/></g></svg>`,
+          herb: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26V13" fill="none"/><path d="M16 22C9 21 6 15 8 9c5 1 8 6 8 13z" fill="#5da862"/><path d="M16 19c6-1 10-6 8-12-5 1-8 5-8 12z" fill="#7fd17b"/></g></svg>`,
+          bone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 10a3 3 0 1 1 3-3l9 9a3 3 0 1 1-3 3l-9-9z" fill="#e6dec8"/><circle cx="8" cy="11" r="2.6" fill="#e6dec8"/><circle cx="24" cy="21" r="2.6" fill="#e6dec8"/></g></svg>`,
+          iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="5,22 7,12 15,7 25,11 27,21 17,26" fill="#5c6670"/><polygon points="10,14 16,11 21,15 15,19" fill="#b8c4cf"/><circle cx="21" cy="20" r="2" fill="#d9a45b"/></g></svg>`,
+          coal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="6,23 5,14 13,8 23,10 27,19 20,25" fill="#2c3136"/><path d="M12 18l4-3 4 4" fill="none" stroke="#e86f3a" stroke-width="2"/></g></svg>`,
+          crystal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="16,4 23,13 19,27 13,27 9,13" fill="#63c5eb"/><polygon points="16,4 20,13 16,25" fill="#a8e8ff" stroke="none"/></g></svg>`,
+          essence: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M16 4c6 6 9 11 9 16a9 9 0 1 1-18 0c0-5 3-10 9-16z" fill="#a86ce8"/><circle cx="14" cy="19" r="3" fill="#e5c7ff" stroke="none"/></g></svg>`,
+
+          // Инструменты
+          pick_stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L21 11" stroke="#8f623d" stroke-width="3.5"/><path d="M11 6c6 0 11 3 15 9l-3 2c-3-4-7-6-12-7z" fill="#8c979c"/></g></svg>`,
+          pick_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L21 11" stroke="#6e472b" stroke-width="3.5"/><path d="M10 5c7 0 12 4 17 10l-3.5 2.5c-3.5-4.5-7.5-7-13.5-8z" fill="#c4d0d9"/></g></svg>`,
+          hammer_break: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="14" y="13" width="4" height="15" rx="1" fill="#7a4f2d"/><rect x="6" y="5" width="20" height="10" rx="2" fill="#5e6870"/><rect x="8" y="6.5" width="16" height="3.5" fill="#f4b942" stroke="none"/></g></svg>`,
+
+          // Оружие
+          wep_bone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M8 24l4-4 13-13-2 9-9 9-6 2z" fill="#e6dec8"/><path d="M9 18l5 5" stroke="#8f623d" stroke-width="3"/></g></svg>`,
+          wep_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 23l13-16 4 3-12 16z" fill="#aebbc4"/><path d="M7 20l6 5" stroke="#c79a44" stroke-width="3"/><line x1="6" y1="26" x2="10" y2="22" stroke="#6e472b" stroke-width="3.5"/></g></svg>`,
+          wep_hammer: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="14" y="14" width="4" height="14" fill="#6e472b"/><polygon points="5,6 27,6 25,15 7,15" fill="#4f5861"/><rect x="13" y="6" width="6" height="9" fill="#d9a441"/></g></svg>`,
+          wep_crystal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="26,5 21,15 12,22 10,20 17,11" fill="#6bd4f5"/><path d="M8 19l5 5" stroke="#f4c96b" stroke-width="3"/><line x1="6" y1="26" x2="10" y2="22" stroke="#3a4552" stroke-width="3.5"/></g></svg>`,
+          wep_scythe: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 27L21 7" stroke="#3d3547" stroke-width="3"/><path d="M21 7c-7-2-13 1-16 7 6-2 10-1 14 2z" fill="#c084fc"/></g></svg>`,
+
+          // Броня
+          arm_traveler: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 8l6-3 6 3 4 17H6z" fill="#547350"/><path d="M12 8l4 5 4-5" fill="#3a5237"/></g></svg>`,
+          arm_stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M8 7h16l3 7-3 12H8L5 14z" fill="#778287"/><path d="M11 11h10v6H11z" fill="#9ba6ab"/></g></svg>`,
+          arm_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 7l5-2h8l5 2 2 8-4 11H9L5 15z" fill="#b4c0c9"/><path d="M16 5v21" stroke="#090b0d" stroke-width="1.6"/><rect x="11" y="13" width="10" height="4" fill="#d9a441"/></g></svg>`,
+          arm_ghost: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 8l9-4 9 4 2 18-6-3-5 4-5-4-6 3z" fill="#2c243b"/><circle cx="16" cy="14" r="3" fill="#9ef7c8"/></g></svg>`,
+
+          // Сапоги / Плащ
+          boot_scout: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 6h8v12l6 3v4H8V6z" fill="#8a6240"/><rect x="10" y="9" width="8" height="3" fill="#c79a44"/></g></svg>`,
+          boot_shadow: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 6h8v12l6 3v4H8V6z" fill="#38424d"/><path d="M8 10l-4-2 2 5" fill="#7ab8e8"/></g></svg>`,
+          boot_ash: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M16 25C8 22 4 14 6 6c5 3 8 6 10 11 2-5 5-8 10-11 2 8-2 16-10 19z" fill="#e87a4a"/></g></svg>`,
+
+          // Артефакты
+          art_glove: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 24V12l3-5 3 4 3-5 3 5 3-2v15z" fill="#8b969e"/><rect x="8" y="21" width="16" height="5" rx="1.5" fill="#c79a44"/><circle cx="16" cy="16" r="2.2" fill="#e6dec8"/></g></svg>`,
+          art_ring: `<svg ${s}><g stroke="#090b0d" stroke-width="2"><circle cx="16" cy="18" r="8" fill="none" stroke="#f4c96b" stroke-width="3.5"/><polygon points="16,5 20,10 16,13 12,10" fill="#78d2f2"/></g></svg>`,
+          art_amulet: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 6c0 7 14 7 14 0" fill="none" stroke="#d9a441" stroke-width="2"/><polygon points="16,11 22,19 16,27 10,19" fill="#c084fc"/></g></svg>`,
+
+          // Алхимия
+          pot_small: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="13" y="5" width="6" height="5" fill="#8f623d"/><circle cx="16" cy="19" r="8" fill="#d94e4e"/><path d="M11 19a5 5 0 0 0 10 0z" fill="#a82d2d" stroke="none"/></g></svg>`,
+          pot_large: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="12" y="4" width="8" height="5" fill="#c79a44"/><path d="M12 9h8l6 11a7 7 0 0 1-6 8h-8a7 7 0 0 1-6-8z" fill="#e03e52"/></g></svg>`,
+          scr_sight: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#dfd4ba"/><ellipse cx="16" cy="16" rx="5" ry="3" fill="#9ef7c8"/><circle cx="16" cy="16" r="1.5" fill="#090b0d"/></g></svg>`,
+          scr_ash: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#d6c5b0"/><path d="M16 10c3 4 4 6 4 8a4 4 0 1 1-8 0c0-2 1-4 4-8z" fill="#e86f3a"/></g></svg>`,
+          scr_shadow: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#cfc7d9"/><circle cx="16" cy="16" r="4.5" fill="#2d2638"/></g></svg>`,
+          scr_return: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#e3d9be"/><path d="M16 11v10M11 16l5-5 5 5" fill="none" stroke="#5c9ce6" stroke-width="2.5"/></g></svg>`,
+
+          // Постройки
+          bld_block: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="6" y="7" width="20" height="12" fill="#8b979c"/><rect x="6" y="19" width="20" height="7" fill="#566066"/></g></svg>`,
+          bld_lantern: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 27V7h10v4" fill="none" stroke="#5c666b" stroke-width="3"/><rect x="16" y="11" width="8" height="9" rx="2" fill="#f4c96b"/></g></svg>`,
+          bld_barrier: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L12 8l4 17M16 25l4-17 5 17" fill="#dfd6c0"/><line x1="6" y1="20" x2="26" y2="20" stroke="#7a5233" stroke-width="3"/></g></svg>`,
+
+          // Заглушки слотов
+          slot_weapon: `<svg ${s} opacity="0.28"><path d="M8 24L24 8M18 8h6v6" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+          slot_armor: `<svg ${s} opacity="0.28"><path d="M8 8h16l2 7-3 11H9L6 15z" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+          slot_boots: `<svg ${s} opacity="0.28"><path d="M10 7h7v11l6 3v4H9V7z" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+          slot_artifact: `<svg ${s} opacity="0.28"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+          slot_tool: `<svg ${s} opacity="0.28"><path d="M8 24l12-12M12 7c5 0 9 3 12 8" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+          lock: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="8" y="14" width="16" height="12" rx="2" fill="#5e686d"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#8b969c" stroke-width="2.5"/></g></svg>`
+        };
+        return map[key] || map.stone;
+      }
+
+      // =========================================================================
+      // 4. 32 БИОМА, 8 РЕСУРСОВ И 25 РЕЦЕПТОВ КРАФТА (ПРОГРЕССИВНОЕ ОТКРЫТИЕ)
+      // =========================================================================
+      const BIOMES = [
+        { id: 0,  name: 'Мёртвая заводь',     top: '#172329', cliff: '#0e161a', lip: null,      water: true,  props: ['reeds'] },
+        { id: 1,  name: 'Болотные огни',      top: '#1c2b2c', cliff: '#111b1c', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
+        { id: 2,  name: 'Бездна туманов',     top: '#151c24', cliff: '#0d1218', lip: null,      water: true,  props: [] },
+        { id: 3,  name: 'Мшистые руины',      top: '#566d48', cliff: '#2d372e', lip: '#76945d', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
+        { id: 4,  name: 'Туманная топь',      top: '#3b4d42', cliff: '#222c27', lip: '#587058', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
+        { id: 5,  name: 'Грибной сумрак',     top: '#3a4a4e', cliff: '#212b2e', lip: '#567573', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
+        { id: 6,  name: 'Янтарный лес',       top: '#6e5a3b', cliff: '#3b3021', lip: '#947849', water: false, props: ['pine', 'spire', 'lanternpost'] },
+        { id: 7,  name: 'Серебряный бор',     top: '#4e615c', cliff: '#2a3633', lip: '#769188', water: false, props: ['pine', 'runestone', 'mushrooms_cyan'] },
+        { id: 8,  name: 'Сумрачная роща',     top: '#36453c', cliff: '#1f2823', lip: '#4f6656', water: false, props: ['deadtree', 'pine', 'arch'] },
+        { id: 9,  name: 'Чёрный сад',         top: '#2e3336', cliff: '#1a1d20', lip: '#465054', water: false, props: ['deadtree', 'cross', 'altar'] },
+        { id: 10, name: 'Гнилой овраг',       top: '#464d38', cliff: '#272b20', lip: '#656e4b', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
+        { id: 11, name: 'Багровые топи',      top: '#57363a', cliff: '#301d20', lip: '#7a494f', water: false, props: ['deadtree', 'reeds', 'altar'] },
+        { id: 12, name: 'Кровавый вереск',    top: '#663c41', cliff: '#382024', lip: '#8a5258', water: false, props: ['altar', 'cross', 'runestone'] },
+        { id: 13, name: 'Призрачная низина',  top: '#445458', cliff: '#263033', lip: '#667f82', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
+        { id: 14, name: 'Пепельные пустоши',  top: '#46494d', cliff: '#27292c', lip: '#61666b', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
+        { id: 15, name: 'Базальтовые утёсы',  top: '#343b40', cliff: '#1d2125', lip: '#4c565e', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
+        { id: 16, name: 'Хрустальный разлом', top: '#3b4a5e', cliff: '#212a36', lip: '#5a7391', water: false, props: ['crystals', 'obelisk', 'arch'] },
+        { id: 17, name: 'Костяной курган',    top: '#6b675b', cliff: '#3b3932', lip: '#8f8a7a', water: false, props: ['ribcage', 'cross', 'altar'] },
+        { id: 18, name: 'Соляная отмель',     top: '#7c8584', cliff: '#444a4a', lip: '#a1aba9', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
+        { id: 19, name: 'Обсидиановый берег', top: '#262b30', cliff: '#15181c', lip: '#3d454d', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
+        { id: 20, name: 'Лунные террасы',     top: '#59636e', cliff: '#31373e', lip: '#7d8b99', water: false, props: ['citadel', 'arch', 'runestone'] },
+        { id: 21, name: 'Ржавые руины',       top: '#634d3e', cliff: '#362a22', lip: '#856752', water: false, props: ['citadel', 'spire', 'deadtree'] },
+        { id: 22, name: 'Древний тракт',      top: '#525954', cliff: '#2e3230', lip: '#717a73', water: false, props: ['lanternpost', 'cross', 'runestone'] },
+        { id: 23, name: 'Забытая цитадель',   top: '#495054', cliff: '#282d30', lip: '#667075', water: false, props: ['citadel', 'spire', 'arch'] },
+        { id: 24, name: 'Серный кратер',      top: '#595238', cliff: '#332e20', lip: '#82774c', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
+        { id: 25, name: 'Каменный лес',       top: '#474f50', cliff: '#282d2e', lip: '#647070', water: false, props: ['obelisk', 'pine', 'runestone'] },
+        { id: 26, name: 'Звёздное плато',     top: '#3e4259', cliff: '#222533', lip: '#5e6487', water: false, props: ['crystals', 'spire', 'runestone'] },
+        { id: 27, name: 'Пещерный зев',       top: '#3c4240', cliff: '#222625', lip: '#565e5b', water: false, props: ['cavemouth', 'mushrooms_cyan', 'obelisk'] },
+        { id: 28, name: 'Тёмный обелиск',     top: '#30343a', cliff: '#1a1d21', lip: '#495059', water: false, props: ['obelisk', 'altar', 'spire'] },
+        { id: 29, name: 'Снежный погост',     top: '#c4d0d6', cliff: '#495359', lip: '#dde7ec', water: false, props: ['snowpine', 'cross', 'runestone'] },
+        { id: 30, name: 'Ледяной пик',        top: '#a9bcc7', cliff: '#3b4750', lip: '#cadbe3', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
+        { id: 31, name: 'Морозный перевал',   top: '#b6c5cc', cliff: '#414c54', lip: '#d2dfe6', water: false, props: ['snowpine', 'arch', 'lanternpost'] }
+      ];
+
+      const RESOURCES = {
+        earth:   { name: 'Земля', color: '#b18b5f' },
+        clay:    { name: 'Глина', color: '#cc9373' },
+        obsidian:{ name: 'Обсидиан', color: '#a495cf' },
+        wood:    { name: 'Дерево',   color: '#c79767' },
+        stone:   { name: 'Камень',   color: '#a2aeb3' },
+        herb:    { name: 'Травы',    color: '#7fd17b' },
+        bone:    { name: 'Кость',    color: '#e6dec8' },
+        iron:    { name: 'Железо',   color: '#b8c4cf' },
+        coal:    { name: 'Уголь',    color: '#e86f3a' },
+        crystal: { name: 'Кристалл', color: '#63c5eb' },
+        essence: { name: 'Эссенция', color: '#c084fc' }
+      };
+
+      const PROP_INFO = {
+        deadtree:         { title: 'Искривлённый сухостой',  res: 'wood',    amt: 2, lore: 'С ветвей стекают застывшие капли тёмного мха.' },
+        pine:             { title: 'Тёмный ельник',          res: 'wood',    amt: 2, lore: 'Крепкая древесина для рукоятей и укреплений.' },
+        snowpine:         { title: 'Заснеженная ель',        res: 'wood',    amt: 2, lore: 'Тяжёлые шапки инея гнут старые ветви к земле.' },
+        reeds:            { title: 'Болотный камыш',         res: 'herb',    amt: 2, lore: 'Сочные стебли, годные для отваров и бумаги.' },
+        mushrooms_cyan:   { title: 'Светящиеся грибы',       res: 'herb',    amt: 2, lore: 'Бирюзовое сияние — основа целебных зелий.' },
+        mushrooms_violet: { title: 'Сумрачные поганки',      res: 'herb',    amt: 2, lore: 'Лиловые шляпки полны алхимической пыльцы.' },
+        cross:            { title: 'Покосившийся крест',     res: 'stone',   amt: 2, lore: 'Тёсаный камень старого погоста.' },
+        runestone:        { title: 'Мшистый рунный камень',  res: 'stone',   amt: 2, lore: 'Вырезанный знак слабо мерцает рядом с духом.' },
+        citadel:          { title: 'Обломок цитадели',       res: 'iron',    amt: 2, lore: 'В кладке сохранились железные скобы и руда.' },
+        obelisk:          { title: 'Базальтовый обелиск',    res: 'iron',    amt: 2, lore: 'Чёрный монолит с богатыми жилами железа.' },
+        ribcage:          { title: 'Костяная арка',          res: 'bone',    amt: 2, lore: 'Крепкие кости древнего исполина.' },
+        altar:            { title: 'Забытый алтарь',         res: 'bone',    amt: 2, lore: 'На плите сложены ритуальные кости.' },
+        ashvent:          { title: 'Пепельный разлом',       res: 'coal',    amt: 2, lore: 'Тлеющий уголь и жаркий пепел из глубин.' },
+        cavemouth:        { title: 'Зев пещеры',             res: 'coal',    amt: 2, lore: 'Из темноты тянет запахом серы и угля.' },
+        crystals:         { title: 'Гранёные кристаллы',     res: 'crystal', amt: 2, lore: 'Острые осколки звенят, отражая свет пустоты.' },
+        arch:             { title: 'Рогатая арка',           res: 'essence', amt: 2, lore: 'Из тени проёма за путниками следят мятные глаза.' },
+        spire:            { title: 'Башня-маяк',             res: 'essence', amt: 2, lore: 'Янтарный огонёк внутри хранит сгусток эссенции.' },
+        lanternpost:      { title: 'Фонарный столб',         res: 'essence', amt: 1, lore: 'Тёплый фонарь, отпугивающий слабых тварей.' },
+        barrier:          { title: 'Костяной барьер',        res: 'bone',    amt: 1, lore: 'Укрепление, возведённое призраком.' }
+      };
+
+      // 25 Рецептов (4 вкладки: equip, tool, alchemy, build)
+      const RECIPES = [
+        // ИНСТРУМЕНТЫ (tool)
+        { id: 'pick_stone',   cat: 'tool', slot: 'tool', rank: 'C', stars: 1, icon: 'pick_stone',   name: 'Каменная кирка',    desc: 'Ресурсы +1 · пласты с 2-го по 7-й',       cost: { wood: 2, stone: 2 },             unlock: [],              toolTier: 1, bonus: { str: 1 } },
+        { id: 'pick_iron',    cat: 'tool', slot: 'tool', rank: 'B', stars: 2, icon: 'pick_iron',    name: 'Железная кирка',    desc: 'Ресурсы +2 · пласты до 17-го',       cost: { wood: 2, iron: 3, coal: 1 },     unlock: ['iron'],        toolTier: 2, bonus: { str: 2 } },
+        { id: 'hammer_break', cat: 'tool', slot: 'tool', rank: 'A', stars: 3, icon: 'hammer_break', name: 'Молот разрушения',  desc: 'Ресурсы +3 · любая глубина',  cost: { iron: 4, coal: 2, crystal: 2 },  unlock: ['crystal'],     toolTier: 3, bonus: { str: 4 } },
+
+        // СНАРЯЖЕНИЕ — ОРУЖИЕ (equip / weapon)
+        { id: 'wep_bone',     cat: 'equip', slot: 'weapon', rank: 'C', stars: 1, icon: 'wep_bone',    name: 'Костяной кинжал',  desc: '+2 Силы (+2 Макс. ОЗ)',            cost: { wood: 2, bone: 2 },              unlock: ['bone'],        bonus: { str: 2 } },
+        { id: 'wep_iron',     cat: 'equip', slot: 'weapon', rank: 'B', stars: 2, icon: 'wep_iron',    name: 'Железный тесак',   desc: '+4 Силы (+4 Макс. ОЗ)',            cost: { iron: 3, coal: 2 },              unlock: ['iron'],        bonus: { str: 4 } },
+        { id: 'wep_hammer',   cat: 'equip', slot: 'weapon', rank: 'A', stars: 2, icon: 'wep_hammer',  name: 'Боевой молот',     desc: '+6 Силы (+6 Макс. ОЗ)',            cost: { iron: 4, stone: 3, coal: 2 },    unlock: ['iron', 'coal'],bonus: { str: 6 } },
+        { id: 'wep_crystal',  cat: 'equip', slot: 'weapon', rank: 'A', stars: 3, icon: 'wep_crystal', name: 'Кристальный клинок',desc: '+8 Силы (+8 Макс. ОЗ)',           cost: { crystal: 3, iron: 2 },           unlock: ['crystal'],     bonus: { str: 8 } },
+        { id: 'wep_scythe',   cat: 'equip', slot: 'weapon', rank: 'S', stars: 3, icon: 'wep_scythe',  name: 'Коса Бездны',      desc: '+11 Силы (+11 Макс. ОЗ)',          cost: { crystal: 4, essence: 4, bone: 3 },unlock: ['essence', 'crystal'], bonus: { str: 11 } },
+
+        // СНАРЯЖЕНИЕ — БРОНЯ (equip / armor)
+        { id: 'arm_traveler', cat: 'equip', slot: 'armor', rank: 'C', stars: 1, icon: 'arm_traveler', name: 'Плащ путника',     desc: '+2 Защиты (+2 Макс. ОЗ)',          cost: { wood: 2, herb: 2 },              unlock: [],              bonus: { def: 2 } },
+        { id: 'arm_stone',    cat: 'equip', slot: 'armor', rank: 'B', stars: 2, icon: 'arm_stone',    name: 'Каменный панцирь', desc: '+4 Защиты (+4 Макс. ОЗ)',          cost: { stone: 4, bone: 2 },             unlock: ['bone'],        bonus: { def: 4 } },
+        { id: 'arm_iron',     cat: 'equip', slot: 'armor', rank: 'A', stars: 2, icon: 'arm_iron',     name: 'Железные латы',    desc: '+7 Защиты (+7 Макс. ОЗ)',          cost: { iron: 4, coal: 3 },              unlock: ['iron'],        bonus: { def: 7 } },
+        { id: 'arm_ghost',    cat: 'equip', slot: 'armor', rank: 'S', stars: 3, icon: 'arm_ghost',    name: 'Доспех Призрака',  desc: '+10 Защиты (+10 Макс. ОЗ)',        cost: { essence: 4, crystal: 3, iron: 2 },unlock: ['essence', 'crystal'], bonus: { def: 10 } },
+
+        // СНАРЯЖЕНИЕ — САПОГИ / ПЛАЩ (equip / boots)
+        { id: 'boot_scout',   cat: 'equip', slot: 'boots', rank: 'C', stars: 1, icon: 'boot_scout',   name: 'Сапоги следопыта', desc: '+2 Скорости (+2 Макс. ОЗ)',        cost: { wood: 2, herb: 2 },              unlock: [],              bonus: { spd: 2 } },
+        { id: 'boot_shadow',  cat: 'equip', slot: 'boots', rank: 'B', stars: 2, icon: 'boot_shadow',  name: 'Сапоги тени',      desc: '+5 Скорости (+5 Макс. ОЗ)',        cost: { essence: 2, bone: 2 },           unlock: ['essence'],     bonus: { spd: 5 } },
+        { id: 'boot_ash',     cat: 'equip', slot: 'boots', rank: 'A', stars: 3, icon: 'boot_ash',     name: 'Крылья пепла',     desc: '+8 Скорости (+8 Макс. ОЗ)',        cost: { coal: 3, essence: 3, crystal: 2 },unlock: ['coal', 'crystal'], bonus: { spd: 8 } },
+
+        // СНАРЯЖЕНИЕ — АРТЕФАКТЫ (equip / artifact)
+        { id: 'art_glove',    cat: 'equip', slot: 'artifact', rank: 'A', stars: 3, icon: 'art_glove', name: 'Перчатка страха',  desc: '-15% получаемого урона · +2 Силы', cost: { iron: 3, bone: 3, essence: 2 },  unlock: ['bone', 'essence'], bonus: { str: 2, dmgRed: 0.15 } },
+        { id: 'art_ring',     cat: 'equip', slot: 'artifact', rank: 'B', stars: 2, icon: 'art_ring',  name: 'Кольцо скорости',  desc: '+4 Скорости (+4 Макс. ОЗ)',        cost: { crystal: 2, iron: 2 },           unlock: ['crystal'],     bonus: { spd: 4 } },
+        { id: 'art_amulet',   cat: 'equip', slot: 'artifact', rank: 'S', stars: 3, icon: 'art_amulet',name: 'Амулет душ',       desc: '+3 ко всем статам (+9 Макс. ОЗ)',  cost: { essence: 4, crystal: 3 },        unlock: ['essence', 'crystal'], bonus: { str: 3, spd: 3, def: 3 } },
+
+        // АЛХИМИЯ (alchemy)
+        { id: 'pot_small',    cat: 'alchemy', rank: 'C', stars: 1, icon: 'pot_small',  name: 'Малое зелье ОЗ',   desc: 'Восстанавливает +8 ОЗ',                     cost: { herb: 2 },                       unlock: [],              effect: { heal: 8 } },
+        { id: 'pot_large',    cat: 'alchemy', rank: 'B', stars: 2, icon: 'pot_large',  name: 'Большое зелье ОЗ', desc: 'Восстанавливает +20 ОЗ',                    cost: { herb: 3, crystal: 1 },           unlock: ['crystal'],     effect: { heal: 20 } },
+        { id: 'scr_sight',    cat: 'alchemy', rank: 'B', stars: 2, icon: 'scr_sight',  name: 'Свиток прозрения', desc: 'Показывает следующий ход врага в КНБ',      cost: { wood: 1, crystal: 1, herb: 1 },  unlock: ['crystal'],     effect: { reveal: true } },
+        { id: 'scr_ash',      cat: 'alchemy', rank: 'B', stars: 2, icon: 'scr_ash',    name: 'Свиток пепла',     desc: 'Прямой урон в бою (Сила + 4)',              cost: { wood: 1, coal: 2 },              unlock: ['coal'],        effect: { dmg: true } },
+        { id: 'scr_shadow',   cat: 'alchemy', rank: 'A', stars: 3, icon: 'scr_shadow', name: 'Свиток тени',      desc: 'Контрудар или 100% побег в бою',            cost: { essence: 2, coal: 1 },           unlock: ['essence'],     effect: { shadow: true } },
+        { id: 'scr_return',   cat: 'alchemy', rank: 'A', stars: 2, icon: 'scr_return', name: 'Свиток возврата',  desc: 'Телепорт к твоему мешку или на (0, 0)',     cost: { essence: 2, wood: 1 },           unlock: ['essence'],     effect: { teleport: true } },
+
+        // ПОСТРОЙКИ / БЛОКИ (build)
+        { id: 'bld_block',    cat: 'build', rank: 'C', stars: 1, icon: 'bld_block',    name: 'Каменная кладка',  desc: '2 тёсаных блока для стен и насыпей', yield: 2,   cost: { stone: 2 },                      unlock: [],              effect: { place: 'block' } },
+        { id: 'bld_board', cat: 'build', rank: 'C', stars: 1, icon: 'bld_board', name: 'Дощатый настил', desc: '3 секции настила из одного бревна', cost: { wood: 1 }, yield: 3, unlock: [], effect: { place: 'block' } },
+        { id: 'bld_brick', cat: 'build', rank: 'B', stars: 2, icon: 'bld_brick', name: 'Обожжённый кирпич', desc: '4 кирпичных блока из глины и угля', cost: { clay: 2, coal: 1 }, yield: 4, unlock: ['clay'], effect: { place: 'block' } },
+        { id: 'bld_glass', cat: 'build', rank: 'A', stars: 3, icon: 'bld_glass', name: 'Рунное стекло', desc: '3 блока из сплава кристалла и обсидиана', cost: { crystal: 1, obsidian: 1 }, yield: 3, unlock: ['obsidian'], effect: { place: 'block' } },
+        { id: 'bld_lantern',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_lantern',  name: 'Фонарный столб',   desc: 'Ставит фонарь, отпугивающий слабых мобов',  cost: { wood: 2, coal: 1 },              unlock: ['coal'],        effect: { place: 'lantern' } },
+        { id: 'bld_barrier',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_barrier',  name: 'Костяной барьер',  desc: 'Преграждает путь героям и мобам',               cost: { bone: 2, wood: 1 },              unlock: ['bone'],        effect: { place: 'barrier' } }
+      ];
+
+      function getRecipe(id) { return RECIPES.find(r => r.id === id); }
+
+      // =========================================================================
+      // 5. СОСТОЯНИЕ ИГРОКА, ПРОГРЕССИВНЫЙ КРАФТ И МЕШКИ ЛУТА
+      // =========================================================================
+      const player = {
+        x: 0, y: 0,
+        renderX: 0, renderY: 0, renderElev: 1,
+        vx: 0, vy: 0,
+        lookX: 0, lookY: 1,
+        pathQueue: [], stepTimer: 0,
+        pendingAction: null,
+        trailEmitAcc: 0,
+
+        level: 1,
+        xp: 0,
+        xpNext: 30,
+        statPoints: 0,
+        baseStr: 4,
+        baseSpd: 4,
+        baseDef: 4,
+        hp: 12,
+        regenTimer: 60,
+        graceTimer: 3,
+
+        resources: { wood: 2, stone: 2, herb: 2, bone: 0, iron: 0, coal: 0, crystal: 0, essence: 0 },
+        items: { pot_small: 1 },
+        ownedEquip: [],
+        equipped: { weapon: null, armor: null, boots: null, artifact: null, tool: null }
+      };
+
+      const discoveredResources = new Set(['wood', 'stone', 'herb']);
+      const unlockedRecipes = new Set();
+      let hasNewBlueprint = false;
+
+      // Мешки павших на карте: { id, owner, x, y, resources, items, ownedEquip, equipped }
+      const lootBags = [];
+
+      function checkRecipeUnlocks(silent = false) {
+        let newlyUnlocked = 0;
+        for (const rec of RECIPES) {
+          if (unlockedRecipes.has(rec.id)) continue;
+          const ok = rec.unlock.every(res => discoveredResources.has(res));
+          if (ok) {
+            unlockedRecipes.add(rec.id);
+            newlyUnlocked++;
+            if (!silent) {
+              hasNewBlueprint = true;
+              showToast(`Открыт новый чертёж: ${rec.name}`);
+            }
+          }
+        }
+        if (newlyUnlocked > 0 && !silent) updateTopHUD();
+      }
+
+      function addResource(resKey, amount) {
+        if (!RESOURCES[resKey] || amount <= 0) return;
+        player.resources[resKey] = (player.resources[resKey] || 0) + amount;
+        if (!discoveredResources.has(resKey)) {
+          discoveredResources.add(resKey);
+          checkRecipeUnlocks(false);
+        }
+      }
+
+      function getPlayerToolTier() {
+        const id = player.equipped.tool;
+        if (!id) return 0;
+        const rec = getRecipe(id);
+        return rec ? (rec.toolTier || 0) : 0;
+      }
+
+      function getPlayerStats() {
+        let bonusStr = 0, bonusSpd = 0, bonusDef = 0, dmgRed = 0;
+        for (const slot of ['weapon', 'armor', 'boots', 'artifact', 'tool']) {
+          const id = player.equipped[slot];
+          if (!id) continue;
+          const rec = getRecipe(id);
+          if (rec && rec.bonus) {
+            bonusStr += rec.bonus.str || 0;
+            bonusSpd += rec.bonus.spd || 0;
+            bonusDef += rec.bonus.def || 0;
+            dmgRed += rec.bonus.dmgRed || 0;
+          }
+        }
+        const str = player.baseStr + bonusStr;
+        const spd = player.baseSpd + bonusSpd;
+        const def = player.baseDef + bonusDef;
+        const maxHp = str + spd + def;
+        return { str, spd, def, maxHp, bonusStr, bonusSpd, bonusDef, dmgRed };
+      }
+
+      function grantXP(amount) {
+        player.xp += amount;
+        while (player.xp >= player.xpNext) {
+          player.xp -= player.xpNext;
+          player.level++;
+          player.statPoints += 5;
+          player.xpNext = Math.round(player.xpNext * 1.45 + 15);
+          showToast(`Новый уровень ${player.level}! +5 очков характеристик`);
+        }
+        updateTopHUD();
+        if (activeDrawer === 'hero') renderDrawerContent();
+      }
+
+      function spendStat(statKey) {
+        if (player.statPoints <= 0) return;
+        player.statPoints--;
+        if (statKey === 'str') player.baseStr++;
+        if (statKey === 'spd') player.baseSpd++;
+        if (statKey === 'def') player.baseDef++;
+        const st = getPlayerStats();
+        player.hp = Math.min(st.maxHp, player.hp + 1);
+        updateTopHUD();
+        renderDrawerContent();
+      }
+
+      // Сброс всего инвентаря в мешок на клетке поражения
+      function dropAllPlayerLoot(dx, dy) {
+        const resCopy = {};
+        let hasAnything = false;
+        for (const [k, v] of Object.entries(player.resources)) {
+          if (v > 0) { resCopy[k] = v; hasAnything = true; }
+          player.resources[k] = 0;
+        }
+        const itemsCopy = {};
+        for (const [k, v] of Object.entries(player.items)) {
+          if (v > 0) { itemsCopy[k] = v; hasAnything = true; }
+          player.items[k] = 0;
+        }
+        const equipCopy = [...player.ownedEquip];
+        if (equipCopy.length > 0) hasAnything = true;
+        const equippedCopy = { ...player.equipped };
+        for (const s of Object.keys(player.equipped)) {
+          if (player.equipped[s]) hasAnything = true;
+          player.equipped[s] = null;
+        }
+        player.ownedEquip = [];
+
+        if (!hasAnything) return null;
+
+        const bag = {
+          id: Date.now() + Math.random(),
+          owner: 'Призрак',
+          isPlayerBag: true,
+          x: dx, y: dy,
+          resources: resCopy,
+          items: itemsCopy,
+          ownedEquip: equipCopy,
+          equipped: equippedCopy
+        };
+        lootBags.push(bag);
+        return bag;
+      }
+
+      function pickupLootBag(bag) {
+        const idx = lootBags.indexOf(bag);
+        if (idx >= 0) lootBags.splice(idx, 1);
+
+        for (const [k, v] of Object.entries(bag.resources)) addResource(k, v);
+        for (const [k, v] of Object.entries(bag.items)) player.items[k] = (player.items[k] || 0) + v;
+        for (const eqId of bag.ownedEquip) {
+          if (!player.ownedEquip.includes(eqId)) player.ownedEquip.push(eqId);
+        }
+        for (const [slot, eqId] of Object.entries(bag.equipped || {})) {
+          if (eqId && !player.equipped[slot]) player.equipped[slot] = eqId;
+        }
+        const st = getPlayerStats();
+        player.hp = Math.min(st.maxHp, player.hp);
+        showToast('Вы вернули свой мешок со всем снаряжением!');
+        updateTopHUD();
+        closeTileSheet();
+      }
+
+      function getLootBagAt(x, y) { return lootBags.find(b => b.x === x && b.y === y); }
+
+      // =========================================================================
+      // 6. МИР, ПРОЦЕДУРНАЯ ГЕНЕРАЦИЯ, САМОВОССТАНОВЛЕНИЕ И ТЕРРАФОРМИНГ
+      // =========================================================================
+      const tileCache = new Map();
+      const discoveredBiomes = new Set();
+      function tileKey(x, y) { return `${x},${y}`; }
+      const isInSettlement = TinymistVillage.contains;
+
+      function pickBiome(elev, temp, moist, corrupt) {
+        if (elev === 0) return corrupt > 0.56 ? BIOMES[2] : (moist > 0.54 ? BIOMES[1] : BIOMES[0]);
+        if (temp < 0.29) return elev >= 3 ? BIOMES[30] : (moist > 0.54 ? BIOMES[31] : BIOMES[29]);
+        if (elev >= 3) {
+          if (corrupt > 0.62) return BIOMES[19];
+          if (moist > 0.58) return BIOMES[16];
+          if (temp > 0.58) return BIOMES[26];
+          if (corrupt > 0.45) return BIOMES[28];
+          return BIOMES[15];
+        }
+        if (corrupt > 0.60) {
+          if (temp > 0.58) return BIOMES[24];
+          if (moist > 0.54) return BIOMES[11];
+          if (moist < 0.40) return BIOMES[14];
+          return BIOMES[12];
+        }
+        if (moist > 0.60) {
+          if (temp < 0.44) return BIOMES[7];
+          if (corrupt > 0.46) return BIOMES[5];
+          return elev === 1 ? BIOMES[4] : BIOMES[13];
+        }
+        if (moist < 0.36) {
+          if (temp > 0.62) return BIOMES[21];
+          if (corrupt > 0.45) return BIOMES[17];
+          return elev === 1 ? BIOMES[18] : BIOMES[6];
+        }
+        const h = (temp * 1.7 + moist * 2.1 + corrupt * 1.9) % 1;
+        if (h < 0.12) return BIOMES[3];
+        if (h < 0.23) return BIOMES[8];
+        if (h < 0.34) return BIOMES[9];
+        if (h < 0.45) return BIOMES[10];
+        if (h < 0.56) return BIOMES[20];
+        if (h < 0.67) return BIOMES[22];
+        if (h < 0.78) return BIOMES[23];
+        if (h < 0.89) return BIOMES[25];
+        return BIOMES[27];
+      }
+
+      function getTile(x, y) {
+        const key = tileKey(x, y);
+        const existing = tileCache.get(key);
+        if (existing) return existing;
+
+        const nElev = fbm2D(x * 0.075, y * 0.075, 101, 3);
+        const nTemp = fbm2D(x * 0.052 + 24.3, y * 0.052 - 15.1, 202, 3);
+        const nMoist = fbm2D(x * 0.056 - 11.4, y * 0.056 + 37.8, 303, 3);
+        const nCorrupt = fbm2D(x * 0.062 + 63.2, y * 0.062 + 9.7, 404, 3);
+
+        let elevFloat = nElev;
+        if (Math.hypot(x, y) < 3.6) elevFloat = Math.max(elevFloat, 0.48);
+
+        let elev = 0;
+        if (elevFloat < 0.31) elev = 0;
+        else if (elevFloat < 0.53) elev = 1;
+        else if (elevFloat < 0.71) elev = 2;
+        else if (elevFloat < 0.84) elev = 3;
+        else elev = 4;
+
+        const safe = isInSettlement(x, y);
+        const approach = TinymistVillage.outskirts(x, y);
+        if (safe || approach) elev = approach === 'pond' ? 0 : 1;
+        const biome = safe ? BIOMES[22] : (approach && approach !== 'pond' ? BIOMES[3] : pickBiome(elev, nTemp, nMoist, nCorrupt));
+        const rProp = hash2D(x, y, 909);
+        const propChance = biome.water ? 0.07 : 0.20;
+        let prop = null;
+        if (biome.props.length > 0 && !(x === 0 && y === 0) && rProp < propChance) {
+          const idx = Math.floor(hash2D(x, y, 919) * biome.props.length);
+          prop = { type: biome.props[idx], seed: hash2D(x, y, 929), depletedUntil: 0 };
+        }
+
+        if (safe || approach) {
+          prop = approach && !['pond', 'bank'].includes(approach)
+            ? { type: approach, seed: rProp, depletedUntil: 0 } : null;
+        }
+
+        const tile = {
+          settlement: TinymistVillage.landmark(x, y),
+          x, y, elev, biome, prop,
+          isBridge: false,
+          toneShift: (hash2D(x, y, 701) - 0.5) * 0.055,
+          detailSeed: hash2D(x, y, 777),
+          stalSeed1: 9 + hash2D(x, y, 31) * 14,
+          stalSeed2: 13 + hash2D(x, y, 37) * 17,
+          discovered: false
+        };
+        tileCache.set(key, tile);
+        return tile;
+      }
+
+      function isTileWater(tile) {
+        return tile.elev <= 0 && (tile.biome.water || tile.flooded === true);
+      }
+
+      function rebuildFlooding() {
+        const edited = Array.from(tileCache.values()).filter(tile => tile.terrain);
+        TinymistTerrain.flood(edited, getTile, isInSettlement);
+      }
+
+      function isWalkable(fromTile, toTile) {
+        if (toTile && TinymistVillage.blocks(toTile.settlement)) return false;
+        if (!toTile || !toTile.discovered || isTileWater(toTile) || toTile.prop?.type === 'barrier') return false;
+        return Math.abs(toTile.elev - fromTile.elev) <= 1;
+      }
+
+      function canStep(fromTile, dx, dy) {
+        const toTile = getTile(fromTile.x + dx, fromTile.y + dy);
+        if (!isWalkable(fromTile, toTile)) return false;
+        if (dx !== 0 && dy !== 0) {
+          const sideA = getTile(fromTile.x + dx, fromTile.y);
+          const sideB = getTile(fromTile.x, fromTile.y + dy);
+          if (!isWalkable(fromTile, sideA) || !isWalkable(fromTile, sideB)) return false;
+        }
+        return true;
+      }
+
+      function revealAround(cx, cy, radius) {
+        const rCeil = Math.ceil(radius) + 1;
+        for (let dy = -rCeil; dy <= rCeil; dy++) {
+          for (let dx = -rCeil; dx <= rCeil; dx++) {
+            const tx = cx + dx, ty = cy + dy;
+            const jitter = (hash2D(tx, ty, 555) - 0.5) * 2.2;
+            if (Math.hypot(dx, dy) + jitter <= radius) {
+              const t = getTile(tx, ty);
+              if (!t.discovered) {
+                t.discovered = true;
+                discoveredBiomes.add(t.biome.id);
+              }
+            }
+          }
+        }
+      }
+
+      function harvestTile(tile) {
+        if (!tile.prop || tile.prop.playerBuilt || isInSettlement(tile.x, tile.y) || combat.active ||
+            Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y)) > 1) return;
+        const now = performance.now();
+        if (tile.prop.depletedUntil > now) {
+          showToast('Ресурс ещё восстанавливается');
+          return;
+        }
+        const info = PROP_INFO[tile.prop.type];
+        if (!info) return;
+
+        const toolBonus = getPlayerToolTier();
+        const amt = info.amt + toolBonus;
+        addResource(info.res, amt);
+        tile.modified = true;
+        tile.prop.depletedUntil = now + (45000 + Math.floor(Math.random() * 30000)); // 45-75 сек самовосстановление
+        grantXP(3);
+
+        const pos = tileToWorldCenter(tile.x, tile.y, tile.elev);
+        floatingTexts.push({
+          wx: pos.x, wy: pos.y - 16,
+          text: `+${amt} ${RESOURCES[info.res].name}`,
+          alpha: 1, color: RESOURCES[info.res].color
+        });
+        for (let i = 0; i < 7; i++) emitSmokePuff(pos.x, pos.y - 6, (Math.random() - 0.5) * 45, (Math.random() - 0.5) * 45, false);
+        closeTileSheet();
+      }
+
+      function mayEditTerrain(tile) {
+        return !combat.active && !isInSettlement(tile.x, tile.y) &&
+          Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y)) === 1 &&
+          !getEntityAt(tile.x, tile.y) && !getLootBagAt(tile.x, tile.y);
+      }
+
+      function materialBag(id) {
+        return RESOURCES[id] ? player.resources : player.items;
+      }
+
+      function editColumn(tile) {
+        tile.modified = true;
+        tile.terrain ||= { baseElev: tile.elev, dug: 0, placed: [] };
+        return tile.terrain;
+      }
+
+      function finishTerrainAction(tile, text) {
+        rebuildFlooding();
+        const pos = tileToWorldCenter(tile.x, tile.y, isTileWater(tile) ? 0 : tile.elev);
+        floatingTexts.push({ wx: pos.x, wy: pos.y - 14, text, alpha: 1, color: '#f4d293' });
+        for (let i = 0; i < 6; i++) emitSmokePuff(pos.x, pos.y - 4, (Math.random() - 0.5) * 55, (Math.random() - 0.5) * 55, false);
+        openTileSheet(tile);
+      }
+
+      function breakBlock(tile) {
+        if (!mayEditTerrain(tile)) return;
+        if (tile.prop?.playerBuilt) {
+          const id = tile.prop.type === 'barrier' ? 'bld_barrier' : 'bld_lantern';
+          player.items[id] = (player.items[id] || 0) + 1;
+          tile.modified = true;
+          tile.prop = null;
+          finishTerrainAction(tile, '+1 ' + getRecipe(id).name);
+          return;
+        }
+        if (tile.prop) {
+          const info = PROP_INFO[tile.prop.type];
+          const reward = info && tile.prop.depletedUntil <= performance.now();
+          if (reward) addResource(info.res, info.amt);
+          tile.modified = true;
+          tile.prop = null;
+          finishTerrainAction(tile, reward ? '+' + info.amt + ' ' + RESOURCES[info.res].name : 'Расчищено');
+          return;
+        }
+        if (tile.elev <= TinymistTerrain.minElevation) return;
+        const {id, tier} = TinymistTerrain.layerAt(tile, 0, hash2D);
+        if (getPlayerToolTier() < tier) {
+          showToast('Нужен инструмент · ' + TinymistTerrain.tools[tier]);
+          return;
+        }
+        const col = editColumn(tile);
+        const wasBuilt = col.placed.length > 0;
+        if (wasBuilt) col.placed.pop();
+        else col.dug++;
+        if (!col.dug && !col.placed.length) delete tile.terrain;
+        tile.elev--;
+        if (RESOURCES[id]) addResource(id, 1);
+        else player.items[id] = (player.items[id] || 0) + 1;
+        if (!wasBuilt) grantXP(2);
+        finishTerrainAction(tile, '+1 ' + TinymistTerrain.materials[id].name);
+      }
+
+      function placeBlockOnTile(tile, id) {
+        if (!mayEditTerrain(tile) || tile.elev >= TinymistTerrain.maxElevation ||
+            tile.prop || !TinymistTerrain.materials[id] || !(materialBag(id)[id] > 0)) return;
+        const col = editColumn(tile);
+        col.placed.push(id);
+        tile.elev++;
+        materialBag(id)[id]--;
+        finishTerrainAction(tile, '−1 ' + TinymistTerrain.materials[id].name);
+      }
+
+      function placePropOnTile(tile, itemId, propType, msg) {
+        if (!mayEditTerrain(tile) || !(player.items[itemId] > 0) || isTileWater(tile) || tile.prop) return;
+        player.items[itemId]--;
+        tile.modified = true;
+        tile.prop = { type: propType, seed: Math.random(), depletedUntil: 0, playerBuilt: true };
+        showToast(msg);
+        openTileSheet(tile);
+      }
+
+      // =========================================================================
+      // 7. СУЩНОСТИ МИРА (МОБЫ И ТЕНИ-ИГРОКИ, ОХОТЯЩИЕСЯ ЗА МЕШКАМИ ЛУТА)
+      // =========================================================================
+      const MOB_TEMPLATES = [
+        { name: 'Пепельный страж',   aggro: true,  color: '#d95d5d', drop: 'coal' },
+        { name: 'Болотный дух',      aggro: false, color: '#6be8d4', drop: 'herb' },
+        { name: 'Костяной гончий',   aggro: true,  color: '#e6dec8', drop: 'bone' },
+        { name: 'Кристальный голем', aggro: false, color: '#63c5eb', drop: 'crystal' },
+        { name: 'Теневой жнец',      aggro: true,  color: '#c084fc', drop: 'essence' }
+      ];
+
+      const SHADOW_NAMES = ['Vex', 'Kael', 'Nyx', 'Mora', 'Sable', 'Dusk', 'Orin'];
+      const mobs = [];
+      const shadows = [];
+      const smokeTrail = [];
+      const floatingTexts = [];
+
+      function buildEntityStats(level) {
+        const pool = 10 + (level - 1) * 4;
+        const str = Math.max(2, Math.round(pool * (0.28 + Math.random() * 0.16)));
+        const spd = Math.max(2, Math.round(pool * (0.28 + Math.random() * 0.16)));
+        const def = Math.max(2, pool - str - spd);
+        const maxHp = str + spd + def;
+        return { str, spd, def, maxHp, hp: maxHp };
+      }
+
+      function spawnSingleMob(cx, cy, maxDist, minDist) {
+        for (let tries = 0; tries < 80; tries++) {
+          const rx = cx + Math.floor((Math.random() * 2 - 1) * maxDist);
+          const ry = cy + Math.floor((Math.random() * 2 - 1) * maxDist);
+          if (Math.hypot(rx - player.x, ry - player.y) < minDist) continue;
+          const t = getTile(rx, ry);
+          if (!t.discovered || isTileWater(t) || t.prop || isInSettlement(rx, ry)) continue;
+          if (getEntityAt(rx, ry)) continue;
+
+          const distFromOrigin = Math.hypot(rx, ry);
+          const level = Math.max(1, Math.min(8, 1 + Math.floor(distFromOrigin / 7) + (Math.random() < 0.35 ? 1 : 0)));
+          const tpl = MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
+          const st = buildEntityStats(level);
+          mobs.push({
+            kind: 'mob', name: tpl.name, level, ...st,
+            aggro: tpl.aggro, alerted: false, color: tpl.color, drop: tpl.drop,
+            x: rx, y: ry, renderX: rx, renderY: ry, renderElev: t.elev,
+            moveCooldown: 1.2 + Math.random() * 1.5
+          });
+          return;
+        }
+      }
+
+      function spawnEntities() {
+        for (let i = 0; i < SHADOW_NAMES.length; i++) {
+          let sx, sy, stTile;
+          for (let tries = 0; tries < 60; tries++) {
+            const angle = (i / SHADOW_NAMES.length) * Math.PI * 2 + hash2D(i, tries, 321);
+            const dist = 5 + Math.floor(hash2D(i, tries, 654) * 8);
+            sx = Math.round(Math.cos(angle) * dist);
+            sy = Math.round(Math.sin(angle) * dist);
+            const t = getTile(sx, sy);
+            if (t.discovered && !isTileWater(t) && !t.prop && !isInSettlement(sx, sy) && !getEntityAt(sx, sy)) {
+              stTile = t;
+              break;
+            }
+          }
+          if (!stTile) continue;
+          const level = 1 + (i % 3);
+          const st = buildEntityStats(level);
+          shadows.push({
+            kind: 'shadow', name: SHADOW_NAMES[i], level, ...st,
+            aggro: i % 3 === 0, alerted: false, drop: 'essence',
+            carryingLoot: null,
+            x: sx, y: sy, renderX: sx, renderY: sy, renderElev: stTile.elev,
+            moveCooldown: 1.4 + i * 0.4, smokeAcc: 0
+          });
+        }
+        for (let i = 0; i < 10; i++) spawnSingleMob(0, 0, 13, 4);
+      }
+
+      function getMobAt(x, y) { return mobs.find(m => m.x === x && m.y === y); }
+      function getShadowAt(x, y) { return shadows.find(s => s.x === x && s.y === y); }
+      function getEntityAt(x, y) { return getMobAt(x, y) || getShadowAt(x, y); }
+
+      // =========================================================================
+      // 8. БОЁВКА КНБ (С УЧЁТОМ АРТЕФАКТОВ И ПОТЕРИ ЛУТА)
+      // =========================================================================
+      const combat = { active: false, enemy: null, ambush: false, nextEnemyMove: null, revealedMove: null, shadowShield: false };
+      const RPS_NAMES = { rock: 'Камень', scissors: 'Ножницы', paper: 'Бумага' };
+      const RPS_COUNTER = { rock: 'paper', scissors: 'rock', paper: 'scissors' };
+      const RPS_LIST = ['rock', 'scissors', 'paper'];
+
+      function pickEnemyMove() { return RPS_LIST[Math.floor(Math.random() * 3)]; }
+
+      function startCombat(enemy, isAmbush = false) {
+        if (combat.active) return;
+        if (isInSettlement(player.x, player.y) || isInSettlement(enemy.x, enemy.y)) {
+          if (!isAmbush) showToast('Бой возможен только за воротами Дозора');
+          return;
+        }
+        const distance = Math.max(Math.abs(enemy.x - player.x), Math.abs(enemy.y - player.y));
+        if (distance !== 1 || !canStep(getTile(player.x, player.y), enemy.x - player.x, enemy.y - player.y)) {
+          if (!isAmbush) showToast('Для боя подойдите к противнику вплотную');
+          return;
+        }
+        combat.active = true; combat.enemy = enemy; combat.ambush = isAmbush;
+        combat.nextEnemyMove = pickEnemyMove(); combat.revealedMove = null; combat.shadowShield = false;
+        player.pathQueue = []; player.pendingAction = null;
+        closeTileSheet(); closeDrawer();
+
+        document.getElementById('ambushBanner').classList.toggle('show', isAmbush);
+        document.getElementById('cLog').textContent = isAmbush
+          ? `${enemy.name} внезапно атакует! Выберите приём.`
+          : `Бой с ${enemy.name}. Выберите приём: КНБ.`;
+        document.getElementById('cRoundReveal').textContent = '';
+
+        renderCombatUI();
+        document.getElementById('combatOverlay').classList.add('open');
+      }
+
+      function endCombat(victory, fled = false) {
+        if (!combat.active) return;
+        const enemy = combat.enemy;
+        combat.active = false; combat.enemy = null;
+        player.graceTimer = 6;
+        document.getElementById('combatOverlay').classList.remove('open');
+
+        if (victory && enemy) {
+          const xpGain = 14 + enemy.level * 8;
+          const dropRes = enemy.drop || 'essence';
+          const dropAmt = 1 + (Math.random() < 0.45 ? 1 : 0);
+          addResource(dropRes, dropAmt);
+
+          // Если тень несла украденный мешок лута — роняет его обратно на карту!
+          if (enemy.carryingLoot) {
+            const droppedBag = enemy.carryingLoot;
+            droppedBag.x = enemy.x; droppedBag.y = enemy.y;
+            lootBags.push(droppedBag);
+            enemy.carryingLoot = null;
+            showToast(`${enemy.name} повержен и выронил украденный мешок!`);
+          } else {
+            showToast(`Победа! +${xpGain} XP, +${dropAmt} ${RESOURCES[dropRes].name}`);
+          }
+
+          if (enemy.kind === 'mob') {
+            const idx = mobs.indexOf(enemy);
+            if (idx >= 0) mobs.splice(idx, 1);
+            setTimeout(() => spawnSingleMob(player.x, player.y, 13, 5), 2500);
+          } else {
+            enemy.hp = enemy.maxHp; enemy.alerted = false;
+            const refuges = [...tileCache.values()].filter(t => t.discovered && !isInSettlement(t.x, t.y) &&
+              !isTileWater(t) && !t.prop && !getEntityAt(t.x, t.y) && Math.hypot(t.x - player.x, t.y - player.y) >= 5);
+            if (refuges.length) {
+              const refuge = refuges[Math.floor(Math.random() * refuges.length)];
+              enemy.x = enemy.renderX = refuge.x; enemy.y = enemy.renderY = refuge.y;
+              enemy.renderElev = refuge.elev;
+            }
+          }
+          grantXP(xpGain);
+        } else if (fled) {
+          showToast('Вы скрылись в тумане');
+        } else {
+          // ПОРАЖЕНИЕ -> ПОЛНАЯ ПОТЕРЯ ЛУТА В МЕШОК НА КАРТЕ
+          const bag = dropAllPlayerLoot(player.x, player.y);
+          const st = getPlayerStats();
+          player.x = 0; player.y = 0;
+          player.renderX = 0; player.renderY = 0;
+          player.renderElev = getTile(0, 0).elev;
+          player.pathQueue = []; player.pendingAction = null;
+          player.hp = Math.max(1, Math.ceil(st.maxHp * 0.5));
+          player.graceTimer = 8;
+          camera.followPlayer = true;
+          showToast(bag
+            ? 'Вы возродились в Дозоре. Мешок с вещами остался на месте гибели.'
+            : 'Вы возродились в Сумеречном Дозоре с 50% ОЗ.');
+        }
+        updateTopHUD();
+      }
+
+      function renderCombatUI() {
+        if (!combat.active || !combat.enemy) return;
+        const pSt = getPlayerStats();
+        const e = combat.enemy;
+
+        document.getElementById('cPlayerHpFill').style.width = `${Math.max(0, (player.hp / pSt.maxHp) * 100)}%`;
+        document.getElementById('cPlayerHpTxt').textContent = `${player.hp} / ${pSt.maxHp}`;
+        document.getElementById('cPlayerStats').innerHTML = `<span>С:${pSt.str}</span><span>Ск:${pSt.spd}</span><span>З:${pSt.def}</span>`;
+
+        document.getElementById('cEnemyName').textContent = `${e.name} · Ур.${e.level}${e.carryingLoot ? ' 🎒' : ''}`;
+        document.getElementById('cEnemyHpFill').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+        document.getElementById('cEnemyHpTxt').textContent = `${e.hp} / ${e.maxHp}`;
+        document.getElementById('cEnemyStats').innerHTML = `<span>С:${e.str}</span><span>Ск:${e.spd}</span><span>З:${e.def}</span>`;
+
+        const portrait = document.getElementById('enemyArt');
+        portrait.setAttribute('aria-label', e.name);
+        const portraitCtx = portrait.getContext('2d');
+        portraitCtx.clearRect(0, 0, portrait.width, portrait.height);
+        AtlasActors.draw(portraitCtx, e, portrait.width / 2, portrait.height, portrait.height);
+
+        const winningMove = combat.revealedMove ? RPS_COUNTER[combat.revealedMove] : null;
+        document.querySelectorAll('.rps-btn').forEach(btn => btn.classList.toggle('hint', btn.dataset.move === winningMove));
+
+        const healPot = (player.items.pot_large > 0 ? 'pot_large' : (player.items.pot_small > 0 ? 'pot_small' : null));
+        document.getElementById('cBtnPotion').disabled = !healPot || player.hp >= pSt.maxHp;
+        document.getElementById('cPotionSub').textContent = healPot ? `${getRecipe(healPot).name.split(' ')[0]} (${player.items[healPot]})` : 'нет';
+
+        const scrollId = ['scr_sight', 'scr_ash', 'scr_shadow'].find(id => (player.items[id] || 0) > 0);
+        document.getElementById('cBtnScroll').disabled = !scrollId;
+        document.getElementById('cScrollSub').textContent = scrollId ? `${getRecipe(scrollId).name.replace('Свиток ', '')} (${player.items[scrollId]})` : 'нет';
+
+        const fleeChance = Math.round(Math.max(25, Math.min(90, 50 + (pSt.spd - e.spd) * 7)));
+        document.getElementById('cFleeSub').textContent = combat.shadowShield ? '100%' : `${fleeChance}%`;
+      }
+
+      function pulseHit(elId) {
+        const el = document.getElementById(elId);
+        el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+      }
+
+      function playRpsRound(playerMove) {
+        if (!combat.active || !combat.enemy || !combat.enemy.hp || !player.hp) return;
+        const pSt = getPlayerStats(), e = combat.enemy;
+        const enemyMove = combat.nextEnemyMove || pickEnemyMove();
+        combat.nextEnemyMove = pickEnemyMove();
+        combat.revealedMove = null;
+        document.getElementById('cRoundReveal').textContent = `${RPS_NAMES[playerMove]} × ${RPS_NAMES[enemyMove]}`;
+
+        if (playerMove === enemyMove) {
+          document.getElementById('cLog').textContent = `Ничья! (${RPS_NAMES[playerMove]}).`;
+          renderCombatUI(); return;
+        }
+
+        const playerWins = (playerMove === 'rock' && enemyMove === 'scissors') ||
+          (playerMove === 'scissors' && enemyMove === 'paper') || (playerMove === 'paper' && enemyMove === 'rock');
+
+        if (playerWins) {
+          let dmg = Math.max(1, Math.round(pSt.str * 0.85 - e.def * 0.35 + Math.random() * 1.5));
+          const isCrit = Math.random() < Math.max(0.08, Math.min(0.45, 0.12 + (pSt.spd - e.spd) * 0.04));
+          if (isCrit) dmg = Math.max(2, Math.round(dmg * 1.4));
+          e.hp = Math.max(0, e.hp - dmg);
+          pulseHit('enemyPortrait');
+          document.getElementById('cLog').textContent = isCrit ? `КРИТ! Вы нанесли ${dmg} урона!` : `Успех! Вы нанесли ${dmg} урона.`;
+          if (e.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(true, false), 420); return; }
+        } else {
+          if (combat.shadowShield) {
+            combat.shadowShield = false;
+            const cDmg = Math.max(2, Math.round(pSt.str * 0.6));
+            e.hp = Math.max(0, e.hp - cDmg);
+            pulseHit('enemyPortrait');
+            document.getElementById('cLog').textContent = `Свиток тени отразил удар (${cDmg} урона)!`;
+            if (e.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(true, false), 420); return; }
+          } else {
+            let dmg = Math.max(1, Math.round((e.str * 0.85 - pSt.def * 0.35 + Math.random() * 1.5) * (1 - pSt.dmgRed)));
+            const isCrit = Math.random() < Math.max(0.06, Math.min(0.35, 0.10 + (e.spd - pSt.spd) * 0.04));
+            if (isCrit) dmg = Math.max(2, Math.round(dmg * 1.4));
+            player.hp = Math.max(0, player.hp - dmg);
+            pulseHit('playerPortrait');
+            document.getElementById('cLog').textContent = isCrit ? `КРИТ врага! Вы получили ${dmg} урона.` : `${e.name} нанёс ${dmg} урона.`;
+            if (player.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(false, false), 450); return; }
+          }
+        }
+        renderCombatUI(); updateTopHUD();
+      }
+
+      document.querySelectorAll('.rps-btn').forEach(b => b.addEventListener('click', () => playRpsRound(b.dataset.move)));
+      document.getElementById('cBtnPotion').addEventListener('click', () => {
+        if (!combat.active || !combat.enemy.hp || !player.hp) return;
+        const pSt = getPlayerStats();
+        const id = (player.items.pot_large > 0 ? 'pot_large' : (player.items.pot_small > 0 ? 'pot_small' : null));
+        if (!id) return;
+        const rec = getRecipe(id);
+        player.items[id]--;
+        player.hp = Math.min(pSt.maxHp, player.hp + rec.effect.heal);
+        document.getElementById('cLog').textContent = `Выпито: ${rec.name} (+${rec.effect.heal} ОЗ).`;
+        renderCombatUI(); updateTopHUD();
+      });
+      document.getElementById('cBtnScroll').addEventListener('click', () => {
+        if (!combat.active || !combat.enemy || !combat.enemy.hp || !player.hp) return;
+        const id = ['scr_sight', 'scr_ash', 'scr_shadow'].find(k => (player.items[k] || 0) > 0);
+        if (!id) return;
+        player.items[id]--;
+        const pSt = getPlayerStats(), e = combat.enemy;
+        if (id === 'scr_sight') {
+          combat.revealedMove = combat.nextEnemyMove;
+          document.getElementById('cLog').textContent = `Прозрение: враг готовит «${RPS_NAMES[combat.revealedMove]}»!`;
+        } else if (id === 'scr_ash') {
+          const dmg = Math.max(4, Math.round(pSt.str * 0.9 + 4));
+          e.hp = Math.max(0, e.hp - dmg);
+          pulseHit('enemyPortrait');
+          document.getElementById('cLog').textContent = `Свиток пепла нанёс ${dmg} урона!`;
+          if (e.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(true, false), 420); return; }
+        } else if (id === 'scr_shadow') {
+          combat.shadowShield = true;
+          document.getElementById('cLog').textContent = `Свиток тени активен: контрудар или 100% побег!`;
+        }
+        renderCombatUI();
+      });
+      document.getElementById('cBtnFlee').addEventListener('click', () => {
+        if (!combat.active || !combat.enemy || !combat.enemy.hp || !player.hp) return;
+        const pSt = getPlayerStats(), e = combat.enemy;
+        const chance = combat.shadowShield ? 1 : Math.max(0.25, Math.min(0.90, 0.50 + (pSt.spd - e.spd) * 0.07));
+        if (Math.random() < chance) endCombat(false, true);
+        else {
+          const dmg = Math.max(1, Math.round(e.str * 0.5));
+          player.hp = Math.max(0, player.hp - dmg);
+          pulseHit('playerPortrait');
+          document.getElementById('cLog').textContent = `Побег сорвался! Вы получили ${dmg} урона.`;
+          if (player.hp <= 0) { renderCombatUI(); setTimeout(() => endCombat(false, false), 450); return; }
+          renderCombatUI(); updateTopHUD();
+        }
+      });
+
+      // =========================================================================
+      // 9. 8-НАПРАВЛЕННЫЙ A* И ПЕРЕДВИЖЕНИЕ ПРИЗРАКА
+      // =========================================================================
+      function findPath8(sx, sy, gx, gy, stopAdjacent = false) {
+        if (sx === gx && sy === gy) return [];
+        const goalTile = getTile(gx, gy);
+        if (!goalTile.discovered || (!stopAdjacent && isTileWater(goalTile))) return [];
+
+        const octile = (ax, ay, bx, by) => {
+          const dx = Math.abs(ax - bx), dy = Math.abs(ay - by);
+          return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+        };
+        const open = [{ x: sx, y: sy, g: 0, f: octile(sx, sy, gx, gy) }];
+        const cameFrom = new Map();
+        const gScore = new Map([[tileKey(sx, sy), 0]]);
+
+        let iter = 0;
+        while (open.length > 0 && iter < 320) {
+          iter++;
+          open.sort((a, b) => a.f - b.f);
+          const cur = open.shift();
+          const cheb = Math.max(Math.abs(cur.x - gx), Math.abs(cur.y - gy));
+          if ((stopAdjacent && cheb === 1) || (!stopAdjacent && cur.x === gx && cur.y === gy)) {
+            const path = [];
+            let k = tileKey(cur.x, cur.y);
+            while (cameFrom.has(k)) {
+              const p = cameFrom.get(k);
+              path.unshift({ x: p.tx, y: p.ty });
+              k = p.from;
+            }
+            return path;
+          }
+          const curTile = getTile(cur.x, cur.y);
+          for (const d of DIRS_8) {
+            const nx = cur.x + d.dx, ny = cur.y + d.dy;
+            if (!canStep(curTile, d.dx, d.dy)) continue;
+            if (!(nx === gx && ny === gy) && getEntityAt(nx, ny)) continue;
+            const nk = tileKey(nx, ny);
+            const tg = cur.g + d.cost;
+            if (tg < (gScore.get(nk) ?? Infinity)) {
+              cameFrom.set(nk, { from: tileKey(cur.x, cur.y), tx: nx, ty: ny });
+              gScore.set(nk, tg);
+              open.push({ x: nx, y: ny, g: tg, f: tg + octile(nx, ny, gx, gy) });
+            }
+          }
+        }
+        return [];
+      }
+
+      function stepPlayer(dx, dy) {
+        if (combat.active) return false;
+        const nx = player.x + dx, ny = player.y + dy;
+        const curTile = getTile(player.x, player.y);
+        const nextTile = getTile(nx, ny);
+        const len = Math.hypot(dx, dy) || 1;
+        player.lookX = dx / len; player.lookY = dy / len;
+
+        const ent = getEntityAt(nx, ny);
+        if (ent && Math.abs(nextTile.elev - curTile.elev) <= 1) {
+          startCombat(ent, false);
+          return combat.active;
+        }
+        if (!canStep(curTile, dx, dy)) return false;
+
+        player.x = nx; player.y = ny;
+        revealAround(player.x, player.y, REVEAL_RADIUS);
+
+        // Автоподбор своего мешка при наступании
+        const bag = getLootBagAt(nx, ny);
+        if (bag) pickupLootBag(bag);
+
+        updateTopHUD();
+        return true;
+      }
+
+      // =========================================================================
+      // 10. ЧИСТЫЙ ВЕКТОРНЫЙ РЕНДЕР МИРА, МЕШКОВ ЛУТА, ПРИЗРАКА И СУЩНОСТЕЙ
+      // =========================================================================
+      function emitSmokePuff(wx, wy, vx, vy, isShadow = false) {
+        smokeTrail.push({
+          x: wx + (Math.random() - 0.5) * 7, y: wy + (Math.random() - 0.5) * 6,
+          vx: -vx * 0.14 + (Math.random() - 0.5) * 10, vy: -vy * 0.14 - 4 - Math.random() * 8,
+          r: isShadow ? (2.4 + Math.random() * 2.4) : (3.4 + Math.random() * 5),
+          life: 1, decay: isShadow ? 1.2 : (0.85 + Math.random() * 0.4),
+          isDroplet: !isShadow && Math.random() < 0.32, isShadow
+        });
+      }
+
+      function drawVectorProp(c, tile, left, top, time, nowMs) {
+        const prop = tile.prop;
+        if (!prop) return;
+        const depleted = prop.depletedUntil > nowMs;
+        const cx = left + TILE_W * 0.5, cy = top + TILE_H * 0.58;
+        const t = prop.type;
+
+        c.save();
+        c.lineJoin = 'round'; c.lineCap = 'round';
+
+        // Истощённое состояние (пень / осыпавшаяся порода / росток)
+        if (depleted) {
+          c.fillStyle = 'rgba(9, 11, 13, 0.35)';
+          c.beginPath(); c.ellipse(cx, cy + 2, 8, 3, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = (t === 'deadtree' || t === 'pine' || t === 'snowpine') ? '#4a3828' : '#3a4246';
+          c.strokeStyle = INK; c.lineWidth = 1.6;
+          c.beginPath(); c.roundRect(cx - 5, cy - 3, 10, 6, 2); c.fill(); c.stroke();
+          c.restore();
+          return;
+        }
+
+        if (!isTileWater(tile)) {
+          c.fillStyle = 'rgba(9, 11, 13, 0.42)';
+          c.beginPath(); c.ellipse(cx + 4, cy + 3, 12, 4.2, 0.08, 0, Math.PI * 2); c.fill();
+        }
+
+        if (t === 'deadtree') {
+          c.fillStyle = '#252c2b'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(cx - 3.5, cy + 3); c.lineTo(cx - 3, cy - 11); c.lineTo(cx - 13, cy - 22);
+          c.lineTo(cx - 10, cy - 24); c.lineTo(cx - 2, cy - 16); c.lineTo(cx - 1, cy - 30);
+          c.lineTo(cx + 8, cy - 35); c.lineTo(cx + 10, cy - 32); c.lineTo(cx + 3, cy - 27);
+          c.lineTo(cx + 12, cy - 19); c.lineTo(cx + 9.5, cy - 17); c.lineTo(cx + 3, cy - 20);
+          c.lineTo(cx + 3.5, cy + 3); c.closePath(); c.fill(); c.stroke();
+        } else if (t === 'pine' || t === 'snowpine') {
+          c.fillStyle = t === 'snowpine' ? '#243331' : '#1f2d28'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(cx, cy - 35); c.lineTo(cx + 7.5, cy - 20); c.lineTo(cx + 3.5, cy - 21);
+          c.lineTo(cx + 11.5, cy - 9); c.lineTo(cx + 5.5, cy - 10); c.lineTo(cx + 12.5, cy + 3);
+          c.lineTo(cx - 12.5, cy + 3); c.lineTo(cx - 5.5, cy - 10); c.lineTo(cx - 11.5, cy - 9);
+          c.lineTo(cx - 3.5, cy - 21); c.lineTo(cx - 7.5, cy - 20); c.closePath(); c.fill(); c.stroke();
+          if (t === 'snowpine') {
+            c.fillStyle = '#dde7ec';
+            c.beginPath(); c.moveTo(cx, cy - 34); c.lineTo(cx + 5.5, cy - 23); c.lineTo(cx - 5.5, cy - 23); c.closePath(); c.fill();
+          }
+        } else if (t === 'cross') {
+          c.save(); c.translate(cx, cy); c.rotate((prop.seed - 0.5) * 0.16);
+          c.fillStyle = '#555e5c'; c.strokeStyle = INK; c.lineWidth = 1.9;
+          c.beginPath(); c.roundRect(-7, -5, 14, 8, 1.5); c.fill(); c.stroke();
+          c.beginPath();
+          c.moveTo(-2.5, -5); c.lineTo(-2.5, -14); c.lineTo(-8, -14); c.lineTo(-8, -18.5);
+          c.lineTo(-2.5, -18.5); c.lineTo(-2.5, -24); c.lineTo(2.5, -24); c.lineTo(2.5, -18.5);
+          c.lineTo(8, -18.5); c.lineTo(8, -14); c.lineTo(2.5, -14); c.lineTo(2.5, -5); c.closePath();
+          c.fill(); c.stroke(); c.restore();
+        } else if (t === 'runestone') {
+          c.fillStyle = '#4e585c'; c.strokeStyle = INK; c.lineWidth = 1.9;
+          c.beginPath(); c.moveTo(cx - 6.5, cy + 3); c.lineTo(cx - 5.5, cy - 18); c.lineTo(cx + 0.5, cy - 24);
+          c.lineTo(cx + 6.5, cy - 17); c.lineTo(cx + 6, cy + 3); c.closePath(); c.fill(); c.stroke();
+          c.strokeStyle = `rgba(158, 247, 200, ${0.5 + 0.35 * Math.sin(time * 2 + prop.seed * 8)})`; c.lineWidth = 1.3;
+          c.beginPath(); c.moveTo(cx - 2, cy - 14); c.lineTo(cx - 2, cy - 4); c.stroke();
+        } else if (t === 'arch') {
+          c.fillStyle = '#434b4e'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(cx - 12, cy + 3); c.lineTo(cx - 11, cy - 14); c.quadraticCurveTo(cx, cy - 25, cx + 11, cy - 14);
+          c.lineTo(cx + 12, cy + 3); c.lineTo(cx + 6, cy + 3); c.lineTo(cx + 5.5, cy - 10);
+          c.quadraticCurveTo(cx, cy - 15, cx - 5.5, cy - 10); c.lineTo(cx - 6, cy + 3); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = INK;
+          c.beginPath(); c.moveTo(cx - 5.5, cy + 3); c.lineTo(cx - 5, cy - 9.5); c.quadraticCurveTo(cx, cy - 14.5, cx + 5, cy - 9.5); c.lineTo(cx + 5.5, cy + 3); c.closePath(); c.fill();
+          const blink = ((time * 0.4 + prop.seed * 10) % 6) > 5.75 ? 0.1 : 1;
+          c.fillStyle = `rgba(158, 247, 200, ${0.85 * blink})`;
+          c.beginPath(); c.arc(cx - 2.3, cy - 5.5, 1.25, 0, Math.PI * 2); c.arc(cx + 2.3, cy - 5.5, 1.25, 0, Math.PI * 2); c.fill();
+        } else if (t === 'spire') {
+          c.fillStyle = '#475054'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(cx - 6.5, cy + 3); c.lineTo(cx - 5.5, cy - 18); c.lineTo(cx - 8.5, cy - 20);
+          c.lineTo(cx, cy - 32); c.lineTo(cx + 8.5, cy - 20); c.lineTo(cx + 5.5, cy - 18); c.lineTo(cx + 6.5, cy + 3); c.closePath(); c.fill(); c.stroke();
+          const g = c.createRadialGradient(cx, cy - 11, 1, cx, cy - 11, 26);
+          g.addColorStop(0, 'rgba(244, 201, 107, 0.32)'); g.addColorStop(1, 'rgba(244, 201, 107, 0)');
+          c.fillStyle = g; c.beginPath(); c.arc(cx, cy - 11, 26, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f4c96b'; c.strokeStyle = INK; c.lineWidth = 1.4;
+          c.beginPath(); c.arc(cx, cy - 11, 2.7, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else if (t === 'mushrooms_cyan' || t === 'mushrooms_violet') {
+          const capCol = t === 'mushrooms_cyan' ? '#6be8d4' : '#b882e8';
+          const drawMush = (mx, my, r, h) => {
+            c.fillStyle = '#c8cfc9'; c.strokeStyle = INK; c.lineWidth = 1.6;
+            c.beginPath(); c.roundRect(mx - 1.8, my - h, 3.6, h + 2, 1.5); c.fill(); c.stroke();
+            c.fillStyle = capCol;
+            c.beginPath(); c.ellipse(mx, my - h, r, r * 0.58, 0, Math.PI, 0);
+            c.quadraticCurveTo(mx, my - h + 2.5, mx - r, my - h); c.fill(); c.stroke();
+          };
+          drawMush(cx - 6, cy + 1, 5, 9); drawMush(cx + 5, cy + 2, 4.5, 7); drawMush(cx, cy + 2, 7.5, 13);
+        } else if (t === 'crystals') {
+          const drawShard = (ox, oy, w, h, tilt) => {
+            c.save(); c.translate(ox, oy); c.rotate(tilt);
+            c.fillStyle = '#6eb8d6'; c.strokeStyle = INK; c.lineWidth = 1.8;
+            c.beginPath(); c.moveTo(-w, 0); c.lineTo(-w * 0.6, -h * 0.72); c.lineTo(0, -h); c.lineTo(w * 0.6, -h * 0.72); c.lineTo(w, 0); c.closePath();
+            c.fill(); c.stroke(); c.restore();
+          };
+          drawShard(cx - 6, cy + 2, 3.5, 14, -0.22); drawShard(cx + 6, cy + 2, 3.2, 12, 0.25); drawShard(cx, cy + 3, 4.8, 22, 0.04);
+        } else if (t === 'obelisk') {
+          c.fillStyle = '#2c3238'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(cx - 6, cy + 3); c.lineTo(cx - 4.5, cy - 24); c.lineTo(cx, cy - 32); c.lineTo(cx + 4.5, cy - 24); c.lineTo(cx + 6, cy + 3); c.closePath(); c.fill(); c.stroke();
+        } else if (t === 'ashvent') {
+          c.fillStyle = '#332f2e'; c.strokeStyle = INK; c.lineWidth = 1.8;
+          c.beginPath(); c.ellipse(cx, cy + 1, 11, 5.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#181414'; c.beginPath(); c.ellipse(cx, cy + 1, 6.5, 3, 0, 0, Math.PI * 2); c.fill();
+        } else if (t === 'ribcage' || t === 'barrier') {
+          for (let i = -1; i <= 1; i++) {
+            const ox = cx + i * 5;
+            c.beginPath(); c.moveTo(ox - 5, cy + 3); c.quadraticCurveTo(ox - 8, cy - 14, ox, cy - 18 + Math.abs(i) * 3);
+            c.quadraticCurveTo(ox + 8, cy - 14, ox + 5, cy + 3);
+            c.lineWidth = 3.2; c.strokeStyle = INK; c.stroke();
+            c.lineWidth = 1.8; c.strokeStyle = '#d6cfb8'; c.stroke();
+          }
+        } else if (t === 'reeds') {
+          c.strokeStyle = '#1c2620'; c.lineWidth = 1.8;
+          const sway = Math.sin(time * 1.6 + prop.seed * 8) * 2;
+          for (const [ox, h] of [[-5, 14], [0, 18], [5, 13]]) {
+            c.beginPath(); c.moveTo(cx + ox, cy + 3); c.quadraticCurveTo(cx + ox + sway * 0.5, cy - h * 0.5, cx + ox + sway, cy - h); c.stroke();
+          }
+        } else if (t === 'lanternpost') {
+          c.strokeStyle = INK; c.lineWidth = 2.4;
+          c.beginPath(); c.moveTo(cx - 3, cy + 3); c.lineTo(cx - 2, cy - 22); c.lineTo(cx + 6, cy - 22); c.lineTo(cx + 6, cy - 18); c.stroke();
+          const g = c.createRadialGradient(cx + 6, cy - 15, 2, cx + 6, cy - 15, 30);
+          g.addColorStop(0, 'rgba(244, 201, 107, 0.34)'); g.addColorStop(1, 'rgba(244, 201, 107, 0)');
+          c.fillStyle = g; c.beginPath(); c.arc(cx + 6, cy - 15, 30, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f4c96b'; c.strokeStyle = INK; c.lineWidth = 1.4;
+          c.beginPath(); c.roundRect(cx + 3.5, cy - 18, 5, 6.5, 1.5); c.fill(); c.stroke();
+        } else if (t === 'citadel') {
+          c.fillStyle = '#4a5256'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(cx - 10, cy + 3); c.lineTo(cx - 10, cy - 20); c.lineTo(cx - 6, cy - 20); c.lineTo(cx - 6, cy - 16);
+          c.lineTo(cx - 2, cy - 16); c.lineTo(cx - 2, cy - 22); c.lineTo(cx + 4, cy - 22); c.lineTo(cx + 4, cy - 14);
+          c.lineTo(cx + 10, cy - 14); c.lineTo(cx + 10, cy + 3); c.closePath(); c.fill(); c.stroke();
+        } else if (t === 'altar') {
+          c.fillStyle = '#49474c'; c.strokeStyle = INK; c.lineWidth = 1.9;
+          c.beginPath(); c.roundRect(cx - 10, cy - 6, 20, 9, 2); c.fill(); c.stroke();
+          c.fillStyle = '#8f323b'; c.beginPath(); c.ellipse(cx, cy - 6, 6, 2.2, 0, 0, Math.PI * 2); c.fill();
+        } else if (t === 'cavemouth') {
+          c.fillStyle = '#33393b'; c.strokeStyle = INK; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(cx - 13, cy + 3); c.lineTo(cx - 11, cy - 13); c.quadraticCurveTo(cx, cy - 24, cx + 11, cy - 13); c.lineTo(cx + 13, cy + 3); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = INK; c.beginPath(); c.moveTo(cx - 7, cy + 3); c.quadraticCurveTo(cx, cy - 15, cx + 7, cy + 3); c.closePath(); c.fill();
+        }
+        c.restore();
+      }
+
+      function drawLootBagOnMap(c, bag, time) {
+        const t = tileCache.get(tileKey(bag.x, bag.y));
+        if (!t || !t.discovered) return;
+        const bc = tileToWorldCenter(bag.x, bag.y, t.elev);
+        const pulse = 0.7 + 0.3 * Math.sin(time * 3.5);
+
+        c.save();
+        const glow = c.createRadialGradient(bc.x, bc.y - 2, 2, bc.x, bc.y - 2, 20);
+        glow.addColorStop(0, `rgba(244, 201, 107, ${0.42 * pulse})`);
+        glow.addColorStop(1, 'rgba(244, 201, 107, 0)');
+        c.fillStyle = glow;
+        c.beginPath(); c.arc(bc.x, bc.y - 2, 20, 0, Math.PI * 2); c.fill();
+
+        // Мешок с жирной тушевой обводкой
+        c.fillStyle = '#8a6240'; c.strokeStyle = INK; c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(bc.x - 5, bc.y - 9); c.lineTo(bc.x + 5, bc.y - 9);
+        c.quadraticCurveTo(bc.x + 11, bc.y - 2, bc.x + 8, bc.y + 6);
+        c.quadraticCurveTo(bc.x, bc.y + 9, bc.x - 8, bc.y + 6);
+        c.quadraticCurveTo(bc.x - 11, bc.y - 2, bc.x - 5, bc.y - 9);
+        c.closePath(); c.fill(); c.stroke();
+
+        // Перевязка и мини-череп
+        c.strokeStyle = '#f4c96b'; c.lineWidth = 1.8;
+        c.beginPath(); c.moveTo(bc.x - 5, bc.y - 7); c.lineTo(bc.x + 5, bc.y - 7); c.stroke();
+        c.fillStyle = '#ede9df';
+        c.beginPath(); c.arc(bc.x, bc.y - 1, 2.8, 0, Math.PI * 2); c.fill();
+
+        c.font = '700 8px ui-monospace, monospace'; c.textAlign = 'center';
+        c.fillStyle = '#f4c96b';
+        c.fillText(`Мешок`, bc.x, bc.y - 13);
+        c.restore();
+      }
+
+      function heightOffset(elev) {
+        // Keep deep shafts and towers inside reach of a tap on this 3/4 map.
+        if (elev < 0) return -20 * (1 - Math.exp(elev / 4));
+        if (elev > 4) return 4 * ELEV_STEP + 17 * (1 - Math.exp((4 - elev) / 5));
+        return elev * ELEV_STEP;
+      }
+
+      function tileOffset(tile) {
+        return heightOffset(isTileWater(tile) ? 0 : tile.elev);
+      }
+
+      function terrainSurface(tile) {
+        if (isTileWater(tile)) return { top: '#35565b', side: '#233e44' };
+        if (tile.terrain) {
+          const id = TinymistTerrain.layerAt(tile, 0, hash2D).id;
+          return TinymistTerrain.materials[id];
+        }
+        return tile.biome;
+      }
+
+      function drawVectorTile(c, tile, time) {
+        const tx = tile.x, ty = tile.y;
+        const left = tx * TILE_W, top = ty * TILE_H - tileOffset(tile);
+        const surface = terrainSurface(tile);
+
+        const nN = tileCache.get(tileKey(tx, ty - 1));
+        const nS = tileCache.get(tileKey(tx, ty + 1));
+        const nW = tileCache.get(tileKey(tx - 1, ty));
+        const nE = tileCache.get(tileKey(tx + 1, ty));
+
+        const dN = !!(nN && nN.discovered), dS = !!(nS && nS.discovered);
+        const dW = !!(nW && nW.discovered), dE = !!(nE && nE.discovered);
+
+        const southOffset = dS ? tileOffset(nS) : tileOffset(tile) - 18;
+        const hasCliffSouth = tileOffset(tile) > southOffset;
+
+        if (hasCliffSouth) {
+          const cliffH = tileOffset(tile) - southOffset;
+          c.fillStyle = surface.side || tile.biome.cliff;
+          c.fillRect(left - 0.5, top + TILE_H - 1, TILE_W + 1, cliffH + 1.5);
+          c.fillStyle = 'rgba(9, 11, 13, 0.55)';
+          c.fillRect(left - 0.5, top + TILE_H, TILE_W + 1, Math.min(5, cliffH * 0.35));
+
+          if (!dS) {
+            const by = top + TILE_H + cliffH;
+            c.fillStyle = '#111519'; c.strokeStyle = INK; c.lineWidth = 1.8;
+            c.beginPath();
+            c.moveTo(left, by - 1); c.lineTo(left + TILE_W * 0.24, by + tile.stalSeed1);
+            c.lineTo(left + TILE_W * 0.46, by + 3); c.lineTo(left + TILE_W * 0.72, by + tile.stalSeed2);
+            c.lineTo(left + TILE_W, by - 1); c.closePath(); c.fill(); c.stroke();
+          }
+          if (dS && !isTileWater(tile) && !isTileWater(nS) && tile.elev - nS.elev === 1 && tile.detailSeed > 0.62) {
+            const sx = left + 12, sw = TILE_W - 24;
+            c.fillStyle = '#5c656a'; c.strokeStyle = INK; c.lineWidth = 1.4;
+            c.fillRect(sx, top + TILE_H + 1, sw, 5); c.strokeRect(sx, top + TILE_H + 1, sw, 5);
+            c.fillStyle = '#464e52';
+            c.fillRect(sx - 1, top + TILE_H + 6, sw + 2, 5); c.strokeRect(sx - 1, top + TILE_H + 6, sw + 2, 5);
+          }
+        }
+
+        c.fillStyle = surface.top;
+        c.fillRect(left - 0.5, top - 0.5, TILE_W + 1, TILE_H + 1);
+
+        if (tile.terrain && !isTileWater(tile)) {
+          const material = TinymistTerrain.layerAt(tile, 0, hash2D).id;
+          c.strokeStyle = 'rgba(24,22,25,.45)'; c.lineWidth = 1.2;
+          c.beginPath();
+          if (material.startsWith('bld_')) {
+            for (let row = 1; row <= 3; row++) {
+              const y = top + row * TILE_H / 4;
+              c.moveTo(left, y); c.lineTo(left + TILE_W, y);
+              if (material !== 'bld_board') {
+                const x = left + (row % 2 ? TILE_W / 3 : TILE_W * 2 / 3);
+                c.moveTo(x, y); c.lineTo(x, y + TILE_H / 4);
+              }
+            }
+          } else {
+            const x = left + 9 + tile.detailSeed * 15, y = top + 14;
+            c.moveTo(x, y); c.lineTo(x + 6, y - 3); c.lineTo(x + 9, y);
+            c.moveTo(x + 10, y + 13); c.lineTo(x + 14, y + 11);
+          }
+          c.stroke();
+        }
+
+        if (tile.toneShift > 0) { c.fillStyle = `rgba(255, 255, 255, ${tile.toneShift})`; c.fillRect(left, top, TILE_W, TILE_H); }
+        else { c.fillStyle = `rgba(0, 0, 0, ${-tile.toneShift})`; c.fillRect(left, top, TILE_W, TILE_H); }
+
+        if (isTileWater(tile)) {
+          const wave = Math.sin(time * 1.4 + tx * 0.9 + ty * 1.1);
+          if (wave > 0.3) {
+            c.strokeStyle = `rgba(155, 198, 196, ${0.16 * wave})`; c.lineWidth = 1.1;
+            const ry = top + TILE_H * (0.36 + tile.detailSeed * 0.3);
+            c.beginPath(); c.moveTo(left + 12, ry); c.lineTo(left + 29, ry); c.stroke();
+          }
+        }
+
+        if (dN && nN.elev > tile.elev) { c.fillStyle = 'rgba(9, 11, 13, 0.30)'; c.fillRect(left, top, TILE_W, 7); }
+        if (dW && nW.elev > tile.elev) { c.fillStyle = 'rgba(9, 11, 13, 0.22)'; c.fillRect(left, top, 6, TILE_H); }
+
+        if (hasCliffSouth && tile.biome.lip && !tile.terrain) {
+          c.fillStyle = tile.biome.lip;
+          c.beginPath();
+          c.moveTo(left, top + TILE_H - 2); c.lineTo(left + TILE_W, top + TILE_H - 2);
+          c.lineTo(left + TILE_W, top + TILE_H + 2.5);
+          c.quadraticCurveTo(left + TILE_W * 0.72, top + TILE_H + 5, left + TILE_W * 0.45, top + TILE_H + 2.5);
+          c.quadraticCurveTo(left + TILE_W * 0.20, top + TILE_H + 5, left, top + TILE_H + 2);
+          c.closePath(); c.fill();
+        }
+
+        c.strokeStyle = INK; c.lineCap = 'round';
+        if (!dN || nN.elev !== tile.elev || isTileWater(nN) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left + TILE_W, top); c.stroke(); }
+        if (!dS || nS.elev !== tile.elev || isTileWater(nS) !== isTileWater(tile)) { c.lineWidth = 2.1; c.beginPath(); c.moveTo(left, top + TILE_H); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
+        if (!dW || nW.elev !== tile.elev || isTileWater(nW) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left, top + TILE_H); c.stroke(); }
+        if (!dE || nE.elev !== tile.elev || isTileWater(nE) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left + TILE_W, top); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
+
+        if (showSubtleGrid) {
+          c.strokeStyle = 'rgba(226, 232, 228, 0.055)'; c.lineWidth = 1;
+          c.strokeRect(left + 0.5, top + 0.5, TILE_W - 1, TILE_H - 1);
+        }
+      }
+
+      function drawWorldActor(c, ent, time) {
+        const tile = tileCache.get(tileKey(ent.x, ent.y));
+        if (!tile || !tile.discovered) return;
+        const { x, y } = tileToWorldCenter(ent.renderX, ent.renderY, ent.renderElev);
+        const isTraveler = ent.kind === 'shadow';
+        const airborne = !isTraveler && ['herb', 'essence', 'coal'].includes(ent.drop);
+        const bob = Math.sin(time * (airborne ? 2.4 : 3.2) + ent.renderX * 0.6 + ent.renderY) * (airborne ? 1.8 : 0.75);
+        const size = ent.drop === 'crystal' ? 42 : 38;
+        const feet = y + 12 + bob - (airborne ? 2 : 0);
+        c.save();
+        c.fillStyle = 'rgba(9,11,13,0.42)';
+        c.beginPath(); c.ellipse(x, y + 9.5, 10.5, 3.1, 0, 0, Math.PI * 2); c.fill();
+        AtlasActors.draw(c, ent, x, feet, size);
+
+        c.lineWidth = 2.5;
+        c.lineJoin = 'round';
+        c.strokeStyle = '#101217';
+        c.textAlign = 'center';
+        c.font = '700 8px ui-monospace, monospace';
+        const label = isTraveler ? ent.name + ' ' + ent.level : String(ent.level);
+        const labelX = isTraveler ? x : x + size * 0.39;
+        const labelY = isTraveler ? feet - size + 1 : y - 3;
+        c.strokeText(label, labelX, labelY);
+        c.fillStyle = ent.carryingLoot ? '#ffda80' : ent.aggro ? '#f6aba0' : '#dbdfd6';
+        c.fillText(label, labelX, labelY);
+
+        if (ent.carryingLoot) {
+          c.fillStyle = '#a77748';
+          c.beginPath(); c.roundRect(x + 6, feet - 12, 8, 8, 2); c.fill(); c.stroke();
+          c.fillStyle = '#ffda80'; c.fillRect(x + 7, feet - 11, 6, 2);
+        }
+        if (!isTraveler || ent.hp < ent.maxHp) {
+          c.fillStyle = '#101217'; c.fillRect(x - 10, y + 12, 20, 2.5);
+          c.fillStyle = '#d6686b'; c.fillRect(x - 9, y + 12.5, 18 * ent.hp / ent.maxHp, 1.5);
+        }
+        if (ent.alerted) {
+          const alertX = isTraveler ? x + 17 : x;
+          c.font = '900 11px sans-serif'; c.fillStyle = '#ffac8c';
+          c.strokeText('!', alertX, feet - size); c.fillText('!', alertX, feet - size);
+        }
+        c.restore();
+      }
+
+      function drawGhostPlayer(c, time) {
+        const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
+        const speed = Math.hypot(player.vx, player.vy);
+        const bob = Math.sin(time * 3.1) * 2.6;
+        const breathe = Math.sin(time * 2.4) * 0.045;
+
+        const tileLeft = player.x * TILE_W;
+        const tileTop = player.y * TILE_H - tileOffset(getTile(player.x, player.y));
+        const p = 4, l = 6;
+        c.save();
+        c.strokeStyle = player.graceTimer > 0 ? 'rgba(158, 247, 200, 0.6)' : 'rgba(244, 201, 107, 0.42)';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(tileLeft + p, tileTop + p + l); c.lineTo(tileLeft + p, tileTop + p); c.lineTo(tileLeft + p + l, tileTop + p);
+        c.moveTo(tileLeft + TILE_W - p - l, tileTop + p); c.lineTo(tileLeft + TILE_W - p, tileTop + p); c.lineTo(tileLeft + TILE_W - p, tileTop + p + l);
+        c.moveTo(tileLeft + p, tileTop + TILE_H - p - l); c.lineTo(tileLeft + p, tileTop + TILE_H - p); c.lineTo(tileLeft + p + l, tileTop + TILE_H - p);
+        c.moveTo(tileLeft + TILE_W - p - l, tileTop + TILE_H - p); c.lineTo(tileLeft + TILE_W - p, tileTop + TILE_H - p); c.lineTo(tileLeft + TILE_W - p, tileTop + TILE_H - p - l);
+        c.stroke();
+
+        const shadowScale = 1 - (bob + 2.6) * 0.035;
+        c.fillStyle = 'rgba(9, 11, 13, 0.48)';
+        c.beginPath(); c.ellipse(pc.x, pc.y + 7, 10 * shadowScale, 4.2 * shadowScale, 0, 0, Math.PI * 2); c.fill();
+
+        c.translate(pc.x, pc.y - 6 + bob);
+        const tilt = Math.max(-0.28, Math.min(0.28, player.vx * 0.0022));
+        const stretch = 1 + Math.min(0.22, speed * 0.0014);
+        c.rotate(tilt);
+        c.scale(stretch + breathe, (1 / Math.sqrt(stretch)) - breathe * 0.6);
+
+        const wispA = time * 2.1;
+        c.fillStyle = '#0a0c0e'; c.strokeStyle = '#2e363d'; c.lineWidth = 0.9;
+        for (const side of [-1, 1]) {
+          const wx = side * (12.5 + Math.cos(wispA + side) * 1.5);
+          const wy = -7 + Math.sin(wispA * 1.2 + side) * 2.2;
+          c.beginPath(); c.ellipse(wx, wy, 2.3, 1.4, side * 0.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        }
+
+        const lobes = [
+          { x: -5.5, y: -2.5, r: 6.8 }, { x: 5.2, y: -3.2, r: 6.5 }, { x: 0.5, y: -6.8, r: 7.4 },
+          { x: -4.2, y: 3.2, r: 5.2 },  { x: 4.2, y: 3.0, r: 5.0 },  { x: 0.0, y: 0.5, r: 7.8 }
+        ];
+        c.fillStyle = '#0a0c0e';
+        for (const lb of lobes) { c.beginPath(); c.arc(lb.x, lb.y, lb.r, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = '#2e363d';
+        for (const lb of [lobes[0], lobes[1], lobes[2]]) {
+          c.beginPath(); c.arc(lb.x - 1.2, lb.y - 1.4, lb.r * 0.58, Math.PI * 0.9, Math.PI * 1.85); c.fill();
+        }
+
+        const ex = player.lookX * 2.4, ey = 2.2 + player.lookY * 1.4;
+        c.fillStyle = '#f2f7f5';
+        c.beginPath(); c.ellipse(ex, ey, 4.6, 2.6, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#0a0c0e';
+        c.beginPath(); c.rect(ex - 6, ey - 4.2, 12, 3.2); c.fill();
+        c.fillStyle = '#090b0d';
+        c.beginPath(); c.arc(ex + player.lookX * 1.1, ey + 0.5 + player.lookY * 0.4, 1.15, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+
+      // =========================================================================
+      // 11. КАМЕРА, ИИ АГРЕССИИ/ЛУТАНИЯ МЕШКОВ И ГЛАВНЫЙ ЦИКЛ
+      // =========================================================================
+      const canvas = document.getElementById('worldCanvas');
+      const ctx = canvas.getContext('2d');
+      const camera = { x: 0, y: 0, vx: 0, vy: 0, zoom: 1.05, targetZoom: 1.05, followPlayer: true };
+      let showSubtleGrid = false;
+      let selectedTile = null;
+
+      const spores = Array.from({ length: 16 }, () => ({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.005, vy: -0.003 - Math.random() * 0.005,
+        size: 1.1 + Math.random() * 1.1, phase: Math.random() * Math.PI * 2
+      }));
+
+      function tileToWorldCenter(tx, ty, elev) {
+        return { x: tx * TILE_W + TILE_W * 0.5, y: ty * TILE_H + TILE_H * 0.5 - heightOffset(elev) };
+      }
+      function screenToWorld(sx, sy) {
+        return { x: (sx - canvas.clientWidth * 0.5) / camera.zoom + camera.x, y: (sy - canvas.clientHeight * 0.5) / camera.zoom + camera.y };
+      }
+      function pickTileAtScreen(sx, sy) {
+        const w = screenToWorld(sx, sy);
+        const ax = Math.floor(w.x / TILE_W), ay = Math.floor(w.y / TILE_H);
+        for (let ty = ay + 3; ty >= ay - 1; ty--) {
+          for (let tx = ax - 1; tx <= ax + 1; tx++) {
+            const t = tileCache.get(tileKey(tx, ty));
+            if (!t || !t.discovered) continue;
+            const left = tx * TILE_W, top = ty * TILE_H - tileOffset(t);
+            if (t.settlement && TinymistVillage.roofHit(t.settlement, w.x-left-TILE_W/2, w.y-top-TILE_H/2)) return t;
+            if (w.x >= left && w.x <= left + TILE_W && w.y >= top && w.y <= top + TILE_H) return t;
+          }
+        }
+        return null;
+      }
+
+      function updateEntityAI(ent, dt) {
+        const st = getTile(ent.x, ent.y);
+        const prevX = ent.renderX, prevY = ent.renderY;
+        ent.renderX += (ent.x - ent.renderX) * Math.min(1, dt * 7.5);
+        ent.renderY += (ent.y - ent.renderY) * Math.min(1, dt * 7.5);
+        ent.renderElev += (st.elev - ent.renderElev) * Math.min(1, dt * 7.5);
+
+        if (ent.kind === 'shadow' && st.discovered) {
+          const spd = Math.hypot(ent.renderX - prevX, ent.renderY - prevY) / Math.max(0.001, dt);
+          if (spd > 0.3) {
+            ent.smokeAcc = (ent.smokeAcc || 0) + dt * 11;
+            if (ent.smokeAcc >= 1) {
+              ent.smokeAcc = 0;
+              const sc = tileToWorldCenter(ent.renderX, ent.renderY, ent.renderElev);
+              emitSmokePuff(sc.x, sc.y - 3, 0, 0, true);
+            }
+          }
+        }
+
+        if (combat.active) return;
+
+        // Тени замечают мешки лута в радиусе 6 клеток и летят забрать их!
+        let targetBag = null;
+        if (ent.kind === 'shadow' && !ent.carryingLoot && lootBags.length > 0) {
+          for (const b of lootBags) {
+            if (Math.hypot(b.x - ent.x, b.y - ent.y) <= 6) { targetBag = b; break; }
+          }
+          if (targetBag && ent.x === targetBag.x && ent.y === targetBag.y) {
+            const idx = lootBags.indexOf(targetBag);
+            if (idx >= 0) lootBags.splice(idx, 1);
+            ent.carryingLoot = targetBag;
+            ent.str += 2; ent.def += 2; ent.maxHp += 4; ent.hp = ent.maxHp;
+            showToast(`Тень ${ent.name} подобрала твой мешок! Победи её, чтобы вернуть лут!`);
+            updateTopHUD();
+          }
+        }
+
+        const dist = Math.hypot(ent.x - player.x, ent.y - player.y);
+        const cheb = Math.max(Math.abs(ent.x - player.x), Math.abs(ent.y - player.y));
+        const pTile = getTile(player.x, player.y);
+
+        // Фонарный столб отпугивает слабых мобов (Ур. 1-2)
+        const nearLantern = ent.kind === 'mob' && ent.level <= 2 &&
+          [getTile(ent.x, ent.y), getTile(ent.x+1, ent.y), getTile(ent.x-1, ent.y), getTile(ent.x, ent.y+1), getTile(ent.x, ent.y-1)]
+            .some(nt => nt.prop && nt.prop.type === 'lanternpost' && nt.prop.playerBuilt);
+
+        ent.alerted = !isInSettlement(player.x, player.y) && !nearLantern && ent.aggro && st.discovered && dist <= 3.2;
+
+        if (ent.alerted && cheb === 1 && canStep(pTile, ent.x - player.x, ent.y - player.y) && player.graceTimer <= 0) {
+          startCombat(ent, true);
+          return;
+        }
+
+        ent.moveCooldown -= dt;
+        if (ent.moveCooldown <= 0) {
+          ent.moveCooldown = (ent.alerted || targetBag) ? 1.1 : (1.8 + Math.random() * 2.2);
+          const valid = DIRS_8
+            .filter(d => canStep(st, d.dx, d.dy))
+            .map(d => getTile(ent.x + d.dx, ent.y + d.dy))
+            .filter(nt => !isInSettlement(nt.x, nt.y) && !getEntityAt(nt.x, nt.y) && !(nt.x === player.x && nt.y === player.y));
+
+          if (valid.length > 0) {
+            let pick;
+            if (targetBag) {
+              valid.sort((a, b) => Math.hypot(a.x - targetBag.x, a.y - targetBag.y) - Math.hypot(b.x - targetBag.x, b.y - targetBag.y));
+              pick = valid[0];
+            } else if (ent.alerted) {
+              valid.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
+              pick = valid[0];
+            } else {
+              pick = valid[Math.floor(Math.random() * valid.length)];
+            }
+            ent.x = pick.x; ent.y = pick.y;
+          }
+        }
+      }
+
+      let lastTime = performance.now();
+      let hudRegenLastSec = -1;
+      const btnRecenter = document.getElementById('btnRecenter');
+
+      function updateCompass() {
+        const pill = document.getElementById('compassPill');
+        const myBag = lootBags.find(b => b.isPlayerBag);
+        const thief = shadows.find(s => s.carryingLoot && s.carryingLoot.isPlayerBag);
+        const target = myBag || thief;
+
+        if (!target) { pill.classList.remove('show'); return; }
+        pill.classList.add('show');
+        const dx = target.x - player.x, dy = target.y - player.y;
+        const dist = Math.round(Math.hypot(dx, dy));
+        const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+        document.getElementById('compassArrow').style.transform = `rotate(${angleDeg}deg)`;
+        document.getElementById('compassText').textContent = thief
+          ? `Вор ${thief.name}: ${dist} кл.`
+          : `Твой мешок: ${dist} кл.`;
+      }
+
+      document.getElementById('compassPill').addEventListener('click', () => {
+        const target = lootBags.find(b => b.isPlayerBag) || shadows.find(s => s.carryingLoot && s.carryingLoot.isPlayerBag);
+        if (!target) return;
+        const t = getTile(target.x, target.y);
+        const c = tileToWorldCenter(target.x, target.y, t.elev);
+        camera.followPlayer = false;
+        camera.x = c.x; camera.y = c.y;
+      });
+
+      function update(dt) {
+        if (player.graceTimer > 0 && !combat.active) player.graceTimer = Math.max(0, player.graceTimer - dt);
+
+        const pSt = getPlayerStats();
+        if (!combat.active && player.hp < pSt.maxHp) {
+          player.regenTimer -= dt;
+          if (player.regenTimer <= 0) {
+            player.hp = Math.min(pSt.maxHp, player.hp + 1);
+            player.regenTimer = 60;
+            updateTopHUD();
+          }
+          const sec = Math.ceil(player.regenTimer);
+          if (sec !== hudRegenLastSec) {
+            hudRegenLastSec = sec;
+            const el = document.getElementById('hudRegen');
+            el.style.display = 'inline'; el.textContent = `+1 ♥ ${sec}с`;
+          }
+        } else {
+          player.regenTimer = 60;
+          if (hudRegenLastSec !== -1) { hudRegenLastSec = -1; document.getElementById('hudRegen').style.display = 'none'; }
+        }
+
+        const pTile = getTile(player.x, player.y);
+        const prevRX = player.renderX, prevRY = player.renderY;
+        const followRate = Math.min(1, dt * 10.5);
+        player.renderX += (player.x - player.renderX) * followRate;
+        player.renderY += (player.y - player.renderY) * followRate;
+        player.renderElev += (pTile.elev - player.renderElev) * followRate;
+
+        const instVx = ((player.renderX - prevRX) * TILE_W) / Math.max(0.001, dt);
+        const instVy = ((player.renderY - prevRY) * TILE_H) / Math.max(0.001, dt);
+        player.vx += (instVx - player.vx) * Math.min(1, dt * 12);
+        player.vy += (instVy - player.vy) * Math.min(1, dt * 12);
+
+        const speed = Math.hypot(player.vx, player.vy);
+        player.trailEmitAcc += dt * (speed > 18 ? 36 : 4);
+        const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
+        while (player.trailEmitAcc >= 1) {
+          player.trailEmitAcc -= 1;
+          emitSmokePuff(pc.x, pc.y - 3, player.vx, player.vy, false);
+        }
+
+        if (!combat.active && player.pathQueue.length > 0) {
+          player.stepTimer -= dt;
+          if (player.stepTimer <= 0) {
+            const next = player.pathQueue.shift();
+            if (!stepPlayer(next.x - player.x, next.y - player.y)) {
+              player.pathQueue = []; player.pendingAction = null;
+            }
+            player.stepTimer = Math.max(0.10, 0.16 - pSt.spd * 0.003);
+            if (player.pathQueue.length === 0 && player.pendingAction) {
+              const act = player.pendingAction;
+              player.pendingAction = null;
+              if (Math.hypot(act.tile.x - player.x, act.tile.y - player.y) <= 1.6) {
+                if (act.type === 'harvest') harvestTile(act.tile);
+                if (act.type === 'inspect') openTileSheet(act.tile);
+              }
+            }
+          }
+        }
+
+        for (let i = smokeTrail.length - 1; i >= 0; i--) {
+          const p = smokeTrail[i];
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.vx *= Math.pow(0.18, dt); p.vy *= Math.pow(0.25, dt);
+          p.life -= p.decay * dt;
+          if (p.life <= 0) smokeTrail.splice(i, 1);
+        }
+
+        camera.zoom += (camera.targetZoom - camera.zoom) * Math.min(1, dt * 12);
+        if (camera.followPlayer) {
+          camera.x += (pc.x - camera.x) * Math.min(1, dt * 6.5);
+          camera.y += (pc.y - camera.y) * Math.min(1, dt * 6.5);
+          camera.vx = 0; camera.vy = 0;
+          btnRecenter.classList.remove('active');
+        } else {
+          camera.x += camera.vx * dt; camera.y += camera.vy * dt;
+          const fr = Math.pow(0.06, dt);
+          camera.vx *= fr; camera.vy *= fr;
+          if (Math.hypot(camera.vx, camera.vy) < 4) { camera.vx = 0; camera.vy = 0; }
+          btnRecenter.classList.add('active');
+        }
+
+        for (const s of shadows) updateEntityAI(s, dt);
+        for (const m of mobs) updateEntityAI(m, dt);
+        updateCompass();
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          floatingTexts[i].wy -= dt * 20; floatingTexts[i].alpha -= dt * 0.95;
+          if (floatingTexts[i].alpha <= 0) floatingTexts.splice(i, 1);
+        }
+        for (const s of spores) { s.x = (s.x + s.vx * dt + 1) % 1; s.y = (s.y + s.vy * dt + 1) % 1; }
+      }
+
+      function render(time, nowMs) {
+        const dpr = window.devicePixelRatio || 1;
+        const width = canvas.clientWidth, height = canvas.clientHeight;
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = VOID_BG; ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.translate(width * 0.5, height * 0.5);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-camera.x, -camera.y);
+
+        const halfW = (width * 0.5) / camera.zoom, halfH = (height * 0.5) / camera.zoom;
+        const minX = Math.floor((camera.x - halfW) / TILE_W) - 2, maxX = Math.ceil((camera.x + halfW) / TILE_W) + 2;
+        const minY = Math.floor((camera.y - halfH) / TILE_H) - 2, maxY = Math.ceil((camera.y + halfH) / TILE_H) + 3;
+
+        const curPlayerTile = getTile(player.x, player.y);
+        const validMoves = new Set();
+        if (player.pathQueue.length === 0) {
+          for (const d of DIRS_8) {
+            const nx = player.x + d.dx, ny = player.y + d.dy;
+            if (canStep(curPlayerTile, d.dx, d.dy) && !getEntityAt(nx, ny)) validMoves.add(tileKey(nx, ny));
+          }
+        }
+
+        for (let ty = minY; ty <= maxY; ty++) {
+          for (let tx = minX; tx <= maxX; tx++) {
+            const t = tileCache.get(tileKey(tx, ty));
+            if (!t || !t.discovered) continue;
+
+            drawVectorTile(ctx, t, time);
+            const left = tx * TILE_W, top = ty * TILE_H - tileOffset(t);
+            if (isInSettlement(tx, ty)) TinymistVillage.draw(ctx, t, left, top, time);
+
+            if (validMoves.has(tileKey(tx, ty))) {
+              ctx.fillStyle = 'rgba(244, 201, 107, 0.30)';
+              ctx.beginPath(); ctx.arc(left + TILE_W * 0.5, top + TILE_H * 0.5, 2.0, 0, Math.PI * 2); ctx.fill();
+            }
+
+            if (selectedTile && selectedTile.x === tx && selectedTile.y === ty) {
+              const p = 3, l = 7;
+              ctx.strokeStyle = '#f4c96b'; ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(left + p, top + p + l); ctx.lineTo(left + p, top + p); ctx.lineTo(left + p + l, top + p);
+              ctx.moveTo(left + TILE_W - p - l, top + p); ctx.lineTo(left + TILE_W - p, top + p); ctx.lineTo(left + TILE_W - p, top + p + l);
+              ctx.moveTo(left + p, top + TILE_H - p - l); ctx.lineTo(left + p, top + TILE_H - p); ctx.lineTo(left + p + l, top + TILE_H - p);
+              ctx.moveTo(left + TILE_W - p - l, top + TILE_H - p); ctx.lineTo(left + TILE_W - p, top + TILE_H - p); ctx.lineTo(left + TILE_W - p, top + TILE_H - p - l);
+              ctx.stroke();
+            }
+
+            if (t.prop) drawVectorProp(ctx, t, left, top, time, nowMs);
+          }
+        }
+
+        for (const bag of lootBags) drawLootBagOnMap(ctx, bag, time);
+
+        for (const p of smokeTrail) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life * (p.isShadow ? 0.34 : 0.78));
+          ctx.fillStyle = p.isDroplet ? '#090b0d' : '#14191e';
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.5, p.r * p.life), 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        for (const ent of shadows) drawWorldActor(ctx, ent, time);
+        for (const ent of mobs) drawWorldActor(ctx, ent, time);
+
+        drawGhostPlayer(ctx, time);
+
+        for (const ft of floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = '700 10.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = INK; ctx.fillText(ft.text, ft.wx + 1, ft.wy + 1);
+          ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.wx, ft.wy);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        for (const s of spores) {
+          const a = 0.12 + 0.12 * Math.sin(time * 1.3 + s.phase);
+          ctx.fillStyle = `rgba(184, 216, 152, ${a})`;
+          ctx.beginPath(); ctx.arc(s.x * width, s.y * height, s.size, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const vig = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, width * 0.5, height * 0.5, Math.max(width, height) * 0.75);
+        vig.addColorStop(0, 'rgba(9, 11, 13, 0)'); vig.addColorStop(1, 'rgba(9, 11, 13, 0.65)');
+        ctx.fillStyle = vig; ctx.fillRect(0, 0, width, height);
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render(now / 1000, now);
+        requestAnimationFrame(loop);
+      }
+
+      // =========================================================================
+      // 12. UI: HUD, ИНСПЕКТОР КЛЕТКИ (С ТЕРРАФОРМИНГОМ), PAPER-DOLL ГЕРОЙ, КРАФТ
+      // =========================================================================
+      function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast'; el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2600);
+      }
+
+      function updateTopHUD() {
+        const t = getTile(player.x, player.y);
+        const st = getPlayerStats();
+        document.getElementById('hudBiomeDot').style.background = t.biome.top;
+        const safe = isInSettlement(t.x, t.y);
+        document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : t.biome.name;
+        document.getElementById('hudCoords').textContent = safe ? 'Под защитой стен' : `${player.x}, ${player.y} · H${t.elev}`;
+        document.getElementById('hudHpText').textContent = `${player.hp}/${st.maxHp}`;
+        document.getElementById('hudHpFill').style.width = `${Math.max(0, (player.hp / st.maxHp) * 100)}%`;
+        document.getElementById('hudLvlText').textContent = `Ур.${player.level}`;
+        document.getElementById('hudXpFill').style.width = `${Math.min(100, (player.xp / player.xpNext) * 100)}%`;
+
+        const hBadge = document.getElementById('heroBadge');
+        hBadge.textContent = String(player.statPoints);
+        hBadge.classList.toggle('show', player.statPoints > 0);
+
+        document.getElementById('craftBadge').classList.toggle('show', hasNewBlueprint);
+      }
+
+      const tileSheet = document.getElementById('tileSheet');
+      const sideControls = document.getElementById('sideControls');
+
+      let selectedMaterial = 'earth';
+
+      function addTileAction(actions, label, style, action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn ' + style;
+        button.textContent = label;
+        button.onclick = action;
+        actions.appendChild(button);
+        return button;
+      }
+
+      function showTerrainActions(actions, tile, distance) {
+        const geo = TinymistTerrain;
+        const layer = geo.layerAt(tile, 0, hash2D);
+        const nextLayer = geo.layerAt(tile, 1, hash2D);
+        const bottom = tile.elev <= geo.minElevation;
+        const floorName = geo.materials[layer.id].name;
+        const sub = document.getElementById('sheetSub');
+        const depth = tile.terrain?.dug || 0;
+        sub.textContent += ` · Пласт ${depth} · ${bottom ? 'Коренная порода' : floorName}`;
+        if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Коренная порода' : geo.materials[nextLayer.id].name);
+        if (tile.flooded) sub.textContent += ' · Затоплено';
+        if (distance === 0) {
+          sub.textContent += ' · Выберите соседнюю клетку для работы';
+          return;
+        }
+        if (distance > 1) {
+          const path = findPath8(player.x, player.y, tile.x, tile.y, true);
+          if (path.length > 0) {
+            addTileAction(actions, 'Подойти к краю', 'btn-ghost', () => {
+              player.pathQueue = path; player.pendingAction = { type: 'inspect', tile };
+              player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
+            });
+          }
+          return;
+        }
+        if (!bottom || tile.prop) {
+          const canMine = !!tile.prop || getPlayerToolTier() >= layer.tier;
+          const action = tile.prop ? (tile.prop.playerBuilt ? 'Разобрать' : 'Расчистить') : 'Копать';
+          const button = addTileAction(actions, canMine ? action : 'Требуется · ' + geo.tools[layer.tier],
+            'btn-mint', () => breakBlock(tile));
+          button.disabled = !canMine;
+        }
+        if (tile.prop || tile.elev >= geo.maxElevation) return;
+        const available = Object.keys(geo.materials).filter(id => materialBag(id)[id] > 0);
+        if (available.length) {
+          const group = document.createElement('div');
+          group.className = 'build-controls';
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', 'Материал для строительства');
+          for (const id of available) {
+            select.add(new Option(geo.materials[id].name + ' ×' + materialBag(id)[id], id));
+          }
+          select.value = available.includes(selectedMaterial) ? selectedMaterial : available[0];
+          select.onchange = () => { selectedMaterial = select.value; };
+          group.appendChild(select);
+          addTileAction(group, 'Поставить', 'btn-amber', () => placeBlockOnTile(tile, select.value));
+          actions.appendChild(group);
+        }
+        if (!isTileWater(tile)) {
+          if (player.items.bld_lantern > 0) addTileAction(actions, 'Фонарь', 'btn-ghost', () => placePropOnTile(tile, 'bld_lantern', 'lanternpost', 'Фонарь установлен'));
+          if (player.items.bld_barrier > 0) addTileAction(actions, 'Барьер', 'btn-ghost', () => placePropOnTile(tile, 'bld_barrier', 'barrier', 'Барьер установлен'));
+        }
+      }
+
+      function openTileSheet(tile) {
+        selectedTile = tile;
+        document.getElementById('sheetSwatch').style.background = terrainSurface(tile).top;
+        const badge = document.getElementById('sheetBadge');
+        const resBadge = document.getElementById('sheetResBadge');
+        const lore = document.getElementById('sheetLore');
+        const actions = document.getElementById('sheetActions');
+        badge.className = 'pill-tag'; badge.textContent = `H${tile.elev}`;
+        resBadge.style.display = 'none'; lore.classList.remove('show'); actions.innerHTML = '';
+
+        const cheb = Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y));
+        const curTile = getTile(player.x, player.y);
+        const ent = getEntityAt(tile.x, tile.y);
+        const bag = getLootBagAt(tile.x, tile.y);
+
+        if (bag) {
+          document.getElementById('sheetTitle').textContent = `Мешок павшего (${bag.owner})`;
+          badge.className = 'pill-tag gold'; badge.textContent = 'Лут';
+          document.getElementById('sheetSub').textContent = `Все утерянные ресурсы и снаряжение · ${tile.x}, ${tile.y}`;
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-amber';
+          if (cheb <= 1) {
+            btn.textContent = 'Забрать всё добро';
+            btn.onclick = () => pickupLootBag(bag);
+          } else {
+            const path = findPath8(player.x, player.y, tile.x, tile.y, false);
+            btn.textContent = path.length > 0 ? 'Лететь к мешку' : 'Недосягаемо';
+            btn.disabled = path.length === 0;
+            btn.onclick = () => { player.pathQueue = path; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
+          }
+          actions.appendChild(btn);
+        } else if (ent) {
+          document.getElementById('sheetTitle').textContent = `${ent.name} · Ур.${ent.level}`;
+          badge.textContent = ent.carryingLoot ? 'С добычей!' : (ent.aggro ? 'Агрессивный' : 'Нейтральный');
+          if (ent.aggro) badge.classList.add('hostile');
+          if (ent.carryingLoot) badge.className = 'pill-tag gold';
+          document.getElementById('sheetSub').textContent = `♥ ${ent.hp}/${ent.maxHp} · С:${ent.str} Ск:${ent.spd} З:${ent.def}`;
+
+          if (!isInSettlement(player.x, player.y) && !isInSettlement(tile.x, tile.y) && cheb === 1 && Math.abs(tile.elev - curTile.elev) <= 1) {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-danger'; btn.textContent = 'Атаковать (КНБ)';
+            btn.onclick = () => startCombat(ent, false);
+            actions.appendChild(btn);
+          } else {
+            const path = findPath8(player.x, player.y, tile.x, tile.y, true);
+            if (path.length > 0) {
+              const btn = document.createElement('button');
+              btn.className = 'btn btn-primary'; btn.textContent = 'Подлететь к цели';
+              btn.onclick = () => { player.pathQueue = path; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
+              actions.appendChild(btn);
+            }
+          }
+        } else if (tile.prop && PROP_INFO[tile.prop.type]) {
+          const info = PROP_INFO[tile.prop.type];
+          const now = performance.now();
+          const remSec = Math.max(0, Math.ceil((tile.prop.depletedUntil - now) / 1000));
+          document.getElementById('sheetTitle').textContent = info.title;
+          document.getElementById('sheetSub').textContent = `${tile.biome.name} · ${tile.x}, ${tile.y}`;
+          resBadge.style.display = 'inline';
+          resBadge.textContent = remSec > 0 ? `Восст. ${remSec}с` : `+${info.amt + getPlayerToolTier()} ${RESOURCES[info.res].name}`;
+          lore.textContent = info.lore; lore.classList.add('show');
+
+          if (remSec === 0 && !tile.prop.playerBuilt && !isInSettlement(tile.x, tile.y)) {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-mint';
+            if (cheb <= 1) {
+              btn.textContent = `Добыть`;
+              btn.onclick = () => harvestTile(tile);
+            } else {
+              const path = findPath8(player.x, player.y, tile.x, tile.y, true);
+              btn.textContent = path.length > 0 ? 'Подойти и добыть' : 'Недосягаемо';
+              btn.disabled = path.length === 0;
+              btn.onclick = () => { player.pathQueue = path; player.pendingAction = { type: 'harvest', tile }; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
+            }
+            actions.appendChild(btn);
+          }
+          if (tile.prop.playerBuilt) {
+            resBadge.textContent = 'Постройка';
+            lore.classList.remove('show');
+          }
+        } else {
+          const village = isInSettlement(tile.x, tile.y);
+          document.getElementById('sheetTitle').textContent = village ?
+            (TinymistVillage.labels[tile.settlement] || TinymistVillage.name) :
+            (isTileWater(tile) ? 'Вода' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
+          const location = tile.x === player.x && tile.y === player.y ? 'Вы здесь' :
+            (village ? 'Безопасная зона' : tile.biome.name);
+          document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${tile.y}`;
+          if (village && tile.settlement) showSettlementDetails(tile, actions, lore);
+          if (cheb > 0 && !TinymistVillage.blocks(tile.settlement)) {
+            const path = findPath8(player.x, player.y, tile.x, tile.y);
+            if (path.length > 0) {
+              addTileAction(actions, 'Лететь сюда', 'btn-primary', () => {
+                player.pathQueue = path; player.pendingAction = null;
+                player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
+              });
+            }
+          }
+        }
+
+        if (!ent && !bag && !isInSettlement(tile.x, tile.y)) {
+          showTerrainActions(actions, tile, cheb);
+        }
+        tileSheet.classList.add('open');
+        sideControls.style.transform = 'translateY(-155px)';
+      }
+
+      function showSettlementDetails(tile, actions, lore) {
+        const kind = tile.settlement;
+        lore.textContent = TinymistVillage.descriptions[kind];
+        lore.classList.add('show');
+        if (kind === 'forge' || kind === 'apothecary') {
+          const forge = kind === 'forge';
+          addTileAction(actions, forge ? 'Выковать инструмент' : 'Приготовить зелье', 'btn-amber', () => {
+            craftTab = forge ? 'tool' : 'alchemy';
+            openDrawer('craft');
+          });
+        } else if (kind === 'hall' || kind === 'inn') {
+          const hall = kind === 'hall';
+          addTileAction(actions, hall ? 'Открыть атлас' : 'Проверить сумку', 'btn-primary',
+            () => openDrawer(hall ? 'atlas' : 'bag'));
+        }
+      }
+
+      function closeTileSheet() {
+        selectedTile = null;
+        tileSheet.classList.remove('open');
+        sideControls.style.transform = 'translateY(0)';
+      }
+      document.getElementById('btnCloseSheet').addEventListener('click', closeTileSheet);
+
+      // Выдвижные панели
+      let activeDrawer = null;
+      let craftTab = 'tool';
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const mainDrawer = document.getElementById('mainDrawer');
+
+      function openDrawer(type) {
+        closeTileSheet();
+        activeDrawer = type;
+        if (type === 'craft') { hasNewBlueprint = false; updateTopHUD(); }
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.drawer === type));
+        renderDrawerContent();
+        drawerBackdrop.classList.add('open');
+        mainDrawer.classList.add('open');
+      }
+
+      function closeDrawer() {
+        activeDrawer = null;
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+        drawerBackdrop.classList.remove('open');
+        mainDrawer.classList.remove('open');
+      }
+
+      document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => activeDrawer === b.dataset.drawer ? closeDrawer() : openDrawer(b.dataset.drawer)));
+      document.getElementById('hudLvlBtn').addEventListener('click', () => openDrawer('hero'));
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      function canAfford(cost) { return Object.entries(cost).every(([k, v]) => (player.resources[k] || 0) >= v); }
+
+      function craftItem(recId) {
+        const rec = getRecipe(recId);
+        if (!rec || !canAfford(rec.cost)) return;
+        for (const [k, v] of Object.entries(rec.cost)) player.resources[k] -= v;
+
+        if (rec.cat === 'equip' || rec.cat === 'tool') {
+          if (!player.ownedEquip.includes(rec.id)) player.ownedEquip.push(rec.id);
+          player.equipped[rec.slot] = rec.id;
+          const st = getPlayerStats();
+          player.hp = Math.min(st.maxHp, player.hp + 2);
+          showToast(`Скрафчено и надето: ${rec.name}`);
+        } else {
+          player.items[rec.id] = (player.items[rec.id] || 0) + (rec.yield || 1);
+          showToast(`Создано · ${rec.name} ×${rec.yield || 1}`);
+        }
+        updateTopHUD();
+        renderDrawerContent();
+      }
+
+      function renderPaperDollSlot(slot, label, placeholderIcon) {
+        const id = player.equipped[slot];
+        const rec = id ? getRecipe(id) : null;
+        if (!rec) {
+          return `<div class="pd-slot" data-slot="${slot}">
+            ${getSvgIcon(placeholderIcon, 28)}
+            <div class="pd-slot-lbl">${label}</div>
+          </div>`;
+        }
+        return `<div class="pd-slot filled rank-${rec.rank}" data-slot="${slot}" title="${rec.name}">
+          <span class="rank-badge ${rec.rank}">${rec.rank}</span>
+          ${getSvgIcon(rec.icon, 34)}
+          <div class="pd-slot-lbl">${rec.name}</div>
+          <span class="pd-stars">${'★'.repeat(rec.stars)}</span>
+        </div>`;
+      }
+
+      function renderDrawerContent() {
+        const title = document.getElementById('drawerTitle');
+        const sub = document.getElementById('drawerSub');
+        const body = document.getElementById('drawerBody');
+        body.innerHTML = '';
+
+        if (activeDrawer === 'hero') {
+          const st = getPlayerStats();
+          title.textContent = 'Герой · Призрак';
+          sub.textContent = `Уровень ${player.level} · Опыт ${player.xp}/${player.xpNext} · Очков: ${player.statPoints}`;
+
+          body.innerHTML = `
+            <div class="paperdoll-stage">
+              <div class="pd-col">
+                ${renderPaperDollSlot('weapon', 'Оружие', 'slot_weapon')}
+                ${renderPaperDollSlot('armor', 'Броня', 'slot_armor')}
+                ${renderPaperDollSlot('boots', 'Сапоги', 'slot_boots')}
+              </div>
+
+              <div class="pd-center">
+                <div class="pd-lvl-banner">Уровень ${player.level}</div>
+                <div class="pd-ghost-wrap">
+                  <svg width="106" height="114" viewBox="0 0 110 116">
+                    <!-- Каменный постамент -->
+                    <polygon points="18,96 34,84 76,84 92,96 80,108 30,108" fill="#5e5144" stroke="#090b0d" stroke-width="2.5" stroke-linejoin="round"/>
+                    <polygon points="24,94 36,86 74,86 86,94 74,100 36,100" fill="#7a6855" stroke="#090b0d" stroke-width="2"/>
+                    <!-- Тень -->
+                    <ellipse cx="55" cy="92" rx="18" ry="6" fill="rgba(9,11,13,0.55)"/>
+                    <!-- Парящий призрак -->
+                    <g transform="translate(55,48)">
+                      <circle cx="-13" cy="-5" r="14" fill="#0b0d10" stroke="#2c353d" stroke-width="2"/>
+                      <circle cx="13" cy="-6" r="13" fill="#0b0d10" stroke="#2c353d" stroke-width="2"/>
+                      <circle cx="0" cy="-14" r="15" fill="#0b0d10" stroke="#2c353d" stroke-width="2"/>
+                      <circle cx="0" cy="4" r="16" fill="#0b0d10"/>
+                      <ellipse cx="0" cy="7" rx="9" ry="5" fill="#f2f7f5"/>
+                      <rect x="-11" y="0" width="22" height="5.5" fill="#0b0d10"/>
+                      <circle cx="1.5" cy="8" r="2.2" fill="#090b0d"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="pd-hp-banner">♥ ${player.hp} / ${st.maxHp} ${st.dmgRed > 0 ? '· -15% ур.' : ''}</div>
+              </div>
+
+              <div class="pd-col">
+                ${renderPaperDollSlot('artifact', 'Артефакт', 'slot_artifact')}
+                ${renderPaperDollSlot('tool', 'Инструм.', 'slot_tool')}
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-card comic-card">
+                <span class="stat-label">Сила</span>
+                <span class="stat-val">${st.str}</span>
+                <span class="stat-bonus">${st.bonusStr ? `+${st.bonusStr} снар.` : 'урон'}</span>
+                <button class="stat-plus" data-up="str" ${player.statPoints <= 0 ? 'disabled' : ''}>+1</button>
+              </div>
+              <div class="stat-card comic-card">
+                <span class="stat-label">Скорость</span>
+                <span class="stat-val">${st.spd}</span>
+                <span class="stat-bonus">${st.bonusSpd ? `+${st.bonusSpd} снар.` : 'крит/побег'}</span>
+                <button class="stat-plus" data-up="spd" ${player.statPoints <= 0 ? 'disabled' : ''}>+1</button>
+              </div>
+              <div class="stat-card comic-card">
+                <span class="stat-label">Защита</span>
+                <span class="stat-val">${st.def}</span>
+                <span class="stat-bonus">${st.bonusDef ? `+${st.bonusDef} снар.` : 'броня'}</span>
+                <button class="stat-plus" data-up="def" ${player.statPoints <= 0 ? 'disabled' : ''}>+1</button>
+              </div>
+            </div>
+          `;
+          body.querySelectorAll('.stat-plus').forEach(b => b.addEventListener('click', () => spendStat(b.dataset.up)));
+          body.querySelectorAll('.pd-slot').forEach(el => el.addEventListener('click', () => openDrawer('bag')));
+        } else if (activeDrawer === 'craft') {
+          title.textContent = 'Верстак · Чертежи';
+          sub.textContent = `Открыто чертежей: ${unlockedRecipes.size} / ${RECIPES.length}`;
+
+          const tabs = document.createElement('div');
+          tabs.className = 'tabs';
+          tabs.innerHTML = `
+            <button class="tab-btn ${craftTab === 'equip' ? 'active' : ''}" data-tab="equip">Снаряж.</button>
+            <button class="tab-btn ${craftTab === 'tool' ? 'active' : ''}" data-tab="tool">Инструм.</button>
+            <button class="tab-btn ${craftTab === 'alchemy' ? 'active' : ''}" data-tab="alchemy">Алхимия</button>
+            <button class="tab-btn ${craftTab === 'build' ? 'active' : ''}" data-tab="build">Постройки</button>
+          `;
+          tabs.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { craftTab = b.dataset.tab; renderDrawerContent(); }));
+          body.appendChild(tabs);
+
+          const list = RECIPES.filter(r => r.cat === craftTab);
+          const unlockedList = list.filter(r => unlockedRecipes.has(r.id));
+          const lockedList = list.filter(r => !unlockedRecipes.has(r.id)).slice(0, 2);
+
+          for (const rec of unlockedList) {
+            const owned = (rec.cat === 'equip' || rec.cat === 'tool') && player.ownedEquip.includes(rec.id);
+            const ok = canAfford(rec.cost) && !owned;
+            const card = document.createElement('div');
+            card.className = 'recipe-card comic-card';
+            const costsHtml = Object.entries(rec.cost).map(([k, v]) => {
+              const has = player.resources[k] || 0;
+              return `<span class="cost-chip ${has >= v ? 'ok' : 'no'}">${RESOURCES[k].name}: ${has}/${v}</span>`;
+            }).join('');
+            card.innerHTML = `
+              <div class="item-icon-box">
+                <span class="rank-badge ${rec.rank}">${rec.rank}</span>
+                ${getSvgIcon(rec.icon, 32)}
+              </div>
+              <div class="recipe-info">
+                <div class="recipe-name">${rec.name} <span style="font-size:10px;color:#f4c96b">${'★'.repeat(rec.stars)}</span></div>
+                <div class="recipe-desc">${rec.desc}</div>
+                <div class="recipe-costs">${costsHtml}</div>
+              </div>
+              <button class="mini-btn craft" ${ok ? '' : 'disabled'}>${owned ? 'Есть' : 'Крафт'}</button>
+            `;
+            card.querySelector('button').addEventListener('click', () => craftItem(rec.id));
+            body.appendChild(card);
+          }
+
+          for (const rec of lockedList) {
+            const missing = rec.unlock.filter(r => !discoveredResources.has(r)).map(r => RESOURCES[r].name).join(', ');
+            const card = document.createElement('div');
+            card.className = 'recipe-card comic-card locked';
+            card.innerHTML = `
+              <div class="item-icon-box">${getSvgIcon('lock', 26)}</div>
+              <div class="recipe-info">
+                <div class="recipe-name">Неизвестный чертёж (${rec.rank})</div>
+                <div class="recipe-desc">Добудьте ресурс: ${missing || '???'}</div>
+              </div>
+            `;
+            body.appendChild(card);
+          }
+        } else if (activeDrawer === 'bag') {
+          title.textContent = 'Сумка';
+          sub.textContent = 'Материалы для крафта и строительства, припасы и снаряжение';
+
+          const resGrid = document.createElement('div');
+          resGrid.className = 'res-grid';
+          for (const [k, meta] of Object.entries(RESOURCES)) {
+            resGrid.innerHTML += `<div class="res-box comic-card">
+              ${getSvgIcon(k, 24)}
+              <div class="res-count">${player.resources[k] || 0}</div>
+              <div class="res-name">${meta.name}</div>
+            </div>`;
+          }
+          body.appendChild(resGrid);
+
+          for (const [id, count] of Object.entries(player.items).filter(([, c]) => c > 0)) {
+            const rec = getRecipe(id);
+            const row = document.createElement('div');
+            row.className = 'bag-item comic-card';
+            const canUse = rec.effect && (rec.effect.heal || rec.effect.teleport);
+            row.innerHTML = `
+              <div class="item-icon-box">${getSvgIcon(rec.icon, 30)}</div>
+              <div class="recipe-info">
+                <div class="recipe-name">${rec.name} ×${count}</div>
+                <div class="recipe-desc">${rec.desc}</div>
+              </div>
+              ${canUse ? `<button class="mini-btn use">${rec.effect.teleport ? 'Телепорт' : 'Выпить'}</button>` : `<span class="pill-tag">${rec.cat === 'build' ? 'На карте' : 'В бою'}</span>`}
+            `;
+            if (canUse) {
+              row.querySelector('button').addEventListener('click', () => {
+                if (rec.effect.heal) {
+                  const st = getPlayerStats();
+                  if (player.hp >= st.maxHp) { showToast('Здоровье уже полное'); return; }
+                  player.hp = Math.min(st.maxHp, player.hp + rec.effect.heal);
+                  player.items[id]--;
+                  showToast(`Восстановлено +${rec.effect.heal} ОЗ`);
+                } else if (rec.effect.teleport) {
+                  const bag = lootBags.find(b => b.isPlayerBag);
+                  player.x = bag ? bag.x : 0; player.y = bag ? bag.y : 0;
+                  player.renderX = player.x; player.renderY = player.y;
+                  player.items[id]--;
+                  camera.followPlayer = true;
+                  if (bag) pickupLootBag(bag);
+                  showToast(bag ? 'Телепорт прямо к вашему мешку!' : 'Телепорт на стартовую точку (0, 0)');
+                  closeDrawer();
+                }
+                updateTopHUD();
+                if (activeDrawer === 'bag') renderDrawerContent();
+              });
+            }
+            body.appendChild(row);
+          }
+
+          for (const id of player.ownedEquip) {
+            const rec = getRecipe(id);
+            const isEq = player.equipped[rec.slot] === id;
+            const row = document.createElement('div');
+            row.className = 'bag-item comic-card';
+            row.innerHTML = `
+              <div class="item-icon-box"><span class="rank-badge ${rec.rank}">${rec.rank}</span>${getSvgIcon(rec.icon, 30)}</div>
+              <div class="recipe-info">
+                <div class="recipe-name">${rec.name}</div>
+                <div class="recipe-desc">${rec.desc}</div>
+              </div>
+              <button class="mini-btn ${isEq ? 'unequip' : 'use'}">${isEq ? 'Снять' : 'Надеть'}</button>
+            `;
+            row.querySelector('button').addEventListener('click', () => {
+              player.equipped[rec.slot] = isEq ? null : id;
+              const st = getPlayerStats();
+              player.hp = Math.min(st.maxHp, player.hp);
+              updateTopHUD();
+              renderDrawerContent();
+            });
+            body.appendChild(row);
+          }
+        } else if (activeDrawer === 'atlas') {
+          title.textContent = 'Атлас мира';
+          sub.textContent = `Открыто биомов: ${discoveredBiomes.size} / ${BIOMES.length}`;
+          const guide = document.createElement('p');
+          guide.className = 'sheet-lore show';
+          guide.textContent = 'За южными воротами лежит пруд. Выберите соседнюю клетку берега и нажмите «Копать». Добытый материал можно поставить на другой клетке. Для ходьбы используйте стрелки или команду «Лететь сюда».';
+          body.appendChild(guide);
+          const grid = document.createElement('div');
+          grid.className = 'atlas-grid';
+          for (const b of BIOMES) {
+            const found = discoveredBiomes.has(b.id);
+            grid.innerHTML += `<div class="atlas-item ${found ? '' : 'locked'}">
+              <div style="display:flex;align-items:center;gap:7px;min-width:0">
+                <span class="biome-dot" style="background:${found ? b.top : '#14181a'}"></span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${found ? b.name : 'Неизведано'}</span>
+              </div>
+              <span style="font-size:9.5px;font-family:ui-monospace,monospace;opacity:0.45">#${String(b.id + 1).padStart(2, '0')}</span>
+            </div>`;
+          }
+          body.appendChild(grid);
+        }
+      }
+
+      // =========================================================================
+      // 13. СЕНСОРНОЕ УПРАВЛЕНИЕ И КЛАВИАТУРА
+      // =========================================================================
+      const activePointers = new Map();
+      let isDragging = false, dragMoved = false, lastPX = 0, lastPY = 0, lastPT = 0;
+      let pinchStartDist = 0, pinchStartZoom = 1;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (combat.active) return;
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 1) {
+          isDragging = true; dragMoved = false; lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
+          camera.vx = 0; camera.vy = 0;
+        } else if (activePointers.size === 2) {
+          isDragging = false; dragMoved = true;
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          pinchStartZoom = camera.targetZoom;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinchStartDist > 10) camera.targetZoom = Math.max(0.6, Math.min(2.1, pinchStartZoom * (dist / pinchStartDist)));
+          return;
+        }
+        if (isDragging && activePointers.size === 1) {
+          const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+          if (!dragMoved && Math.hypot(dx, dy) > 6) { dragMoved = true; camera.followPlayer = false; canvas.classList.add('dragging'); }
+          if (dragMoved) {
+            const now = performance.now(), dt = Math.max(0.008, (now - lastPT) / 1000);
+            camera.x -= dx / camera.zoom; camera.y -= dy / camera.zoom;
+            camera.vx = -(dx / camera.zoom) / dt * 0.45; camera.vy = -(dy / camera.zoom) / dt * 0.45;
+            lastPX = e.clientX; lastPY = e.clientY; lastPT = now;
+          }
+        }
+      });
+
+      function handlePointerEnd(e) {
+        const wasTap = e.type === 'pointerup' && !dragMoved && activePointers.size === 1;
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) { isDragging = false; canvas.classList.remove('dragging'); }
+
+        if (wasTap && !combat.active) {
+          const rect = canvas.getBoundingClientRect();
+          const tile = pickTileAtScreen(e.clientX - rect.left, e.clientY - rect.top);
+          if (!tile) { closeTileSheet(); return; }
+
+          player.pathQueue = [];
+          player.pendingAction = null;
+          openTileSheet(tile);
+        }
+      }
+
+      canvas.addEventListener('pointerup', handlePointerEnd);
+      canvas.addEventListener('pointercancel', handlePointerEnd);
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.targetZoom = Math.max(0.6, Math.min(2.1, camera.targetZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+      }, { passive: false });
+
+      btnRecenter.addEventListener('click', () => { camera.followPlayer = true; });
+      document.getElementById('btnGrid').addEventListener('click', (e) => {
+        showSubtleGrid = !showSubtleGrid; e.currentTarget.classList.toggle('active', showSubtleGrid);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (combat.active) return;
+        const key = e.key.toLowerCase();
+        if (key === 'escape') { closeTileSheet(); closeDrawer(); return; }
+        if (activeDrawer || e.ctrlKey || e.metaKey || e.altKey ||
+            e.target.matches('input, select, textarea') || (key === ' ' && e.target.matches('button'))) return;
+        let dx = 0, dy = 0;
+        if (key === 'w' || key === 'arrowup') dy = -1;
+        else if (key === 's' || key === 'arrowdown') dy = 1;
+        else if (key === 'a' || key === 'arrowleft') dx = -1;
+        else if (key === 'd' || key === 'arrowright') dx = 1;
+        else if (key === 'q') { dx = -1; dy = -1; }
+        else if (key === 'e') { dx =  1; dy = -1; }
+        else if (key === 'z') { dx = -1; dy =  1; }
+        else if (key === 'c') { dx =  1; dy =  1; }
+
+        if (dx !== 0 || dy !== 0) {
+          e.preventDefault();
+          player.pathQueue = []; player.pendingAction = null;
+          if (stepPlayer(dx, dy)) { camera.followPlayer = true; closeTileSheet(); }
+          return;
+        }
+        if (key === ' ') { e.preventDefault(); camera.followPlayer = true; }
+        if (key === 'g') { showSubtleGrid = !showSubtleGrid; document.getElementById('btnGrid').classList.toggle('active', showSubtleGrid); }
+      });
+
+      // =========================================================================
+      // 14. ЗАПУСК
+      // =========================================================================
+      const SAVE_KEY = 'tinymist.world.v1';
+      const savedPlayerFields = ['x', 'y', 'lookX', 'lookY', 'level', 'xp', 'xpNext', 'statPoints',
+        'baseStr', 'baseSpd', 'baseDef', 'hp', 'regenTimer', 'graceTimer', 'resources', 'items', 'ownedEquip', 'equipped'];
+      let previousSave = null;
+      let savingEnabled = true;
+      let warnedSaveFailure = false;
+
+      function saveWorld() {
+        if (!savingEnabled) return;
+        try {
+          if (localStorage.getItem(SAVE_KEY) !== previousSave) {
+            savingEnabled = false;
+            showToast('Мир сохранён в другой вкладке. Перезагрузите страницу, чтобы продолжить с её прогресса.');
+            return;
+          }
+          const explored = [], edits = [];
+          for (const tile of tileCache.values()) {
+            if (tile.discovered) explored.push(tile.x, tile.y);
+            const cooldown = tile.prop && tile.prop.depletedUntil - performance.now();
+            if (!tile.modified && !tile.terrain && !tile.prop?.playerBuilt && !(cooldown > 0)) continue;
+            edits.push({
+              x: tile.x, y: tile.y, elev: tile.elev, terrain: tile.terrain, isBridge: tile.isBridge,
+              prop: tile.prop ? { ...tile.prop, depletedUntil: cooldown > 0 ? Date.now() + cooldown : 0 } : null
+            });
+          }
+          const duel = combat.active ? {
+            kind: combat.enemy.kind, index: (combat.enemy.kind === 'mob' ? mobs : shadows).indexOf(combat.enemy),
+            ambush: combat.ambush, nextEnemyMove: combat.nextEnemyMove,
+            revealedMove: combat.revealedMove, shadowShield: combat.shadowShield
+          } : null;
+          const snapshot = JSON.stringify({
+            version: 1, player: Object.fromEntries(savedPlayerFields.map(key => [key, player[key]])),
+            discovered: [...discoveredResources], explored, edits, mobs, shadows, lootBags, duel
+          });
+          localStorage.setItem(SAVE_KEY, snapshot);
+          previousSave = snapshot;
+          warnedSaveFailure = false;
+        } catch {
+          if (!warnedSaveFailure) showToast('Браузер не смог сохранить мир. Проверьте свободное место и доступ к хранилищу.');
+          warnedSaveFailure = true;
+        }
+      }
+
+      function restoreWorld() {
+        try {
+          previousSave = localStorage.getItem(SAVE_KEY);
+          if (!previousSave) return false;
+          const data = JSON.parse(previousSave);
+          if (data.version !== 1 || !Number.isInteger(data.player?.x) || !Number.isInteger(data.player?.y) ||
+              ![data.explored, data.edits, data.mobs, data.shadows, data.lootBags, data.discovered].every(Array.isArray)) {
+            throw new Error('Unsupported world');
+          }
+          for (let i = 0; i < data.explored.length; i += 2) {
+            const tile = getTile(data.explored[i], data.explored[i + 1]);
+            tile.discovered = true;
+            discoveredBiomes.add(tile.biome.id);
+          }
+          for (const edit of data.edits) {
+            const tile = getTile(edit.x, edit.y);
+            tile.modified = true;
+            tile.elev = edit.elev;
+            tile.terrain = edit.terrain;
+            tile.isBridge = edit.isBridge;
+            tile.prop = edit.prop;
+            if (tile.prop) {
+              const remaining = Math.max(0, tile.prop.depletedUntil - Date.now());
+              tile.prop.depletedUntil = remaining ? performance.now() + remaining : 0;
+            }
+          }
+          rebuildFlooding();
+          for (const key of savedPlayerFields) {
+            if (Object.hasOwn(data.player, key)) player[key] = data.player[key];
+          }
+          for (const key of Object.keys(RESOURCES)) player.resources[key] ??= 0;
+          for (const key of data.discovered) discoveredResources.add(key);
+          lootBags.push(...data.lootBags);
+          shadows.push(...data.shadows);
+          mobs.push(...data.mobs);
+          for (let i = mobs.length; i < 10; i++) spawnSingleMob(player.x, player.y, 13, 5);
+          if (data.duel) {
+            const duel = data.duel;
+            const enemy = (duel.kind === 'mob' ? mobs : shadows)[duel.index];
+            if (enemy) {
+              startCombat(enemy, duel.ambush);
+              if (player.hp <= 0 || enemy.hp <= 0) endCombat(enemy.hp <= 0);
+              else if (combat.active) {
+                combat.nextEnemyMove = duel.nextEnemyMove;
+                combat.revealedMove = duel.revealedMove;
+                combat.shadowShield = duel.shadowShield;
+                renderCombatUI();
+              }
+            }
+          }
+          return true;
+        } catch {
+          savingEnabled = false;
+          showToast('Не удалось открыть сохранение. Игру можно продолжить во временном мире.');
+          return false;
+        }
+      }
+
+      window.onload = function () {
+        if (!restoreWorld()) {
+          revealAround(0, 0, INITIAL_RADIUS);
+          spawnEntities();
+          if (savingEnabled) showToast('За южными воротами есть пруд. Выберите клетку, чтобы осмотреть её.');
+        }
+        checkRecipeUnlocks(true);
+        const startTile = getTile(player.x, player.y);
+        player.renderX = player.x; player.renderY = player.y; player.renderElev = startTile.elev;
+        const pc = tileToWorldCenter(player.x, player.y, startTile.elev);
+        camera.x = pc.x; camera.y = pc.y;
+        updateTopHUD();
+        window.addEventListener('pagehide', saveWorld);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
+        setInterval(() => { if (!document.hidden) saveWorld(); }, 12000);
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
