@@ -1,12 +1,13 @@
 // Serialize snapshots and mutations so a delayed poll cannot rewind a newer action.
 function connectTinymistWorld(session, { apply, interrupted, resumed, rejected }) {
   let timer, inFlight = false, recovering = false, needsJoin = false, pending = null;
-  let delay = 1000, nextRequest;
+  let delay = 1000, nextRequest, pollDelay = 1250;
 
   async function read(action, args = {}, requestId = null) {
     const snapshot = await session.rpc('tm_world', { p_action: action, p_args: args, p_request: requestId });
     if (!snapshot?.nextRequest) throw new Error('Сервер мира обновляется. Повторите вход.');
     nextRequest = snapshot.nextRequest;
+    pollDelay = snapshot.players?.length ? 400 : 1250;
     return snapshot;
   }
 
@@ -46,7 +47,7 @@ function connectTinymistWorld(session, { apply, interrupted, resumed, rejected }
       }
     } finally {
       inFlight = false;
-      schedule(recovering ? delay : (pending || needsJoin ? 0 : 1250));
+      schedule(recovering ? delay : (pending || needsJoin ? 0 : pollDelay));
     }
   }
 
@@ -60,7 +61,7 @@ function connectTinymistWorld(session, { apply, interrupted, resumed, rejected }
       apply(await read('join'), 'join');
       document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : refresh());
       window.addEventListener('online', refresh);
-      schedule(1250);
+      schedule(pollDelay);
     },
     refresh,
     get busy() { return !!pending || recovering || needsJoin; },

@@ -64,6 +64,10 @@ begin
    where e->>'x'='-1' and e->>'y'='4' and e#>>'{terrain,placed,0}'='earth'),'shared construction');
  perform pg_temp.login(1);
  s:=public.tm_world('attack',jsonb_build_object('id',target),pg_temp.ticket());
+ perform pg_temp.check_that(s#>>'{duel,status}'='active','attack starts a duel');
+ s:=public.tm_world('duel_move',jsonb_build_object('id',s#>>'{duel,id}','round',1,'move','rock'),pg_temp.ticket());
+ perform pg_temp.login(2);
+ s:=public.tm_world('duel_move',jsonb_build_object('id',s#>>'{duel,id}','round',1,'move','scissors'),pg_temp.ticket());
  select (e->>'id')::uuid into bag_id from jsonb_array_elements(s->'lootBags') e where (e->>'ownerId')::uuid=target;
  perform pg_temp.check_that(bag_id is not null,'defeat drops persistent bag');
  perform pg_temp.login(2);

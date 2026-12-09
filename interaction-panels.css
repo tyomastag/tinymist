@@ -1,0 +1,95 @@
+.interaction-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: rgba(6, 8, 10, .84);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.interaction-overlay[hidden], .interaction-inbox[hidden] { display: none; }
+.interaction-card {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 430px);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  color: var(--text-main);
+  background: #171c20;
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 1px var(--border-strong), 0 12px 40px #090b0d;
+  overflow-wrap: anywhere;
+}
+.interaction-card:focus { outline: none; }
+.interaction-head, .interaction-actions, .interaction-offer-row { display: flex; gap: 8px; align-items: center; }
+.interaction-head { align-items: start; justify-content: space-between; }
+.interaction-head h2, .interaction-card h3, .interaction-card p { margin: 0; }
+.interaction-head h2 { font-size: 19px; line-height: 1.2; }
+.interaction-card h3 { font-size: 13px; }
+.interaction-sub, .interaction-ready { color: #b6c0bc; font-size: 12px; line-height: 1.45; }
+.interaction-head .interaction-sub, .interaction-round .interaction-sub { margin-top: 4px; }
+.interaction-close, .interaction-remove { flex: 0 0 auto; padding: 0; width: 32px; height: 32px; font-size: 20px; }
+.interaction-sides { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-items: stretch; }
+.interaction-side, .interaction-round { padding: 10px; background: #101518; border: 1px solid var(--border); border-radius: 10px; }
+.interaction-side h3 { color: var(--accent-amber); }
+.interaction-side + .interaction-side h3 { color: var(--accent-mint); }
+.interaction-ready { display: block; margin: 4px 0 10px; font-size: 10px; }
+.interaction-ready.yes { color: var(--accent-mint); }
+.interaction-offer-row { padding-block: 4px; font-size: 12px; gap: 4px; }
+.interaction-offer-row span { flex: 1; min-width: 0; }
+.interaction-offer-row b { font-size: 11px; }
+.interaction-remove { width: 26px; height: 26px; box-shadow: none; }
+.interaction-picker { display: grid; grid-template-columns: minmax(0,1fr) 56px auto; gap: 6px; }
+.interaction-card select, .interaction-card input, .interaction-card textarea {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-main);
+  background: #101518;
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.interaction-card textarea { resize: vertical; font-size: 16px; max-height: 24dvh; }
+.interaction-actions .btn, .interaction-picker .btn, .interaction-compose .btn { min-height: 40px; }
+.interaction-actions { flex-wrap: wrap; }
+.interaction-fighter { display: grid; gap: 6px; text-align: center; min-width: 0; }
+.interaction-card .combat-arena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.interaction-card .rps-btn:disabled { opacity: .58; }
+.interaction-card .rps-btn.hint { opacity: 1; }
+.interaction-turn { font-weight: 600; }
+.interaction-inbox { position: fixed; left: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px); z-index: 24; }
+.interaction-inbox.has-unread { border-color: var(--accent-mint); }
+.interaction-thread { display: grid; grid-template-columns: 1fr auto; justify-items: start; text-align: left; min-width: 0; }
+.interaction-thread .interaction-sub { width: 100%; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.interaction-new { grid-column: 2; grid-row: 1; font-size: 11px; color: var(--accent-mint); }
+.interaction-log { display: grid; align-content: start; gap: 7px; max-height: 38dvh; overflow-y: auto; overscroll-behavior: contain; }
+.interaction-bubble { justify-self: start; max-width: 90%; padding: 7px 10px; background: #282e32; border-radius: 10px 10px 10px 2px; white-space: pre-wrap; }
+.interaction-bubble.mine { justify-self: end; background: #25372f; border-radius: 10px 10px 2px 10px; }
+.interaction-bubble b { display: block; color: var(--text-muted); font-size: 10px; margin-bottom: 3px; }
+.interaction-bubble div { user-select: text; -webkit-user-select: text; }
+.interaction-compose { display: grid; gap: 8px; }
+@media (max-width: 360px) {
+  .interaction-card { padding: 12px; }
+  .interaction-picker { grid-template-columns: minmax(0,1fr) 50px; }
+  .interaction-picker .btn { grid-column: 1/-1; }
+}
+.interaction-invite {
+  position: fixed;
+  top: calc(max(10px, env(safe-area-inset-top)) + 70px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 51;
+  width: min(335px, calc(100% - 24px));
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.interaction-invite[hidden] { display: none; }
+.interaction-invite p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.interaction-card .interaction-invite { position: static; transform: none; width: auto; box-shadow: none; }
