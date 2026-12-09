@@ -118,7 +118,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   panel.append(journal);
 
   function updateFighter(slot, actor, isSelf) {
-    const identity = JSON.stringify([actor.id, actor.kind, actor.name, actor.drop, actor.equipped, actor.skin]);
+    const identity = JSON.stringify([actor.id, actor.kind, actor.name, actor.species, actor.drop, actor.equipped, actor.skin]);
     if (identity !== slot.identity) {
       slot.identity = identity;
       const data = isSelf ? { ...actor, kind: 'player', self: true } : actor;
@@ -151,9 +151,11 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   function renderChoices() {
     const chosen = view.myMove;
     const advantage = view.revealedMove;
+    const cue = view.opponent?.cue === 'lunge' ? 'Мшарик припал к земле · готовит толчок' :
+      view.opponent?.cue === 'guard' ? 'Мшарик втянул лапки · готовится защищаться' : '';
     const label = chosen ? 'Ход принят · ' + moveName(chosen) :
       advantage ? 'Ход противника раскрыт · ' + moveName(advantage) :
-      view.opponentReady ? 'Противник готов. Ваш ход.' : 'Выберите приём';
+      view.opponentReady ? 'Противник готов. Ваш ход.' : cue || 'Выберите приём';
     if (status.textContent !== label) status.textContent = label;
     for (const [id, action] of choices) {
       action.classList.toggle('chosen', chosen === id);
@@ -207,11 +209,17 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
 
   function animateHit() {
     const latest = view.log?.at(-1);
-    if (!latest || view.result) return;
-    const key = JSON.stringify([view.id, view.log.length, latest]);
+    const key = JSON.stringify([view.id, view.log?.length || 0, latest, view.result?.outcome]);
     if (key === lastHit) return;
     lastHit = key;
-    if (!latest.damage) return;
+    const portrait = enemy.art.firstElementChild;
+    if (portrait?.playActorPose) {
+      if (view.result?.outcome === 'victory') portrait.playActorPose('death',650);
+      else if (!latest) portrait.playActorPose('alert',400);
+      else if (latest.damage && (latest.dealt ?? latest.won)) portrait.playActorPose('hit',380);
+      else if (latest.theirs) portrait.playActorPose(latest.theirs === 'paper' ? 'defend' : 'attack',490);
+    }
+    if (!latest?.damage || view.result) return;
     const marker = element('span', 'battle-damage', '−' + latest.damage);
     const target = (latest.dealt ?? latest.won) ? enemy : self;
     target.stage.querySelector('.battle-damage')?.remove();

@@ -139,9 +139,111 @@ const AtlasActors = (() => {
     return cache.get(key);
   }
 
-  function draw(c, ent, centerX, feetY, size) {
+  const isMsharik = ent => ent?.kind === 'mob' && (ent.species === 5 || ent.name === 'Мшарик');
+
+  function msharikDirection(dx,dy,previous=0) {
+    return Math.hypot(dx,dy)<.025 ? previous : (Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8;
+  }
+
+  function msharikPose(state, progress) {
+    const p = Math.min(1,Math.max(0,progress));
+    const wave = Math.sin(p*Math.PI*2), pulse = Math.sin(p*Math.PI);
+    const f = {ground:60, width:1, height:1, reach:0, gait:0, sprout:0, flare:0};
+    if(state==='crawl') {
+      f.width=1+.09*wave; f.height=1-.10*wave; f.gait=wave; f.sprout=-.18*wave;
+    } else if(state==='idle') {
+      f.width=1+.035*wave; f.height=1-.025*wave; f.sprout=.06*wave;
+    } else if(state==='attack') {
+      const windup=p<.28 ? Math.sin(p/.28*Math.PI/2) : 0;
+      const charge=p>.28 ? Math.sin((p-.28)/.72*Math.PI) : 0;
+      f.width=1+.21*pulse; f.height=1-.19*windup-.1*charge;
+      f.reach=-3*windup+9*charge; f.sprout=-.38*charge; f.flare=charge;
+    } else if(state==='hit') {
+      f.width=1+.14*pulse; f.height=1-.16*pulse;
+      f.reach=-Math.sin(p*4*Math.PI)*4*(1-p); f.sprout=.38*Math.sin(5*Math.PI*p)*(1-p);
+    } else if(state==='defend') {
+      f.width=1+.13*pulse; f.height=1-.26*pulse; f.sprout=.30*pulse; f.flare=pulse;
+    } else if(state==='alert') {
+      f.width=1-.07*pulse; f.height=1+.07*pulse; f.sprout=.26*wave;
+    } else if(state==='death') {
+      const sink=1-(1-p)**3;
+      f.width=1+.31*sink; f.height=1-.61*sink; f.sprout=.52*sink; f.flare=pulse;
+    }
+    return f;
+  }
+
+  // Feet and the bottom of the body share a fixed baseline. Sway happens above it.
+  function drawMsharik(c,motion) {
+    const {state='idle',direction=0,progress=0}=motion;
+    const d=((direction%8)+8)%8;
+    const right=d>=1&&d<=3 ? 1 : d>=5&&d<=7 ? -1 : 0;
+    const front=d===0 || d===1 || d===7, profile=d===2||d===6, back=d===4;
+    const f=msharikPose(state,progress), attack=state==='attack', dead=state==='death';
+    const facing=right || 1, ground=f.ground;
+    function path(d,fill,line=ink,width=2.2) {
+      const p=new Path2D(d);
+      if(fill){c.fillStyle=fill;c.fill(p);}
+      if(line){c.lineWidth=width;c.strokeStyle=line;c.stroke(p);}
+    }
+    function oval(x,y,rx,ry,fill) {
+      c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();
+    }
+    c.lineJoin='round'; c.lineCap='round';
+    c.save(); c.globalAlpha*=.25; oval(32,ground+.4,19*f.width,2.4,'#0c0b11'); c.restore();
+    // Four alternating, stubby paws. At least one pair always rests on the ground.
+    if(!dead) for(const [x,side,far] of [[18,1,true],[43,-1,true],[23,-1,false],[43,1,false]]) {
+      const stride=f.gait*side, footX=32+(x-32)*f.width+f.reach*facing+stride*2.7;
+      const lift=Math.max(0,stride)*1.8;
+      oval(footX,ground-(far?3:2)-lift,far?3.3:4,far?2.9:3.1,ink);
+    }
+    c.save(); c.translate(32+f.reach*facing,ground); c.scale(f.width,f.height); c.translate(-32,-ground);
+    path('M10 40 C10 28 20 19 32 19 C44 19 54 28 54 40 C55 53 44 58 32 58 C19 58 9 52 10 40Z','#322638');
+    path('M13 38 C15 28 23 22 32 22 C43 22 49 29 51 35 C52 42 46 46 39 45 C30 44 27 49 20 45 C15 44 13 42 13 38Z','#4a3952',null);
+    oval(24+right*2,30,7.3,4.7,'#67506d');
+    const eyeSpecs = back ? [] : profile ? [[32+right*16,43,5.6,6.6]] :
+      front ? [[24+right*6,44,6.6,6.5],[41+right*6,42,6.4-(right>0?1.4:0),6.2]]
+        : [[32+right*20,42,2.2,5.6]];
+    if(dead) {
+      path('M20 40l8 9m-8 0 8-9m9 0 8 9m-8 0 8-9',null,'#f7f9f4',2.4);
+    } else for(const [x,y,rx,ry] of eyeSpecs) {
+      if(state==='hit') {
+        const sign=x<32 ? 1 : -1;
+        path(`M${x-sign*4} ${y-4} l${sign*7} 4 l${-sign*7} 4`,null,'#f6fcf9',2.3);
+      } else if(state==='defend') {
+        path(`M${x-rx} ${y-1} q${rx} 5 ${rx*2} 0`,null,'#f6fcf9',2.3);
+      } else {
+        const squash=attack ? .72 : 1;
+        oval(x,y,rx,ry*squash,'#fbfff7');
+        oval(x+right*.55,y+.4,rx*.74,ry*.74*squash,'#43afd1');
+        oval(x-1,y-1.6,rx*.23,ry*.2,'#90dcf0');
+        if(attack) path(`M${x-rx} ${y-4.9} l${2*rx} ${x<32 ? 2 : -2}`,null,'#322638',2.4);
+      }
+    }
+    c.save(); c.translate(32-right*2,20); c.rotate(f.sprout + (back?-.12:0));
+    if(!back) path('M1 0 C-9 3 -16 -3 -12 -7 C-9 -10 -4 -6 1 0Z','#a0bd67',ink,2.1);
+    path('M0 0 C-2 -8 3 -18 8 -14 C13 -10 8 -3 0 0Z','#9bbb68',ink,2.1);
+    path('M1 0 C-6 -4 -11 -14 -7 -17 C-3 -21 7 -10 4 -3Z','#f3c854',ink,2.2);
+    path('M1 -3 C-4 -6 -6 -12 -5 -14',null,'#ffec95',1.8);
+    c.restore(); c.restore();
+    if(f.flare>0.1 && (attack || state==='defend' || dead)) {
+      c.save(); c.globalAlpha*=f.flare*.85;
+      for(let i=0;i<3;i++) {
+        const x=attack?32+facing*(21+i*3):10+i*20;
+        oval(x,ground-1-i%2*4,2+i%2,1.3,'#81634e');
+      }
+      c.restore();
+    }
+    if(state==='alert') path('M51 15l4-6m0 11 7-3',null,'#f3c854',2.1);
+    if(state==='hit') path('M47 13l6-5m-2 9 7 0',null,'#ecc582',2.1);
+  }
+
+  function draw(c, ent, centerX, feetY, size, motion) {
+    if(isMsharik(ent)) {
+      c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
+      drawMsharik(c,motion||{}); c.restore(); return;
+    }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw };
+  return { draw, isMsharik, msharikDirection, msharikPose };
 })();

@@ -63,7 +63,17 @@ const TinymistCharacter = (() => {
       c.clearRect(0, 0, canvas.width, canvas.height);
       const time = reducedMotion.matches ? 1 : now / 1000;
       if (actor.kind === 'mob' || actor.kind === 'shadow') {
-        AtlasActors.draw(c, actor, 120, 203 + Math.sin(time * 2.4) * 4, 198);
+        if (AtlasActors.isMsharik(actor)) {
+          const motion = canvas.actorMotion;
+          const p = motion ? Math.max(0, Math.min(1, (now-motion.start)/motion.duration)) : 1;
+          const active = motion && (p < 1 || motion.state === 'death');
+          const state = active ? motion.state : 'idle';
+          const progress = reducedMotion.matches ? (state === 'death' ? 1 : active ? .55 : 0) :
+            (active ? p : (time/1.65)%1);
+          AtlasActors.draw(c, actor, 120, 203, 198, { state, progress, direction: 7 });
+        } else {
+          AtlasActors.draw(c, actor, 120, 203 + Math.sin(time * 2.4) * 4, 198);
+        }
       } else {
         drawGhost(c, 120, 155, time, { size: 5.4 });
       }
@@ -76,6 +86,11 @@ const TinymistCharacter = (() => {
     canvas.width = canvas.height = 240;
     canvas.className = 'tinymist-portrait';
     canvas.setAttribute('aria-hidden', 'true');
+    if (AtlasActors.isMsharik(actor)) {
+      canvas.playActorPose = (state, duration=440) => {
+        canvas.actorMotion = { state, duration, start:performance.now() };
+      };
+    }
     portraits.set(canvas, actor ?? { kind: 'player' });
     portraitFrame ??= requestAnimationFrame(drawPortraits);
     return canvas;
