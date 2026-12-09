@@ -20,7 +20,7 @@ end $$;
 
 -- Work in a remote unused region and give the patrol one initial exit.
 insert into tinymist.hunts(region_x,region_y,x,y,species,level,hp,max_hp,next_step)
-  values(83300,83300,999600,999607,0,1,9,9,'infinity');
+  values(83300,83300,999600,999607,1,1,9,9,'infinity');
 insert into tinymist.tiles(x,y,base,prop,built) values
   (999600,999606,1,null,false),
   (999601,999606,1,null,false),

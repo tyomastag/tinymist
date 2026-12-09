@@ -662,7 +662,7 @@
   <header class="top-hud">
     <div class="hud-bar glass">
       <div class="hud-left">
-        <span id="murderBadge" class="pill-tag hostile" hidden title="Метка за убийство игрока. Монстры поблизости нападают первыми.">Murder</span>
+        <span id="murderBadge" class="pill-tag hostile" hidden title="Метка за убийство игрока. Агрессивные монстры замечают тебя с большей дистанции.">Murder</span>
         <span id="hudBiomeDot" class="biome-dot" style="background:#566d48"></span>
         <div class="hud-title-wrap">
           <div id="hudBiomeName" class="hud-biome-name">Сумеречный Дозор</div>
@@ -797,7 +797,8 @@
     </div>
   </section>
   <script src="telegram-auth.js"></script>
-  <script src="online-world.js"></script>
+  <script src="online-world.js?v=pursuit-1"></script>
+  <script src="mob-pursuit.js?v=pursuit-1"></script>
   <script src="peer-motion.js"></script>
   <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
@@ -2305,7 +2306,7 @@
             const near=Math.hypot(ent.x-player.x,ent.y-player.y)<1.9;
             if(moving) ent.facing=AtlasActors.msharikDirection(dx,dy,ent.facing);
             else if(near) ent.facing=AtlasActors.msharikDirection(player.x-ent.x,player.y-ent.y,ent.facing);
-            const state=moving ? 'crawl' : near ? 'alert' : 'idle';
+            const state=moving ? 'crawl' : (ent.alerted || (near && !ent.aggro)) ? 'alert' : 'idle';
             const p=reducedCreatureMotion.matches ? 0 :
               moving ? (step ? ent.motionElapsed/step.duration : time*2.7)%1 : (time/(near?1.05:1.75))%1;
             AtlasActors.draw(c,ent,x,feet,size,{state,progress:p,direction:ent.facing??0,time,reduced:reducedCreatureMotion.matches});
@@ -2446,22 +2447,39 @@
           [getTile(ent.x, ent.y), getTile(ent.x+1, ent.y), getTile(ent.x-1, ent.y), getTile(ent.x, ent.y+1), getTile(ent.x, ent.y-1)]
             .some(nt => nt.prop && nt.prop.type === 'lanternpost' && nt.prop.playerBuilt);
 
-        ent.alerted = !isInSettlement(player.x, player.y) && !nearLantern && ent.aggro && st.discovered && dist <= 3.2;
+        const isMob = ent.kind === 'mob';
+        const pursuit = TinymistMob.pursuit(ent, player.level);
+        const homeDistance = t => Math.abs(t.x - ent.homeX) + Math.abs(t.y - ent.homeY);
+        const targetDistance = t => Math.abs(t.x - player.x) + Math.abs(t.y - player.y);
+        const couldNotice = isMob ? pursuit.radius > 0 && cheb <= pursuit.radius + (player.murder ? 1 : 0) : dist <= 3.2;
+        const wasAlerted = ent.alerted;
+        ent.alerted = !isInSettlement(player.x, player.y) && !nearLantern && ent.aggro && st.discovered && couldNotice &&
+          (!isMob || (player.graceTimer <= 0 && homeDistance(pTile) <= 8));
+        if (isMob) {
+          if (ent.alerted && !wasAlerted) {
+            ent.windup = .65;
+            ent.moveCooldown = Math.min(ent.moveCooldown, .65);
+          }
+          ent.windup = ent.alerted ? Math.max(0, (ent.windup || 0) - dt) : 0;
+        }
 
-        if (ent.alerted && cheb === 1 && canStep(pTile, ent.x - player.x, ent.y - player.y) && player.graceTimer <= 0) {
+        if (ent.alerted && !ent.windup && cheb === 1 && canStep(pTile, ent.x - player.x, ent.y - player.y) && player.graceTimer <= 0) {
           startCombat(ent, true);
           return;
         }
 
         ent.moveCooldown -= dt;
         if (ent.moveCooldown <= 0) {
-          const isMob = ent.kind === 'mob';
-          ent.moveCooldown = isMob ? (AtlasActors.isMsharik(ent) ? 4.5 : 3) + Math.random() : (ent.alerted || targetBag) ? 1.1 : 1.8 + Math.random() * 2.2;
+          ent.moveCooldown = isMob
+            ? ent.alerted ? pursuit.seconds : (AtlasActors.isMsharik(ent) ? 4.5 : 3) + Math.random()
+            : (ent.alerted || targetBag) ? 1.1 : 1.8 + Math.random() * 2.2;
           const openTiles = DIRS_8.filter(d => (!isMob || !d.dx || !d.dy) && canStep(st, d.dx, d.dy))
             .map(d => getTile(ent.x + d.dx, ent.y + d.dy))
             .filter(nt => !isInSettlement(nt.x, nt.y) && !getEntityAt(nt.x, nt.y) && !(nt.x === player.x && nt.y === player.y));
+          const returningHome = isMob && !ent.alerted && homeDistance(st) > 3;
           const valid = isMob ? openTiles.filter(tile =>
-            Math.abs(tile.x - ent.homeX) + Math.abs(tile.y - ent.homeY) <= 3 &&
+            (ent.alerted ? !ent.windup && homeDistance(tile) <= 7 && targetDistance(tile) < targetDistance(st)
+              : returningHome ? homeDistance(tile) < homeDistance(st) : homeDistance(tile) <= 3) &&
             !tile.prop?.playerBuilt && !getLootBagAt(tile.x, tile.y)) : openTiles;
 
           if (valid.length > 0) {
@@ -2469,8 +2487,9 @@
             if (targetBag) {
               valid.sort((a, b) => Math.hypot(a.x - targetBag.x, a.y - targetBag.y) - Math.hypot(b.x - targetBag.x, b.y - targetBag.y));
               pick = valid[0];
-            } else if (ent.alerted) {
-              valid.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
+            } else if (returningHome || ent.alerted) {
+              const score = returningHome ? homeDistance : isMob ? targetDistance : t => Math.hypot(t.x - player.x, t.y - player.y);
+              valid.sort((a, b) => score(a) - score(b));
               pick = valid[0];
             } else {
               pick = valid[Math.floor(Math.random() * valid.length)];
@@ -3597,7 +3616,10 @@
           const mob = previous.get(id) || {};
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
-          Object.assign(mob, snapshot, { id, aggro:aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)) });
+          Object.assign(mob, snapshot, { id,
+            aggro: snapshot.aggro ?? (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot))),
+            alerted: !!snapshot.alerted
+          });
           mobs.push(mob);
         }
       }
