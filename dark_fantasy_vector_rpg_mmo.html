@@ -50,6 +50,22 @@
       font-size: 13px;
     }
 
+    #game { width: 100%; height: 100%; }
+    #connectionGate {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: grid;
+      place-content: center;
+      padding: 20px;
+      background: rgba(9,11,13,0.87);
+    }
+    #connectionGate[hidden] { display: none; }
+    .connection-card { max-width: 24rem; border-radius: 14px; padding: 18px; text-align: center; }
+    .connection-card h1 { margin: 0; font-size: 19px; }
+    .connection-card p { margin: 8px 0 0; line-height: 1.5; color: var(--text-muted); }
+    .connection-card button { margin-top: 14px; }
+    .telegram-link { display: inline-block; margin-bottom: 10px; padding: 6px 0; color: var(--accent-blue); }
     #worldCanvas {
       display: block;
       width: 100%;
@@ -981,6 +997,7 @@
   </style>
 </head>
 <body>
+  <main id="game" inert>
   <canvas id="worldCanvas"></canvas>
 
   <!-- ВЕРХНИЙ HUD + КОМПАС ДО МЕШКА ПАВШЕГО -->
@@ -1190,6 +1207,16 @@
     </div>
   </div>
 
+  </main>
+  <section id="connectionGate" aria-labelledby="connectionTitle">
+    <div class="glass connection-card">
+      <h1 id="connectionTitle">Вход в мир…</h1>
+      <p id="connectionDetail" role="status"></p>
+      <button id="connectionRetry" class="btn btn-amber" hidden>Повторить подключение</button>
+    </div>
+  </section>
+  <script src="telegram-auth.js"></script>
+  <script src="online-world.js"></script>
   <script src="terrain.js"></script>
   <script src="./actors.js"></script>
   <script src="village.js"></script>
@@ -1466,6 +1493,9 @@
         equipped: { weapon: null, armor: null, boots: null, artifact: null, tool: null }
       };
 
+      let online = null, gameReady = false;
+      const nearbyPlayers = new Map();
+      const sharedEdits = new Map();
       const discoveredResources = new Set(['wood', 'stone', 'herb']);
       const unlockedRecipes = new Set();
       let hasNewBlueprint = false;
@@ -1540,6 +1570,7 @@
       }
 
       function spendStat(statKey) {
+        if (online) return online.send('stat', { id: statKey });
         if (player.statPoints <= 0) return;
         player.statPoints--;
         if (statKey === 'str') player.baseStr++;
@@ -1590,6 +1621,7 @@
       }
 
       function pickupLootBag(bag) {
+        if (online) return online.send('loot', { id: bag.id });
         const idx = lootBags.indexOf(bag);
         if (idx >= 0) lootBags.splice(idx, 1);
 
@@ -1751,6 +1783,7 @@
       }
 
       function harvestTile(tile) {
+        if (online) return online.send('harvest', { x: tile.x, y: tile.y });
         if (!tile.prop || tile.prop.playerBuilt || isInSettlement(tile.x, tile.y) || combat.active ||
             Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y)) > 1) return;
         const now = performance.now();
@@ -1803,6 +1836,7 @@
       }
 
       function breakBlock(tile) {
+        if (online) return online.send('dig', { x: tile.x, y: tile.y });
         if (!mayEditTerrain(tile)) return;
         if (tile.prop?.playerBuilt) {
           const id = tile.prop.type === 'barrier' ? 'bld_barrier' : 'bld_lantern';
@@ -1840,6 +1874,7 @@
       }
 
       function placeBlockOnTile(tile, id) {
+        if (online) return online.send('build', { x: tile.x, y: tile.y, id });
         if (!mayEditTerrain(tile) || tile.elev >= TinymistTerrain.maxElevation ||
             tile.prop || !TinymistTerrain.materials[id] || !(materialBag(id)[id] > 0)) return;
         const col = editColumn(tile);
@@ -1850,6 +1885,7 @@
       }
 
       function placePropOnTile(tile, itemId, propType, msg) {
+        if (online) return online.send('build', { x: tile.x, y: tile.y, id: itemId });
         if (!mayEditTerrain(tile) || !(player.items[itemId] > 0) || isTileWater(tile) || tile.prop) return;
         player.items[itemId]--;
         tile.modified = true;
@@ -1937,7 +1973,14 @@
 
       function getMobAt(x, y) { return mobs.find(m => m.x === x && m.y === y); }
       function getShadowAt(x, y) { return shadows.find(s => s.x === x && s.y === y); }
-      function getEntityAt(x, y) { return getMobAt(x, y) || getShadowAt(x, y); }
+      function getEntityAt(x, y) {
+        if (online) {
+          const selected = nearbyPlayers.get(inspectedPeer);
+          if (selected && selected.x === x && selected.y === y) return selected;
+          for (const other of nearbyPlayers.values()) if (other.x === x && other.y === y) return other;
+        }
+        return getMobAt(x, y) || getShadowAt(x, y);
+      }
 
       // =========================================================================
       // 8. БОЁВКА КНБ (С УЧЁТОМ АРТЕФАКТОВ И ПОТЕРИ ЛУТА)
@@ -1950,7 +1993,7 @@
       function pickEnemyMove() { return RPS_LIST[Math.floor(Math.random() * 3)]; }
 
       function startCombat(enemy, isAmbush = false) {
-        if (combat.active) return;
+        if (online || combat.active) return;
         if (isInSettlement(player.x, player.y) || isInSettlement(enemy.x, enemy.y)) {
           if (!isAmbush) showToast('Бой возможен только за воротами Дозора');
           return;
@@ -2224,6 +2267,10 @@
         const len = Math.hypot(dx, dy) || 1;
         player.lookX = dx / len; player.lookY = dy / len;
 
+        if (online) {
+          if (!canStep(curTile, dx, dy)) return false;
+          return online.send('move', { dx, dy });
+        }
         const ent = getEntityAt(nx, ny);
         if (ent && Math.abs(nextTile.elev - curTile.elev) <= 1) {
           startCombat(ent, false);
@@ -2559,7 +2606,7 @@
         const tile = tileCache.get(tileKey(ent.x, ent.y));
         if (!tile || !tile.discovered) return;
         const { x, y } = tileToWorldCenter(ent.renderX, ent.renderY, ent.renderElev);
-        const isTraveler = ent.kind === 'shadow';
+        const isTraveler = ent.kind === 'shadow' || ent.kind === 'player';
         const airborne = !isTraveler && ['herb', 'essence', 'coal'].includes(ent.drop);
         const bob = Math.sin(time * (airborne ? 2.4 : 3.2) + ent.renderX * 0.6 + ent.renderY) * (airborne ? 1.8 : 0.75);
         const size = ent.drop === 'crystal' ? 42 : 38;
@@ -2567,7 +2614,7 @@
         c.save();
         c.fillStyle = 'rgba(9,11,13,0.42)';
         c.beginPath(); c.ellipse(x, y + 9.5, 10.5, 3.1, 0, 0, Math.PI * 2); c.fill();
-        AtlasActors.draw(c, ent, x, feet, size);
+        AtlasActors.draw(c, ent.avatar || ent, x, feet, size);
 
         c.lineWidth = 2.5;
         c.lineJoin = 'round';
@@ -2578,7 +2625,7 @@
         const labelX = isTraveler ? x : x + size * 0.39;
         const labelY = isTraveler ? feet - size + 1 : y - 3;
         c.strokeText(label, labelX, labelY);
-        c.fillStyle = ent.carryingLoot ? '#ffda80' : ent.aggro ? '#f6aba0' : '#dbdfd6';
+        c.fillStyle = ent.kind === 'player' ? '#9aebdb' : ent.carryingLoot ? '#ffda80' : ent.aggro ? '#f6aba0' : '#dbdfd6';
         c.fillText(label, labelX, labelY);
 
         if (ent.carryingLoot) {
@@ -2803,7 +2850,7 @@
         if (player.graceTimer > 0 && !combat.active) player.graceTimer = Math.max(0, player.graceTimer - dt);
 
         const pSt = getPlayerStats();
-        if (!combat.active && player.hp < pSt.maxHp) {
+        if (!online && !combat.active && player.hp < pSt.maxHp) {
           player.regenTimer -= dt;
           if (player.regenTimer <= 0) {
             player.hp = Math.min(pSt.maxHp, player.hp + 1);
@@ -2841,7 +2888,7 @@
           emitSmokePuff(pc.x, pc.y - 3, player.vx, player.vy, false);
         }
 
-        if (!combat.active && player.pathQueue.length > 0) {
+        if (!combat.active && !online?.busy && player.pathQueue.length > 0) {
           player.stepTimer -= dt;
           if (player.stepTimer <= 0) {
             const next = player.pathQueue.shift();
@@ -2849,14 +2896,18 @@
               player.pathQueue = []; player.pendingAction = null;
             }
             player.stepTimer = Math.max(0.10, 0.16 - pSt.spd * 0.003);
-            if (player.pathQueue.length === 0 && player.pendingAction) {
-              const act = player.pendingAction;
-              player.pendingAction = null;
-              if (Math.hypot(act.tile.x - player.x, act.tile.y - player.y) <= 1.6) {
-                if (act.type === 'harvest') harvestTile(act.tile);
-                if (act.type === 'inspect') openTileSheet(act.tile);
-              }
+          }
+        }
+        if (!online?.busy && player.pathQueue.length === 0 && player.pendingAction) {
+          const act = player.pendingAction;
+          player.pendingAction = null;
+          if (Math.hypot(act.tile.x - player.x, act.tile.y - player.y) <= 1.6) {
+            if (act.type === 'harvest') harvestTile(act.tile);
+            if (act.type === 'loot') {
+              const bag = lootBags.find(b => b.id === act.id);
+              if (bag) pickupLootBag(bag);
             }
+            if (act.type === 'inspect') openTileSheet(act.tile);
           }
         }
 
@@ -2882,8 +2933,15 @@
           btnRecenter.classList.add('active');
         }
 
-        for (const s of shadows) updateEntityAI(s, dt);
-        for (const m of mobs) updateEntityAI(m, dt);
+        for (const other of nearbyPlayers.values()) {
+          other.renderX += (other.x - other.renderX) * followRate;
+          other.renderY += (other.y - other.renderY) * followRate;
+          other.renderElev += (getTile(other.x, other.y).elev - other.renderElev) * followRate;
+        }
+        if (!online) {
+          for (const s of shadows) updateEntityAI(s, dt);
+          for (const m of mobs) updateEntityAI(m, dt);
+        }
         updateCompass();
 
         for (let i = floatingTexts.length - 1; i >= 0; i--) {
@@ -2962,6 +3020,7 @@
 
         for (const ent of shadows) drawWorldActor(ctx, ent, time);
         for (const ent of mobs) drawWorldActor(ctx, ent, time);
+        for (const other of nearbyPlayers.values()) drawWorldActor(ctx, other, time);
 
         drawGhostPlayer(ctx, time);
 
@@ -3012,7 +3071,8 @@
         document.getElementById('hudBiomeDot').style.background = t.biome.top;
         const safe = isInSettlement(t.x, t.y);
         document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : t.biome.name;
-        document.getElementById('hudCoords').textContent = safe ? 'Под защитой стен' : `${player.x}, ${player.y} · H${t.elev}`;
+        const location = safe ? 'Под защитой стен' : `${player.x}, ${player.y} · H${t.elev}`;
+        document.getElementById('hudCoords').textContent = online ? `${location} · Рядом: ${nearbyPlayers.size}` : location;
         document.getElementById('hudHpText').textContent = `${player.hp}/${st.maxHp}`;
         document.getElementById('hudHpFill').style.width = `${Math.max(0, (player.hp / st.maxHp) * 100)}%`;
         document.getElementById('hudLvlText').textContent = `Ур.${player.level}`;
@@ -3029,6 +3089,7 @@
       const sideControls = document.getElementById('sideControls');
 
       let selectedMaterial = 'earth';
+      let inspectedPeer = null;
 
       function addTileAction(actions, label, style, action) {
         const button = document.createElement('button');
@@ -3109,7 +3170,7 @@
         const ent = getEntityAt(tile.x, tile.y);
         const bag = getLootBagAt(tile.x, tile.y);
 
-        if (bag) {
+        if (bag && !(ent?.kind === 'player' && inspectedPeer === ent.id)) {
           document.getElementById('sheetTitle').textContent = `Мешок павшего (${bag.owner})`;
           badge.className = 'pill-tag gold'; badge.textContent = 'Лут';
           document.getElementById('sheetSub').textContent = `Все утерянные ресурсы и снаряжение · ${tile.x}, ${tile.y}`;
@@ -3119,12 +3180,31 @@
             btn.textContent = 'Забрать всё добро';
             btn.onclick = () => pickupLootBag(bag);
           } else {
-            const path = findPath8(player.x, player.y, tile.x, tile.y, false);
+            const path = findPath8(player.x, player.y, tile.x, tile.y, !!online);
             btn.textContent = path.length > 0 ? 'Лететь к мешку' : 'Недосягаемо';
             btn.disabled = path.length === 0;
-            btn.onclick = () => { player.pathQueue = path; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
+            btn.onclick = () => {
+              player.pathQueue = path;
+              if (online) player.pendingAction = { type: 'loot', tile, id: bag.id };
+              player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
+            };
           }
           actions.appendChild(btn);
+        } else if (ent?.kind === 'player') {
+          document.getElementById('sheetTitle').textContent = ent.name;
+          badge.textContent = 'Игрок';
+          document.getElementById('sheetSub').textContent = `Уровень ${ent.level} · ♥ ${ent.hp}/${ent.maxHp} · ${tile.x}, ${tile.y}`;
+          if (isInSettlement(tile.x, tile.y) || isInSettlement(player.x, player.y)) {
+            lore.textContent = 'Под защитой Дозора. Атаковать игрока можно за стенами.';
+            lore.classList.add('show');
+          } else if (cheb <= 1) {
+            addTileAction(actions, 'Атаковать', 'btn-danger', () => online.send('attack', { id: ent.id }));
+          } else {
+            const path = findPath8(player.x, player.y, tile.x, tile.y, true);
+            if (path.length) addTileAction(actions, 'Подлететь к игроку', 'btn-primary', () => {
+              player.pathQueue = path; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
+            });
+          }
         } else if (ent) {
           document.getElementById('sheetTitle').textContent = `${ent.name} · Ур.${ent.level}`;
           badge.textContent = ent.carryingLoot ? 'С добычей!' : (ent.aggro ? 'Агрессивный' : 'Нейтральный');
@@ -3133,10 +3213,19 @@
           document.getElementById('sheetSub').textContent = `♥ ${ent.hp}/${ent.maxHp} · С:${ent.str} Ск:${ent.spd} З:${ent.def}`;
 
           if (!isInSettlement(player.x, player.y) && !isInSettlement(tile.x, tile.y) && cheb === 1 && Math.abs(tile.elev - curTile.elev) <= 1) {
-            const btn = document.createElement('button');
-            btn.className = 'btn btn-danger'; btn.textContent = 'Атаковать (КНБ)';
-            btn.onclick = () => startCombat(ent, false);
-            actions.appendChild(btn);
+            if (online) {
+              const moves = [...RPS_LIST, ...['scr_sight', 'scr_ash', 'scr_shadow'].filter(id => player.items[id] > 0)];
+              for (const move of moves) {
+                const name = RPS_NAMES[move] || getRecipe(move).name;
+                addTileAction(actions, name, RPS_NAMES[move] ? 'btn-danger' : 'btn-amber', () =>
+                  online.send('hunt', { x: ent.x, y: ent.y, move }));
+              }
+            } else {
+              const btn = document.createElement('button');
+              btn.className = 'btn btn-danger'; btn.textContent = 'Атаковать (КНБ)';
+              btn.onclick = () => startCombat(ent, false);
+              actions.appendChild(btn);
+            }
           } else {
             const path = findPath8(player.x, player.y, tile.x, tile.y, true);
             if (path.length > 0) {
@@ -3194,6 +3283,19 @@
           }
         }
 
+        if (online && ent?.kind === 'player') {
+          const others = [...nearbyPlayers.values()].filter(peer => peer.x === tile.x && peer.y === tile.y);
+          const showingBag = bag && inspectedPeer !== ent.id;
+          if (bag && !showingBag) addTileAction(actions, 'Осмотреть мешок', 'btn-ghost', () => {
+            inspectedPeer = null; openTileSheet(tile);
+          });
+          for (const peer of others) {
+            if (!showingBag && peer.id === ent.id) continue;
+            addTileAction(actions, peer.name, 'btn-ghost', () => {
+              inspectedPeer = peer.id; openTileSheet(tile);
+            });
+          }
+        }
         if (!ent && !bag && !isInSettlement(tile.x, tile.y)) {
           showTerrainActions(actions, tile, cheb);
         }
@@ -3220,6 +3322,7 @@
 
       function closeTileSheet() {
         selectedTile = null;
+        inspectedPeer = null;
         tileSheet.classList.remove('open');
         sideControls.style.transform = 'translateY(0)';
       }
@@ -3256,6 +3359,7 @@
       function canAfford(cost) { return Object.entries(cost).every(([k, v]) => (player.resources[k] || 0) >= v); }
 
       function craftItem(recId) {
+        if (online) return online.send('craft', { id: recId });
         const rec = getRecipe(recId);
         if (!rec || !canAfford(rec.cost)) return;
         for (const [k, v] of Object.entries(rec.cost)) player.resources[k] -= v;
@@ -3299,7 +3403,7 @@
 
         if (activeDrawer === 'hero') {
           const st = getPlayerStats();
-          title.textContent = 'Герой · Призрак';
+          title.textContent = online ? player.name : 'Герой · Призрак';
           sub.textContent = `Уровень ${player.level} · Опыт ${player.xp}/${player.xpNext} · Очков: ${player.statPoints}`;
 
           body.innerHTML = `
@@ -3361,6 +3465,15 @@
               </div>
             </div>
           `;
+          if (!online) {
+            const telegram = document.createElement('a');
+            telegram.href = 'https://t.me/tinymist_bot';
+            telegram.className = 'telegram-link';
+            telegram.textContent = 'Общий мир · Играть в Telegram ↗';
+            telegram.target = '_blank';
+            telegram.rel = 'noopener noreferrer';
+            body.prepend(telegram);
+          }
           body.querySelectorAll('.stat-plus').forEach(b => b.addEventListener('click', () => spendStat(b.dataset.up)));
           body.querySelectorAll('.pd-slot').forEach(el => el.addEventListener('click', () => openDrawer('bag')));
         } else if (activeDrawer === 'craft') {
@@ -3450,6 +3563,7 @@
             `;
             if (canUse) {
               row.querySelector('button').addEventListener('click', () => {
+                if (online) return online.send(rec.effect.heal ? 'heal' : 'return', { id });
                 if (rec.effect.heal) {
                   const st = getPlayerStats();
                   if (player.hp >= st.maxHp) { showToast('Здоровье уже полное'); return; }
@@ -3487,6 +3601,7 @@
               <button class="mini-btn ${isEq ? 'unequip' : 'use'}">${isEq ? 'Снять' : 'Надеть'}</button>
             `;
             row.querySelector('button').addEventListener('click', () => {
+              if (online) return online.send(isEq ? 'unequip' : 'equip', { id: isEq ? rec.slot : id });
               player.equipped[rec.slot] = isEq ? null : id;
               const st = getPlayerStats();
               player.hp = Math.min(st.maxHp, player.hp);
@@ -3590,7 +3705,7 @@
       });
 
       window.addEventListener('keydown', (e) => {
-        if (combat.active) return;
+        if (!gameReady || document.getElementById('game').inert || combat.active) return;
         const key = e.key.toLowerCase();
         if (key === 'escape') { closeTileSheet(); closeDrawer(); return; }
         if (activeDrawer || e.ctrlKey || e.metaKey || e.altKey ||
@@ -3719,8 +3834,8 @@
         }
       }
 
-      window.onload = function () {
-        if (!restoreWorld()) {
+      function startGame() {
+        if (!online && !restoreWorld()) {
           revealAround(0, 0, INITIAL_RADIUS);
           spawnEntities();
           if (savingEnabled) showToast('За южными воротами есть пруд. Выберите клетку, чтобы осмотреть её.');
@@ -3731,11 +3846,164 @@
         const pc = tileToWorldCenter(player.x, player.y, startTile.elev);
         camera.x = pc.x; camera.y = pc.y;
         updateTopHUD();
-        window.addEventListener('pagehide', saveWorld);
-        document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
-        setInterval(() => { if (!document.hidden) saveWorld(); }, 12000);
+        if (!online) {
+          window.addEventListener('pagehide', saveWorld);
+          document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
+          setInterval(() => { if (!document.hidden) saveWorld(); }, 12000);
+        } else {
+          document.addEventListener('visibilitychange', () => { if (document.hidden) stopPath(); });
+        }
+        gameReady = true;
         requestAnimationFrame(loop);
-      };
+      }
+
+      function stopPath() {
+        player.pathQueue = [];
+        player.pendingAction = null;
+      }
+
+      function applySharedEdits(edits) {
+        let changed = false;
+        for (const edit of edits) {
+          const key = tileKey(edit.x, edit.y);
+          const encoded = JSON.stringify(edit);
+          if (sharedEdits.get(key) === encoded) continue;
+          sharedEdits.set(key, encoded);
+          const tile = getTile(edit.x, edit.y);
+          tile.elev = edit.elev;
+          tile.terrain = edit.terrain;
+          tile.isBridge = !!edit.isBridge;
+          tile.flooded = false;
+          tile.prop = edit.prop ? {
+            ...edit.prop,
+            seed: edit.prop.seed ?? tile.detailSeed,
+            depletedUntil: edit.prop.depletedUntil > Date.now() ?
+              performance.now() + edit.prop.depletedUntil - Date.now() : 0
+          } : null;
+          changed = true;
+        }
+        if (changed) rebuildFlooding();
+      }
+
+      function syncNearby(players) {
+        const present = new Set();
+        for (const peer of players) {
+          if (peer.id === player.id) continue;
+          present.add(peer.id);
+          let actor = nearbyPlayers.get(peer.id);
+          if (!actor) {
+            const skin = parseInt(peer.id.slice(0, 6), 16) % SHADOW_NAMES.length;
+            actor = { kind: 'player', avatar: { kind: 'shadow', name: SHADOW_NAMES[skin] } };
+            nearbyPlayers.set(peer.id, actor);
+          }
+          if (actor.x == null || Math.max(Math.abs(actor.x - peer.x), Math.abs(actor.y - peer.y)) > 2) {
+            actor.renderX = peer.x; actor.renderY = peer.y; actor.renderElev = getTile(peer.x, peer.y).elev;
+          }
+          Object.assign(actor, peer);
+        }
+        for (const id of nearbyPlayers.keys()) if (!present.has(id)) nearbyPlayers.delete(id);
+      }
+
+      function sheetState() {
+        if (!selectedTile) return '';
+        const {x, y} = selectedTile, entity = getEntityAt(x, y);
+        return JSON.stringify([sharedEdits.get(tileKey(x, y)), entity?.id, entity?.kind, entity?.hp,
+          [...nearbyPlayers.values()].filter(peer => peer.x === x && peer.y === y).map(peer => peer.id),
+          getLootBagAt(x, y)?.id, player.x, player.y, player.resources, player.items,
+          getPlayerToolTier(), (selectedTile.prop?.depletedUntil || 0) > performance.now()]);
+      }
+
+      let lastSheetState = '', lastHeroState = '';
+      function applyWorld(snapshot, action) {
+        const own = snapshot.player;
+        const oldX = player.x, oldY = player.y, oldHp = player.hp;
+        Object.assign(player, own);
+        applySharedEdits(snapshot.edits);
+        syncNearby(snapshot.players);
+        mobs.length = 0;
+        for (const mob of snapshot.mobs || []) {
+          mobs.push({ ...mob, renderX: mob.x, renderY: mob.y, renderElev: getTile(mob.x, mob.y).elev });
+        }
+        lootBags.splice(0, lootBags.length, ...snapshot.lootBags.map(bag => ({
+          ...bag, isPlayerBag: bag.ownerId === player.id
+        })));
+        for (const resource of snapshot.discovered) discoveredResources.add(resource);
+        checkRecipeUnlocks(!gameReady);
+
+        if (action === 'join') {
+          revealAround(0, 0, INITIAL_RADIUS);
+          const centers = snapshot.explored || [];
+          for (let i = 0; i + 1 < centers.length; i += 2) revealAround(centers[i], centers[i + 1], REVEAL_RADIUS);
+        }
+        if (oldX !== own.x || oldY !== own.y || action === 'join') revealAround(own.x, own.y, REVEAL_RADIUS);
+        const jumped = Math.max(Math.abs(oldX - own.x), Math.abs(oldY - own.y)) > 1;
+        if (jumped) {
+          stopPath();
+          player.renderX = own.x; player.renderY = own.y; player.renderElev = getTile(own.x, own.y).elev;
+          camera.followPlayer = true;
+          if (gameReady && own.x === 0 && own.y === 0 && action !== 'return') {
+            showToast('Вы вернулись в Дозор. На месте поражения остался ваш лут.');
+          }
+        } else if (gameReady && own.hp < oldHp) {
+          showToast(`Вас атаковали · −${oldHp - own.hp} ОЗ`);
+        }
+        if (snapshot.message) showToast(snapshot.message);
+        updateTopHUD();
+        const heroState = JSON.stringify([own, snapshot.discovered]);
+        if (activeDrawer && heroState !== lastHeroState) renderDrawerContent();
+        lastHeroState = heroState;
+        const view = sheetState();
+        if (selectedTile && view !== lastSheetState) openTileSheet(selectedTile);
+        lastSheetState = view;
+      }
+
+      const gate = document.getElementById('connectionGate');
+      const retry = document.getElementById('connectionRetry');
+      function connectionState(title, detail = '', canRetry = false) {
+        document.getElementById('game').inert = !!title;
+        gate.hidden = !title;
+        document.getElementById('connectionTitle').textContent = title;
+        document.getElementById('connectionDetail').textContent = detail;
+        retry.hidden = !canRetry;
+      }
+
+      let connecting = false;
+      async function enterWorld() {
+        if (connecting) return;
+        connecting = true;
+        connectionState('Вход в мир…');
+        try {
+          const session = await TinymistTelegram.connect();
+          if (session) {
+            online = connectTinymistWorld(session, {
+              apply: applyWorld,
+              rejected(error) {
+                stopPath();
+                showToast(error.message || 'Действие недоступно');
+              },
+              interrupted(error) {
+                stopPath();
+                const detail = [401, 403].includes(error.status)
+                  ? 'Откройте игру заново из Telegram, чтобы обновить вход.'
+                  : 'Восстанавливаем соединение с сервером…';
+                connectionState('Связь с миром прервалась', detail, true);
+              },
+              resumed() { connectionState(''); }
+            });
+            await online.start();
+          }
+          startGame();
+          connectionState('');
+        } catch (error) {
+          online = null;
+          connectionState('Не удалось войти в мир', error.message || 'Откройте игру из Telegram ещё раз.', true);
+        } finally {
+          connecting = false;
+        }
+      }
+      retry.addEventListener('click', () => gameReady && online ? online.refresh() : enterWorld());
+      enterWorld();
+
     })();
   </script>
 </body>

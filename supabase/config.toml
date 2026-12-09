@@ -1,0 +1,5 @@
+project_id = "tinymist"
+
+[functions.tinymist-telegram-auth]
+# Telegram launch credentials arrive before the first Supabase Auth session.
+verify_jwt = false
