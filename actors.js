@@ -282,7 +282,8 @@ const AtlasActors = (() => {
   }
 
   const isCloverhorn = ent => ent?.kind==='mob' && (ent.species===6 || ent.name==='Клеверорог');
-  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : null;
+  const isUgleglaz = ent => ent?.kind==='mob' && (ent.species===4 || ent.name==='Углеглаз' || ent.name==='Теневой жнец');
+  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : isUgleglaz(ent) ? 'ugleglaz' : null;
   const nextCreatureMove = (ent,move) => isCloverhorn(ent) ?
     ({rock:'scissors',scissors:'paper',paper:'rock'}[move]||'rock') :
     isMsharik(ent) ? (move==='rock' ? 'paper' : 'rock') : null;
@@ -369,14 +370,58 @@ const AtlasActors = (() => {
     c.restore();
   }
 
+  // Unredrawn poses packed from the supplied model sheet.
+  const ugleglazFrames = {
+    s0:[0,0,180,186,93,179], s1:[320,0,170,186,92,179],
+    s2:[640,0,154,185,83,177], s3:[960,0,161,185,78,177],
+    s4:[1280,0,159,185,80,177], s5:[0,260,177,185,95,178],
+    s6:[320,260,152,187,75,178], s7:[640,260,174,186,79,180],
+    i0:[960,260,187,190,93,188], i1:[1280,260,188,199,97,213],
+    m0:[0,520,173,187,93,175], m1:[320,520,166,189,95,180],
+    m2:[640,520,171,193,88,183], m3:[960,520,172,190,90,172],
+    attack:[1280,520,275,220,154,197], hit:[0,780,215,207,101,203],
+    defend:[320,780,289,243,148,228], death:[640,780,255,204,138,195],
+    alert:[960,780,243,219,94,213]
+  };
+  let ugleglazAtlas;
+  function selectUgleglazFrame(state,direction,progress) {
+    const d=((direction%8)+8)%8, p=Math.min(1,Math.max(0,progress));
+    const neutral={key:'s'+d,mirror:false}, left=d>=5;
+    if(state==='death') return {key:p<.17?'hit':'death',mirror:false};
+    if(state==='hit'||state==='defend'||state==='alert') return {key:state,mirror:state!=='defend'&&left};
+    if(state==='attack') return p<.2||p>.95 ? neutral : {key:'attack',mirror:left};
+    if(state==='crawl' && [1,2,6,7].includes(d)) return {key:'m'+Math.min(3,Math.floor(p*4)),mirror:left};
+    if(state==='idle' && d===0) return {key:p>.6?'i1':'i0',mirror:false};
+    return neutral;
+  }
+
+  function drawUgleglaz(c,{state='idle',direction=0,progress=0}) {
+    if(!ugleglazAtlas) {
+      ugleglazAtlas=new Image();
+      ugleglazAtlas.src='assets/ugleglaz-reference.webp';
+    }
+    if(!ugleglazAtlas.complete||!ugleglazAtlas.naturalWidth) return;
+    const frame=selectUgleglazFrame(state,direction,progress);
+    const [sx,sy,sw,sh,ax,ay]=ugleglazFrames[frame.key];
+    const scale=.285, p=Math.max(0,Math.min(1,progress)), pulse=Math.sin(Math.PI*p);
+    const lateral=direction<4 ? 1 : -1;
+    const offset=state==='attack' ? lateral*7*pulse : state==='hit' ? -lateral*4*pulse : 0;
+    const lift=state==='crawl' && frame.key[0]==='s' ? 1.4*Math.abs(Math.sin(p*2*Math.PI)) : 0;
+    c.save();c.globalAlpha*=.25;c.fillStyle='#141015';c.beginPath();
+    c.ellipse(32+offset,60,15,2.1,0,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.translate(32+offset,60-lift);if(frame.mirror)c.scale(-1,1);
+    c.drawImage(ugleglazAtlas,sx,sy,sw,sh,-ax*scale,-ay*scale,sw*scale,sh*scale);
+    c.restore();
+  }
+
   function draw(c, ent, centerX, feetY, size, motion) {
     const grounded=groundedKind(ent);
     if(grounded) {
       c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
-      (grounded==='msharik' ? drawMsharik : drawCloverhorn)(c,motion||{}); c.restore(); return;
+      (grounded==='msharik' ? drawMsharik : grounded==='cloverhorn' ? drawCloverhorn : drawUgleglaz)(c,motion||{}); c.restore(); return;
     }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, isCloverhorn, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame };
+  return { draw, isMsharik, isCloverhorn, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose, selectCloverFrame, selectUgleglazFrame };
 })();
