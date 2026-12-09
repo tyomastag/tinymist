@@ -18,3 +18,12 @@ test('ram lowers horns in attack, keeps wool volume in death and short step elev
   assert.ok(actors.cloverPose('death',1).h>.62);
   for (let k=0;k<=20;k++) assert.ok(actors.cloverPose('crawl',k/20).lift<=2.1);
 });
+test('reference frames keep exact facing and use the original terminal death pose',()=>{
+  const keys=[0,1,2,3,4,5,6,7].map(d=>actors.selectCloverFrame('idle',d,0).key);
+  assert.deepEqual(keys,['i0','s1','s2','s3','s4','s5','s6','s7']);
+  assert.deepEqual([.08,.32,.57,.82].map(p=>actors.selectCloverFrame('crawl',1,p).key),['m0','m1','m2','m3']);
+  assert.equal(actors.selectCloverFrame('crawl',7,.5).mirror,true);
+  assert.equal(actors.selectCloverFrame('crawl',4,.5).key,'s4');
+  assert.equal(actors.selectCloverFrame('death',7,1).key,'death');
+  assert.equal(actors.selectCloverFrame('death',7,1).mirror,false);
+});
