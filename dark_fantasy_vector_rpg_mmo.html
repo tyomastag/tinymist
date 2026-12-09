@@ -803,9 +803,9 @@
   <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
   <script src="terrain.js"></script>
-  <script src="field-creature-data.js?v=1"></script>
+  <script src="field-creature-data.js?v=2"></script>
   <script src="field-creatures.js?v=1"></script>
-  <script src="./actors.js?v=field-1"></script>
+  <script src="./actors.js?v=field-2"></script>
   <script src="village.js"></script>
   <script src="character-view.js?v=kamnerog-2"></script>
   <script src="combat-panel.js?v=field-1"></script>
@@ -1526,6 +1526,8 @@
       const KAMNEROG = { species:8, name:'Камнерог', aggro:false, color:'#a69b83', drop:'stone' };
       const BAMBOO_PANDA = { species:9, name:'Бамбуковая панда', aggro:false, color:'#7fb66b', drop:'herb' };
       const SHELESTEN = { species:7, name: 'Шелестень', aggro:false, color:'#d7c6a5', drop:'bone' };
+      const TLENYSH = { species:10, name:'Тленыш', aggro:true, color:'#a1b65c', drop:'bone' };
+      const FLINT = { species:11, name:'Кремнезуб', aggro:true, color:'#aa7356', drop:'stone' };
       const shelestenRuins = tile => [3,20,21,23].includes(tile.biome.id);
       const cloverField = tile => tile.elev>0 && (tile.biome.id===12 || (tile.elev===1 && tile.biome.id===3));
       const SHADOW_NAMES = ['Vex', 'Kael', 'Nyx', 'Mora', 'Sable', 'Dusk', 'Orin'];
@@ -1543,6 +1545,24 @@
         return { str, spd, def, maxHp, hp: maxHp };
       }
 
+      function selectLocalMob(t, level, rx, ry, defeated) {
+        const forest=[6,8].includes(t.biome.id) && level>=2;
+        const ruins=shelestenRuins(t) && level>=3;
+        const rocky=t.elev>=3 && level>=4;
+        const p=seed=>hash2D(Math.floor(rx/12),Math.floor(ry/12),seed);
+        if(defeated?.species===9) return forest ? BAMBOO_PANDA : null;
+        if(defeated?.species===10) return ruins ? TLENYSH : null;
+        if(defeated?.species===11) return rocky ? FLINT : null;
+        if(level===1) return MSHARIK;
+        if(cloverField(t) && p(628)<.70) return CLOVERHORN;
+        if(ruins && p(634)<.27) return TLENYSH;
+        if(ruins && p(631)<.35) return SHELESTEN;
+        if(rocky && level>=5 && p(632)<.40) return KAMNEROG;
+        if(rocky && p(635)<.30) return FLINT;
+        if(forest && p(633)<.50) return BAMBOO_PANDA;
+        return MOB_TEMPLATES[Math.floor(Math.random()*MOB_TEMPLATES.length)];
+      }
+
       function spawnSingleMob(cx, cy, maxDist, minDist, defeated = null) {
         for (let tries = 0; tries < 80; tries++) {
           const rx = cx + Math.floor((Math.random() * 2 - 1) * maxDist);
@@ -1557,7 +1577,7 @@
 
           const distFromOrigin = Math.hypot(rx, ry);
           const level = Math.min(20, 1 + Math.max(0, Math.floor((distFromOrigin - 10) / 10)));
-          const tpl = defeated?.species === 9 ? ([6,8].includes(t.biome.id) && level>=2 ? BAMBOO_PANDA : null) : level===1 ? MSHARIK : cloverField(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),628)<.70 ? CLOVERHORN : level>=3 && shelestenRuins(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),631)<.35 ? SHELESTEN : level>=5 && t.elev>=3 && hash2D(Math.floor(rx/12),Math.floor(ry/12),632)<.40 ? KAMNEROG : level>=2 && [6,8].includes(t.biome.id) && hash2D(Math.floor(rx/12),Math.floor(ry/12),633)<.50 ? BAMBOO_PANDA : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
+          const tpl = selectLocalMob(t, level, rx, ry, defeated);
           if (!tpl) continue;
           const st = tpl===MSHARIK ? {str:2,spd:2,def:2,hp:6,maxHp:6} : buildEntityStats(level);
           if(tpl===CLOVERHORN) st.hp=st.maxHp=4+3*level;
@@ -3626,7 +3646,7 @@
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
           Object.assign(mob, snapshot, { id,
-            aggro: snapshot.aggro ?? (snapshot.species===2 || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
+            aggro: snapshot.aggro ?? ([2,10,11].includes(snapshot.species) || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
             alerted: !!snapshot.alerted
           });
           mobs.push(mob);

@@ -291,6 +291,8 @@ const AtlasActors = (() => {
     [2,'skull','Листвокост','Костяной гончий'],
     [3,'wood','Корнеголем','Кристальный голем'],
     [9,'panda','Бамбуковая панда'],
+    [10,'zombie','Тленыш'],
+    [11,'flint','Кремнезуб'],
   ];
   const fieldKind = ent => {
     if(ent?.kind!=='mob') return null;

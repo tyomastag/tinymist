@@ -6,7 +6,7 @@ const src = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('legacy saves and network species preserve identity and use the new art',()=>{
   const api=vm.runInNewContext(src('actors.js')+'\nAtlasActors');
-  for(const [species,old,art] of [[1,'Болотный дух','shadow'],[2,'Костяной гончий','skull'],[3,'Кристальный голем','wood'],[9,'Бамбуковая панда','panda']]){
+  for(const [species,old,art] of [[1,'Болотный дух','shadow'],[2,'Костяной гончий','skull'],[3,'Кристальный голем','wood'],[9,'Бамбуковая панда','panda'],[10,'Тленыш','zombie'],[11,'Кремнезуб','flint']]){
     assert.equal(api.groundedKind({kind:'mob',species}),art);
     assert.equal(api.groundedKind({kind:'mob',name:old}),art);
   }
@@ -17,7 +17,7 @@ test('legacy saves and network species preserve identity and use the new art',()
 
 test('each sheet has unique turns, all combat poses and stable portrait scale',()=>{
   const api=vm.runInNewContext(src('field-creature-data.js')+'\n'+src('field-creatures.js')+'\nAtlasFieldCreatures');
-  assert.equal(vm.runInNewContext(src('field-creature-data.js')+'\nObject.keys(FieldCreatureFrames).length'),4);
+  assert.equal(vm.runInNewContext(src('field-creature-data.js')+'\nObject.keys(FieldCreatureFrames).length'),6);
   const defs=vm.runInNewContext(src('field-creature-data.js')+'\nFieldCreatureFrames');
   for(const [kind,d] of Object.entries(defs)){
     assert.equal(new Set(d.idle).size,8,kind);
