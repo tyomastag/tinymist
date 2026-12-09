@@ -1745,6 +1745,12 @@
         if (combat.active) showBattle(localBattleState());
       }
 
+      // Same quantity rules as the authoritative hunt_loot_amount.
+      function huntLootAmount(mobLevel, heroLevel, eventHunt) {
+        if (eventHunt) return 1;
+        return 1 + Math.min(4, Math.max(0, Math.floor(mobLevel / 3))) + (mobLevel - heroLevel >= 3 ? 1 : 0);
+      }
+
       function endCombat(victory, fled = false) {
         if (!combat.active) return;
         const enemy = combat.enemy;
@@ -1758,7 +1764,8 @@
         if (victory) {
           result.xp = 14 + enemy.level * 8;
           const dropRes = enemy.drop || 'essence';
-          const dropAmt = 1 + (Math.random() < 0.45 ? 1 : 0);
+          const dropAmt = enemy.kind === 'mob' ? huntLootAmount(enemy.level, oldLevel, enemy.archAmbush)
+            : 1 + (Math.random() < 0.45 ? 1 : 0);
           result.loot[dropRes] = dropAmt;
           result.lootMode = 'inventory';
           addResource(dropRes, dropAmt);

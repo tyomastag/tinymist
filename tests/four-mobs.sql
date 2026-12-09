@@ -47,7 +47,7 @@ begin
  update tinymist.encounters set enemy_move='rock' where id=e_id;
  perform tinymist.encounter_action(uid,'battle_move',jsonb_build_object('id',e_id,'round',1,'move','paper'));
  draft:=tinymist.encounter_snapshot(uid);
- if draft#>>'{result,outcome}' is distinct from 'victory' or draft#>>'{result,loot,herb}' is distinct from '1' then
+ if draft#>>'{result,outcome}' is distinct from 'victory' or draft#>>'{result,loot,herb}' is distinct from tinymist.hunt_loot_amount(h.level,p.level,false)::text then
    raise exception 'Bad panda reward: %',draft; end if;
  if (select not respawn_pending or returns_at<clock_timestamp()+interval '40 seconds' from tinymist.hunts where (region_x,region_y)=(h.region_x,h.region_y)) then
    raise exception 'Panda respawn delay changed'; end if;

@@ -53,7 +53,7 @@ begin
    update tinymist.encounters set enemy_move='rock' where id=e_id;
    perform tinymist.encounter_action(uid,'battle_move',jsonb_build_object('id',e_id,'round',1,'move','paper'));
    draft:=tinymist.encounter_snapshot(uid);
-   if draft#>>'{result,outcome}' is distinct from 'victory' or draft#>>array['result','loot',reward] is distinct from '1' then
+   if draft#>>'{result,outcome}' is distinct from 'victory' or draft#>>array['result','loot',reward] is distinct from tinymist.hunt_loot_amount(h.level,p.level,false)::text then
      raise exception 'Invalid reward for %: %',sp,draft; end if;
    if exists(select from tinymist.hunts q where (q.region_x,q.region_y)=(rx,ry)
            and (not q.respawn_pending or q.returns_at<clock_timestamp()+interval '40 seconds')) then
