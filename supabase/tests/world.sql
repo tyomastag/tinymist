@@ -45,24 +45,35 @@ begin
  end;
 end $$;
 reset role;
--- Position both participants at the quarry to exercise successive actions without wall-clock sleeps.
+-- Test terrain work just beyond the protected town apron.
+update tinymist.players set x=-9,y=5 where id=(select id from tm_test_accounts where n=1);
+update tinymist.players set x=-10,y=5 where id=(select id from tm_test_accounts where n=2);
+insert into tinymist.tiles(x,y,base) values (-9,4,1);
+set local role authenticated;
+do $$
+declare s jsonb;
+begin
+ perform pg_temp.login(1);
+ s:=public.tm_world('dig','{"x":-9,"y":4}',pg_temp.ticket());
+ perform pg_temp.check_that(s#>>'{player,resources,earth}'='1','dig credits material');
+ s:=public.tm_world('build','{"x":-9,"y":4,"id":"earth"}',pg_temp.ticket());
+ perform pg_temp.check_that(not ((s#>'{player,resources}') ? 'earth'),'build consumes material');
+ perform pg_temp.login(2);
+ s:=public.tm_world('sync');
+ perform pg_temp.check_that(exists(select from jsonb_array_elements(s->'edits') e
+   where e->>'x'='-9' and e->>'y'='4' and e#>>'{terrain,placed,0}'='earth'),'shared construction');
+end $$;
+reset role;
+-- Keep the resource and duel fixtures next to the original quarry.
 update tinymist.players set x=-1,y=5 where id=(select id from tm_test_accounts where n=1);
 update tinymist.players set x=0,y=5,hp=1 where id=(select id from tm_test_accounts where n=2);
 set local role authenticated;
 do $$
 declare s jsonb; bag_id uuid; target uuid:=(select id from tm_test_accounts where n=2);
 begin
+ perform pg_temp.login(1);
  s:=public.tm_world('harvest','{"x":-2,"y":5}',pg_temp.ticket());
  perform pg_temp.check_that(s#>>'{player,resources,wood}'='3','harvest and tool bonus');
- s:=public.tm_world('dig','{"x":-1,"y":4}',pg_temp.ticket());
- perform pg_temp.check_that(s#>>'{player,resources,earth}'='1','dig credits material');
- s:=public.tm_world('build','{"x":-1,"y":4,"id":"earth"}',pg_temp.ticket());
- perform pg_temp.check_that(not ((s#>'{player,resources}') ? 'earth'),'build consumes material');
- perform pg_temp.login(2);
- s:=public.tm_world('sync');
- perform pg_temp.check_that(exists(select from jsonb_array_elements(s->'edits') e
-   where e->>'x'='-1' and e->>'y'='4' and e#>>'{terrain,placed,0}'='earth'),'shared construction');
- perform pg_temp.login(1);
  s:=public.tm_world('attack',jsonb_build_object('id',target),pg_temp.ticket());
  perform pg_temp.check_that(s#>>'{duel,status}'='active','attack starts a duel');
  s:=public.tm_world('duel_move',jsonb_build_object('id',s#>>'{duel,id}','round',1,'move','rock'),pg_temp.ticket());

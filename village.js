@@ -8,7 +8,7 @@ const TinymistVillage = (() => {
   };
   const descriptions = {
     hearth: 'Здесь вы возрождаетесь после поражения. За южными воротами справа от дороги есть пруд с мягким берегом, слева растёт ель.',
-    gate: 'За воротами кончается защита Дозора. В диких землях можно сражаться, добывать породу и строить.',
+    gate: 'За воротами кончается защита от нападений. На дороге и в четырёх клетках от стен нельзя копать и строить.',
     wall: 'Стены преграждают путь духам. Пройти можно через ворота с любой стороны поселения.',
     tower: 'Фонари дозорных видны издалека. Внутри крепостных стен вы в безопасности.',
     forge: 'В кузнице можно собрать первую кирку. Железная кирка откроет доступ к кристаллам в глубоких слоях.',
@@ -21,6 +21,12 @@ const TinymistVillage = (() => {
   ]);
 
   function contains(x, y) { return Math.abs(x) <= 4 && Math.abs(y) <= 3; }
+  function gateRoad(x, y) {
+    return !contains(x, y) && ((y === 0 && Math.abs(x) <= 10) || (x === 0 && Math.abs(y) <= 9));
+  }
+  function terrainProtected(x, y) {
+    return (Math.abs(x) <= 8 && Math.abs(y) <= 7) || gateRoad(x, y);
+  }
   function landmark(x, y) {
     if (!contains(x, y)) return null;
     const edgeX = Math.abs(x) === 4, edgeY = Math.abs(y) === 3;
@@ -42,9 +48,10 @@ const TinymistVillage = (() => {
   }
 
   // A walkable apron connects every gate to the generated landscape. The southern
-  // road passes a shallow quarry and a pond with an exposed, diggable bank.
+  // road passes a pond and reaches diggable ground beyond the apron.
   function outskirts(x, y) {
     if (contains(x, y)) return null;
+    if (gateRoad(x, y)) return 'bank';
     if ((y === 5 && (x === 2 || x === 3)) ||
         (y === 6 && x >= 2 && x <= 4) || (y === 7 && x === 3)) return 'pond';
     if (x === -2 && y === 5) return 'pine';
@@ -77,6 +84,20 @@ const TinymistVillage = (() => {
   function ellipse(c, x,y,rx,ry,fill,stroke,width = 1) {
     c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fillStyle = fill; c.fill();
     if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
+  }
+  function drawRoad(c, tile) {
+    const horizontal = tile.y === 0;
+    if (horizontal) c.rotate(Math.PI / 2);
+    const half = horizontal ? 24 : 22;
+    rect(c,-13,-half,26,half*2,'#626563');
+    for (let row=0; row<4; row++) {
+      const y = -half + row * (half/2);
+      line(c,[-13,y,13,y],'#515653',0.8);
+      const x = row % 2 ? -4 : 5;
+      line(c,[x,y,x,y+half/2],'#515653',0.8);
+    }
+    line(c,[-13,-half,-13,half],'#938573');
+    line(c,[13,-half,13,half],'#938573');
   }
   function ground(c, tile) {
     const road = tile.x === 0 || tile.y === 0;
@@ -263,5 +284,5 @@ const TinymistVillage = (() => {
     else if (kind) house(c,kind,time);
     c.restore();
   }
-  return { name, labels, descriptions, contains, landmark, blocks, roofHit, outskirts, draw };
+  return { name, labels, descriptions, contains, gateRoad, terrainProtected, landmark, blocks, roofHit, outskirts, drawRoad, draw };
 })();

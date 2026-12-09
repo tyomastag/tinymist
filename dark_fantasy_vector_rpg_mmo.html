@@ -1399,7 +1399,7 @@
 
       function mayEditTerrain(tile, underfoot = false) {
         const distance = Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y));
-        return !battlePanel.isOpen() && !isInSettlement(tile.x, tile.y) &&
+        return !battlePanel.isOpen() && !TinymistVillage.terrainProtected(tile.x, tile.y) &&
           distance <= 1 && (distance > 0 || underfoot) &&
           !getEntityAt(tile.x, tile.y) && !getLootBagAt(tile.x, tile.y);
       }
@@ -2212,6 +2212,13 @@
         if (!dW || nW.elev !== tile.elev || isTileWater(nW) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left, top + TILE_H); c.stroke(); }
         if (!dE || nE.elev !== tile.elev || isTileWater(nE) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left + TILE_W, top); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
 
+        if (TinymistVillage.gateRoad(tx, ty) && !isTileWater(tile)) {
+          c.save();
+          c.translate(left + TILE_W / 2, top + TILE_H / 2);
+          TinymistVillage.drawRoad(c, tile);
+          c.restore();
+        }
+
         if (showSubtleGrid) {
           c.strokeStyle = 'rgba(226, 232, 228, 0.055)'; c.lineWidth = 1;
           c.strokeRect(left + 0.5, top + 0.5, TILE_W - 1, TILE_H - 1);
@@ -2691,6 +2698,11 @@
       }
 
       function showTerrainActions(actions, tile, distance) {
+        if (TinymistVillage.terrainProtected(tile.x, tile.y)) {
+          const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Дорога Дозора' : 'Подход к Дозору';
+          document.getElementById('sheetSub').textContent += ' · ' + label + ' · Копать и строить нельзя';
+          return;
+        }
         const geo = TinymistTerrain;
         const layer = geo.layerAt(tile, 0, hash2D);
         const nextLayer = geo.layerAt(tile, 1, hash2D);
@@ -3145,7 +3157,7 @@
           sub.textContent = `Открыто биомов: ${discoveredBiomes.size} / ${BIOMES.length}`;
           const guide = document.createElement('p');
           guide.className = 'sheet-lore show';
-          guide.textContent = 'За южными воротами лежит пруд. Выберите соседнюю клетку берега и нажмите «Копать». Добытый материал можно поставить на другой клетке. Чтобы переместиться, дважды коснитесь клетки, нажмите «Лететь сюда» или используйте стрелки.';
+          guide.textContent = 'Дороги Дозора ведут через защищённые подходы. За их пределами выберите соседнюю клетку и нажмите «Копать». Добытый материал можно поставить на другой клетке. Чтобы переместиться, дважды коснитесь клетки, нажмите «Лететь сюда» или используйте стрелки.';
           body.appendChild(guide);
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
@@ -3377,6 +3389,9 @@
             discoveredBiomes.add(tile.biome.id);
           }
           for (const edit of data.edits) {
+            // Reopen legacy dug road tiles without touching the rest of the save.
+            if (TinymistVillage.gateRoad(edit.x, edit.y) && edit.terrain?.dug &&
+                !edit.terrain.placed?.length && !edit.prop) continue;
             const tile = getTile(edit.x, edit.y);
             tile.modified = true;
             tile.elev = edit.elev;
