@@ -353,7 +353,7 @@ const AtlasActors = (() => {
   function drawCloverhorn(c,motion) {
     if(!cloverAtlas) {
       cloverAtlas=new Image();
-      cloverAtlas.src='assets/cloverhorn-reference.webp';
+      cloverAtlas.src='assets/cloverhorn-reference.webp?v=clean-outline-2';
     }
     if(!cloverAtlas.complete||!cloverAtlas.naturalWidth) return;
     const {state='idle',direction=0,progress=0}=motion;
