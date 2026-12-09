@@ -35,7 +35,7 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
 
   const overlay = element('div', 'battle-overlay');
   overlay.hidden = true;
-  const panel = element('section', 'battle-panel');
+  const panel = element('section', 'battle-panel comic-card');
   panel.role = 'dialog';
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-labelledby', 'battle-title');
@@ -70,9 +70,8 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
   }
   const self = fighter('self');
   const enemy = fighter('enemy');
-  const marker = element('span', 'battle-arena-mark');
+  const marker = element('span', 'battle-arena-mark', 'VS');
   marker.setAttribute('aria-hidden', 'true');
-  marker.innerHTML = '<svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="m18 2 16 16-16 16L2 18Z" stroke="currentColor"/><path d="m12 11 12 12m0-12L12 23m-1-5 7 7m0-7 7 7" stroke="currentColor" stroke-width="1.4"/><path d="M18 2v3M2 18h3m13 13v3m13-16h3" stroke="currentColor" stroke-width="2"/></svg>';
   arena.append(self.card, marker, enemy.card);
   panel.append(arena);
 
@@ -90,7 +89,7 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
   const primary = element('div', 'battle-choices');
   let view, deadline, tickHandle, opener, lastLog = '', lastExtras = '', lastResult = '', lastHit = '';
   const choices = new Map(Object.entries(signs).map(([id, [label, hint, svg]]) => {
-    const action = button('battle-choice', '', () => onMove(id));
+    const action = button('btn btn-ghost battle-choice', '', () => onMove(id));
     const icon = element('span', 'battle-choice-icon');
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML = '<svg viewBox="0 0 32 32" width="32" height="32">' + svg + '</svg>';
@@ -165,7 +164,7 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
     if (moves !== lastExtras) {
       lastExtras = moves;
       extras.replaceChildren(...(view.moves || []).map(move => {
-        const action = button('battle-extra', move.label || moveName(move.id), () => onMove(move.id));
+        const action = button('btn btn-ghost battle-extra', move.label || moveName(move.id), () => onMove(move.id));
         action.dataset.disabled = String(!!move.disabled);
         return action;
       }));
@@ -249,7 +248,7 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
       const grid = element('ul', 'battle-loot');
       for (const [id, quantity] of items) {
         const label = itemName?.(id) || id;
-        const item = element('li', 'battle-loot-cell');
+        const item = element('li', 'battle-loot-cell comic-card');
         const icon = element('div', 'battle-loot-icon');
         icon.innerHTML = itemIcon?.(id) || '';
         icon.setAttribute('aria-hidden', 'true');
@@ -260,7 +259,7 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
     } else {
       outcome.append(element('p', 'battle-result-detail', 'Добычи нет.'));
     }
-    outcome.append(button('battle-return', 'Вернуться к карте', () => onClose()));
+    outcome.append(button('btn btn-primary battle-return', 'Вернуться к карте', () => onClose()));
   }
 
   overlay.addEventListener('keydown', event => {

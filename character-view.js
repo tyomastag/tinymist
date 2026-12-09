@@ -99,6 +99,7 @@ const TinymistCharacter = (() => {
       return node;
     }
     const { name, rank, count, equipped, select } = item;
+    if (!isInventory && !item.id) node.classList.add('kit-unequipped');
     if (rank) {
       node.classList.add('kit-rank-' + rank);
       node.append(element('span', 'kit-rank', rank));
@@ -121,7 +122,7 @@ const TinymistCharacter = (() => {
   }
 
   function itemDetail(item, icon) {
-    const panel = element('div', 'kit-details');
+    const panel = element('div', 'kit-details comic-card');
     const art = element('div', 'kit-icon');
     art.innerHTML = icon;
     const text = element('div', 'kit-detail-text');
@@ -138,7 +139,7 @@ const TinymistCharacter = (() => {
 
   function profile({ actor, stats, equipment, icon, onSpend, onSlot }) {
     const root = element('div', 'character-profile');
-    const stage = element('div', 'character-stage');
+    const stage = element('div', 'character-stage comic-card');
     const left = element('div', 'kit-side');
     const right = element('div', 'kit-side');
     equipment.forEach((entry, index) => {
@@ -170,13 +171,19 @@ const TinymistCharacter = (() => {
     display.append(health, track);
     stage.append(left, display, right);
     const attributes = element('div', 'character-attributes');
-    for (const [key, name, bonus] of [['str', 'Сила', 'bonusStr'], ['spd', 'Скорость', 'bonusSpd'], ['def', 'Защита', 'bonusDef']]) {
-      const stat = element('div', 'character-stat');
-      stat.append(element('span', '', name), element('strong', '', stats[key] ?? '—'));
+    for (const [key, name, effect, bonus] of [
+      ['str', 'Сила', 'урон', 'bonusStr'],
+      ['spd', 'Скорость', 'крит/побег', 'bonusSpd'],
+      ['def', 'Защита', 'броня', 'bonusDef']
+    ]) {
+      const stat = element('div', 'character-stat comic-card');
+      stat.append(element('span', 'character-stat-label', name),
+        element('strong', '', stats[key] ?? '—'), element('small', '', effect));
       if (stats[bonus]) stat.append(element('small', '', '+' + stats[bonus] + ' снаряжение'));
-      if (onSpend && actor.statPoints > 0) {
+      if (onSpend) {
         const plus = element('button', 'stat-plus', '+1');
         plus.type = 'button';
+        plus.disabled = actor.statPoints <= 0;
         plus.setAttribute('aria-label', 'Повысить · ' + name);
         plus.addEventListener('click', () => onSpend(key));
         stat.append(plus);
@@ -189,7 +196,7 @@ const TinymistCharacter = (() => {
 
   function inventory({ items, icon, filter, selected, onFilter, onSelect }) {
     const root = element('div', 'inventory-view');
-    const filters = element('div', 'inventory-filters');
+    const filters = element('div', 'tabs inventory-filters');
     filters.setAttribute('role', 'group');
     filters.setAttribute('aria-label', 'Раздел сумки');
     for (const [id, label] of [['all', 'Все'], ['resource', 'Ресурсы'], ['supplies', 'Припасы'], ['gear', 'Снаряжение']]) {
