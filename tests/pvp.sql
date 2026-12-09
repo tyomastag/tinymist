@@ -50,7 +50,9 @@ begin
     (select count(*) from tinymist.bags where owner=b and (x,y)=(0,5))<>1 then
     raise exception 'Victory, mark, shared results or death not committed'; end if;
 
-  perform tinymist.populate_hunts(0,6);
+  -- A fixed nearby creature isolates the aggression check from generation.
+  insert into tinymist.hunts(region_x,region_y,x,y,species,level,hp,max_hp,next_step)
+    values (0,0,0,7,0,1,9,9,'infinity');
   select hp into before_hp from tinymist.players where id=a;
   msg:=tinymist.murder_ambush(a);
   if msg is null or (select hp from tinymist.players where id=a)>=before_hp or tinymist.murder_ambush(a) is not null then

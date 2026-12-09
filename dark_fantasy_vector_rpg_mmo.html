@@ -1509,17 +1509,20 @@
         return { str, spd, def, maxHp, hp: maxHp };
       }
 
-      function spawnSingleMob(cx, cy, maxDist, minDist) {
+      function spawnSingleMob(cx, cy, maxDist, minDist, defeated = null) {
         for (let tries = 0; tries < 80; tries++) {
           const rx = cx + Math.floor((Math.random() * 2 - 1) * maxDist);
           const ry = cy + Math.floor((Math.random() * 2 - 1) * maxDist);
           if (Math.hypot(rx - player.x, ry - player.y) < minDist) continue;
           const t = getTile(rx, ry);
-          if (!t.discovered || isTileWater(t) || t.prop || isInSettlement(rx, ry)) continue;
-          if (getEntityAt(rx, ry)) continue;
+          if (!t.discovered || t.elev <= 0 || isTileWater(t) || t.prop ||
+              TinymistVillage.terrainProtected(rx, ry)) continue;
+          if (defeated && rx === defeated.x && ry === defeated.y) continue;
+          if (getEntityAt(rx, ry) || getLootBagAt(rx, ry) ||
+              ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => canStep(t, dx, dy))) continue;
 
           const distFromOrigin = Math.hypot(rx, ry);
-          const level = Math.max(1, Math.min(8, 1 + Math.floor(distFromOrigin / 7) + (Math.random() < 0.35 ? 1 : 0)));
+          const level = Math.min(20, 1 + Math.max(0, Math.floor((distFromOrigin - 10) / 10)));
           const tpl = MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
           const st = buildEntityStats(level);
           mobs.push({
@@ -1712,7 +1715,7 @@
           if (enemy.kind === 'mob') {
             const idx = mobs.indexOf(enemy);
             if (idx >= 0) mobs.splice(idx, 1);
-            setTimeout(() => spawnSingleMob(player.x, player.y, 13, 5), 2500);
+            setTimeout(() => spawnSingleMob(enemy.homeX, enemy.homeY, 8, 5, enemy), 2500);
           } else {
             enemy.hp = enemy.maxHp; enemy.alerted = false;
             const refuges = [...tileCache.values()].filter(t => t.discovered && !isInSettlement(t.x, t.y) &&

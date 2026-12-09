@@ -93,6 +93,9 @@ begin
 end $$;
 reset role;
 update tinymist.players set x=0,y=6 where id=(select id from tm_test_accounts where n=1);
+-- This assertion tests retries, not the current choice of natural habitat.
+update tinymist.hunts set x=0,y=7,spawn_x=0,spawn_y=7,next_step='infinity'
+  where (region_x,region_y)=(0,0);
 set local role authenticated;
 do $$
 declare s jsonb; replay jsonb; k uuid:=pg_temp.ticket();

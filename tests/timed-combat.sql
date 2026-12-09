@@ -80,7 +80,7 @@ begin
    and state#>>'{battle,log,0,damage}'='1' and not (state#>'{player,items}'?'scr_ash'),'logged PvE win debits scroll and awards one level');
 end $$;
 reset role;
-update tinymist.hunts set returns_at='-infinity',hp=max_hp where (x,y)=(982008,982007);
+update tinymist.hunts set returns_at='-infinity',hp=max_hp,respawn_pending=false where (x,y)=(982008,982007);
 set local role authenticated;
 select pg_temp.combat(1,'battle_start','{"x":982008,"y":982007}')->'battle'->>'status';
 reset role;
