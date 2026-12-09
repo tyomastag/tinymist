@@ -167,9 +167,54 @@ const AtlasActors = (() => {
       f.width=1-.07*pulse; f.height=1+.07*pulse; f.sprout=.26*wave;
     } else if(state==='death') {
       const sink=1-(1-p)**3;
-      f.width=1+.31*sink; f.height=1-.61*sink; f.sprout=.52*sink; f.flare=pulse;
+      f.melt=sink; f.width=1+.25*sink; f.height=1-.24*sink;
     }
     return f;
+  }
+
+  const msharikRound = [10,40,
+    10,28,20,19,32,19, 44,19,54,28,54,40, 54,44,52,47,50,50,
+    47,55,42,57,38,57, 34,59,29,59,25,58, 21,58,16,55,13,51, 10,48,9,44,10,40];
+  const msharikPuddle = [11,46,
+    9,35,18,26,32,27, 44,27,52,34,53,44, 54,47,61,46,61,51,
+    60,54,54,51,51,56, 48,61,41,61,34,58, 24,54,11,62,5,58, 1,53,12,52,11,46];
+
+  function drawMsharikDeath(c,f,path,oval) {
+    const m=f.melt;
+    const points=msharikRound.map((v,i)=>v+(msharikPuddle[i]-v)*m);
+    const curves=[];
+    for(let i=2;i<points.length;i+=6) curves.push('C'+points.slice(i,i+6).map(v=>v.toFixed(2)).join(' '));
+    c.save(); c.globalAlpha*=.27; oval(32,59.7,22*f.width,2.4,'#0c0b11'); c.restore();
+    path('M'+points.slice(0,2).join(' ')+curves.join('')+'Z','#342737',ink,2.45);
+    path(`M15 ${36+4*m} C20 ${23+8*m} 39 ${20+9*m} 48 ${34+6*m}
+      C51 ${44+2*m} 39 ${40+6*m} 34 ${44+5*m}
+      C26 ${40+4*m} 18 ${48+3*m} 15 ${36+4*m}Z`,'#4a3952',null);
+    oval(23,31+6*m,6.1,3.8,'#67506d');
+    if(m>.15) {
+      c.save(); c.globalAlpha*=m;
+      for(const [x,y,rx,ry] of [[4,46,3.1,2.2],[58,39,2.2,1.8],[5,39,1.2,1.1],
+        [60,60,3.4,1.7],[29,62,2.4,1.3],[60,33.9,1.1,1.0]]) {
+        const px=32+(x-32)*(.76+.24*m), py=55+(y-55)*m;
+        oval(px,py,rx,ry,'#201824');oval(px-.45,py-.38,rx*.55,ry*.45,'#65506c');
+      }
+      c.restore();
+    }
+    const ey=44+5*m;
+    path(`M21 ${ey-4}l7 7m-7 0 7-7m8 0 7 7m-7 0 7-7`,null,'#f7f9f4',2.45);
+    // Fold each leaf independently; the sprout lies on the mound rather than shrinking.
+    c.save(); c.translate(33,21+9*m);
+    c.save(); c.rotate(.82*m);
+    path('M0 0 C-8 3 -16 -3 -12 -7 C-9 -10 -4 -6 0 0Z','#a0bd67',ink,1.8); c.restore();
+    c.save(); c.rotate(1.05*m);
+    path('M0 0 C-2 -8 3 -18 8 -14 C13 -10 8 -3 0 0Z','#9bbb68',ink,2); c.restore();
+    c.save(); c.rotate(-.97*m);
+    path('M1 0 C-6 -4 -11 -14 -7 -17 C-3 -21 7 -10 4 -3Z','#f3c854',ink,2.1);
+    path('M1 -3 C-4 -6 -6 -12 -5 -14',null,'#ffec95',1.8); c.restore();
+    if(m>.35) {
+      c.save();c.globalAlpha*=(m-.35)/.65;
+      path('M0 0 C-6 7 -4 13 0 11 C4 8 4 2 0 0Z','#9bbb68',ink,1.7);c.restore();
+    }
+    c.restore();
   }
 
   // Feet and the bottom of the body share a fixed baseline. Sway happens above it.
@@ -178,7 +223,7 @@ const AtlasActors = (() => {
     const d=((direction%8)+8)%8;
     const right=d>=1&&d<=3 ? 1 : d>=5&&d<=7 ? -1 : 0;
     const front=d===0 || d===1 || d===7, profile=d===2||d===6, back=d===4;
-    const f=msharikPose(state,progress), attack=state==='attack', dead=state==='death';
+    const f=msharikPose(state,progress), attack=state==='attack';
     const facing=right || 1, ground=f.ground;
     function path(d,fill,line=ink,width=2.2) {
       const p=new Path2D(d);
@@ -189,9 +234,10 @@ const AtlasActors = (() => {
       c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();
     }
     c.lineJoin='round'; c.lineCap='round';
+    if(state==='death') { drawMsharikDeath(c,f,path,oval); return; }
     c.save(); c.globalAlpha*=.25; oval(32,ground+.4,19*f.width,2.4,'#0c0b11'); c.restore();
     // Four alternating, stubby paws. At least one pair always rests on the ground.
-    if(!dead) for(const [x,side,far] of [[18,1,true],[43,-1,true],[23,-1,false],[43,1,false]]) {
+    for(const [x,side,far] of [[18,1,true],[43,-1,true],[23,-1,false],[43,1,false]]) {
       const stride=f.gait*side, footX=32+(x-32)*f.width+f.reach*facing+stride*2.7;
       const lift=Math.max(0,stride)*1.8;
       oval(footX,ground-(far?3:2)-lift,far?3.3:4,far?2.9:3.1,ink);
@@ -203,9 +249,7 @@ const AtlasActors = (() => {
     const eyeSpecs = back ? [] : profile ? [[32+right*16,43,5.6,6.6]] :
       front ? [[24+right*6,44,6.6,6.5],[41+right*6,42,6.4-(right>0?1.4:0),6.2]]
         : [[32+right*20,42,2.2,5.6]];
-    if(dead) {
-      path('M20 40l8 9m-8 0 8-9m9 0 8 9m-8 0 8-9',null,'#f7f9f4',2.4);
-    } else for(const [x,y,rx,ry] of eyeSpecs) {
+    for(const [x,y,rx,ry] of eyeSpecs) {
       if(state==='hit') {
         const sign=x<32 ? 1 : -1;
         path(`M${x-sign*4} ${y-4} l${sign*7} 4 l${-sign*7} 4`,null,'#f6fcf9',2.3);
@@ -225,7 +269,7 @@ const AtlasActors = (() => {
     path('M1 0 C-6 -4 -11 -14 -7 -17 C-3 -21 7 -10 4 -3Z','#f3c854',ink,2.2);
     path('M1 -3 C-4 -6 -6 -12 -5 -14',null,'#ffec95',1.8);
     c.restore(); c.restore();
-    if(f.flare>0.1 && (attack || state==='defend' || dead)) {
+    if(f.flare>0.1 && (attack || state==='defend')) {
       c.save(); c.globalAlpha*=f.flare*.85;
       for(let i=0;i<3;i++) {
         const x=attack?32+facing*(21+i*3):10+i*20;

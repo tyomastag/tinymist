@@ -19,5 +19,8 @@ test('all poses keep the body planted; death settles instead of bobbing', () => 
       assert.ok(f.width>0 && f.height>0);
     }
   }
-  assert.ok(actors.msharikPose('death',1).height<actors.msharikPose('idle',0).height/2);
+  const finalFrame=actors.msharikPose('death',1);
+  assert.ok(finalFrame.height>=.70 && finalFrame.height<.90, 'the puddle retains a raised body');
+  assert.equal(finalFrame.melt,1);
+  assert.equal(actors.msharikPose('death',0).melt,0);
 });
