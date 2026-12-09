@@ -2263,6 +2263,14 @@
         return [];
       }
 
+      function flyAlongPath(path) {
+        player.pathQueue = path;
+        player.pendingAction = null;
+        player.stepTimer = 0;
+        camera.followPlayer = true;
+        closeTileSheet();
+      }
+
       function stepPlayer(dx, dy) {
         if (combat.active) return false;
         const nx = player.x + dx, ny = player.y + dy;
@@ -3217,10 +3225,7 @@
           }
           if (cheb > 0) {
             const path = findPath8(player.x, player.y, tile.x, tile.y);
-            if (path.length) addTileAction(actions, 'Лететь сюда', 'btn-ghost', () => {
-              player.pathQueue = path; player.pendingAction = null;
-              player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
-            });
+            if (path.length) addTileAction(actions, 'Лететь сюда', 'btn-ghost', () => flyAlongPath(path));
           }
         } else if (ent) {
           document.getElementById('sheetTitle').textContent = `${ent.name} · Ур.${ent.level}`;
@@ -3291,12 +3296,7 @@
           if (village && tile.settlement) showSettlementDetails(tile, actions, lore);
           if (cheb > 0 && !TinymistVillage.blocks(tile.settlement)) {
             const path = findPath8(player.x, player.y, tile.x, tile.y);
-            if (path.length > 0) {
-              addTileAction(actions, 'Лететь сюда', 'btn-primary', () => {
-                player.pathQueue = path; player.pendingAction = null;
-                player.stepTimer = 0; camera.followPlayer = true; closeTileSheet();
-              });
-            }
+            if (path.length) addTileAction(actions, 'Лететь сюда', 'btn-primary', () => flyAlongPath(path));
           }
         }
 
@@ -3632,7 +3632,7 @@
           sub.textContent = `Открыто биомов: ${discoveredBiomes.size} / ${BIOMES.length}`;
           const guide = document.createElement('p');
           guide.className = 'sheet-lore show';
-          guide.textContent = 'За южными воротами лежит пруд. Выберите соседнюю клетку берега и нажмите «Копать». Добытый материал можно поставить на другой клетке. Для ходьбы используйте стрелки или команду «Лететь сюда».';
+          guide.textContent = 'За южными воротами лежит пруд. Выберите соседнюю клетку берега и нажмите «Копать». Добытый материал можно поставить на другой клетке. Чтобы переместиться, дважды коснитесь клетки, нажмите «Лететь сюда» или используйте стрелки.';
           body.appendChild(guide);
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
@@ -3654,17 +3654,59 @@
       // 13. СЕНСОРНОЕ УПРАВЛЕНИЕ И КЛАВИАТУРА
       // =========================================================================
       const activePointers = new Map();
+      const doubleTapMs = 320;
+      let firstTap = null;
+
+      function clearFirstTap() {
+        clearTimeout(firstTap?.timer);
+        firstTap = null;
+      }
+
+      function handleTileTap(tile, peer, pointerType) {
+        const repeated = firstTap?.tile === tile && firstTap.pointerType === pointerType;
+        clearFirstTap();
+        stopPath();
+        if (!tile) { closeTileSheet(); return; }
+
+        if (repeated) {
+          if (tile.x === player.x && tile.y === player.y) { closeTileSheet(); return; }
+          if (!getMobAt(tile.x, tile.y) && !getShadowAt(tile.x, tile.y)) {
+            const path = findPath8(player.x, player.y, tile.x, tile.y);
+            if (path.length) { flyAlongPath(path); return; }
+          }
+          inspectedPeer = peer?.id ?? null;
+          openTileSheet(tile);
+          showToast('До этой клетки нельзя добраться');
+          return;
+        }
+
+        // Wait for the second tap before letting the sheet cover the tapped cell.
+        const timer = setTimeout(() => {
+          firstTap = null;
+          if (combat.active || activeDrawer || interactions?.isOpen() || document.getElementById('game').inert) return;
+          const currentPeer = nearbyPlayers.get(peer?.id);
+          inspectedPeer = currentPeer?.id ?? null;
+          openTileSheet(currentPeer ? getTile(currentPeer.x, currentPeer.y) : tile);
+        }, doubleTapMs);
+        firstTap = { tile, pointerType, timer };
+      }
+
+      document.addEventListener('pointerdown', e => {
+        if (e.target !== canvas) clearFirstTap();
+      }, true);
+      document.addEventListener('visibilitychange', clearFirstTap);
       let isDragging = false, dragMoved = false, lastPX = 0, lastPY = 0, lastPT = 0;
       let pinchStartDist = 0, pinchStartZoom = 1;
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (combat.active) return;
+        if (combat.active || e.button !== 0) return;
         canvas.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (activePointers.size === 1) {
           isDragging = true; dragMoved = false; lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
           camera.vx = 0; camera.vy = 0;
         } else if (activePointers.size === 2) {
+          clearFirstTap();
           isDragging = false; dragMoved = true;
           const pts = Array.from(activePointers.values());
           pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -3683,7 +3725,10 @@
         }
         if (isDragging && activePointers.size === 1) {
           const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
-          if (!dragMoved && Math.hypot(dx, dy) > 6) { dragMoved = true; camera.followPlayer = false; canvas.classList.add('dragging'); }
+          if (!dragMoved && Math.hypot(dx, dy) > 6) {
+            clearFirstTap();
+            dragMoved = true; camera.followPlayer = false; canvas.classList.add('dragging');
+          }
           if (dragMoved) {
             const now = performance.now(), dt = Math.max(0.008, (now - lastPT) / 1000);
             camera.x -= dx / camera.zoom; camera.y -= dy / camera.zoom;
@@ -3694,6 +3739,8 @@
       });
 
       function handlePointerEnd(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        if (e.type === 'pointercancel') clearFirstTap();
         const wasTap = e.type === 'pointerup' && !dragMoved && activePointers.size === 1;
         activePointers.delete(e.pointerId);
         if (activePointers.size === 0) { isDragging = false; canvas.classList.remove('dragging'); }
@@ -3708,19 +3755,15 @@
             const center = tileToWorldCenter(actor.renderX, actor.renderY, actor.renderElev);
             return Math.abs(point.x - center.x) <= 14 && point.y >= center.y - 27 && point.y <= center.y + 12;
           });
-          inspectedPeer = peer?.id ?? null;
           const tile = peer ? getTile(peer.x, peer.y) : pickTileAtScreen(sx, sy);
-          if (!tile) { closeTileSheet(); return; }
-
-          player.pathQueue = [];
-          player.pendingAction = null;
-          openTileSheet(tile);
+          handleTileTap(tile, peer, e.pointerType);
         }
       }
 
       canvas.addEventListener('pointerup', handlePointerEnd);
       canvas.addEventListener('pointercancel', handlePointerEnd);
       canvas.addEventListener('wheel', (e) => {
+        clearFirstTap();
         e.preventDefault();
         camera.targetZoom = Math.max(0.6, Math.min(2.1, camera.targetZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
       }, { passive: false });
@@ -3731,6 +3774,7 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        clearFirstTap();
         if (!gameReady || document.getElementById('game').inert || combat.active || interactions?.isOpen()) return;
         const key = e.key.toLowerCase();
         if (key === 'escape') { closeTileSheet(); closeDrawer(); return; }

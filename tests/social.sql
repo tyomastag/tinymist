@@ -53,4 +53,25 @@ begin
  s:=pg_temp.social(2);
  perform pg_temp.verify(s#>>'{player,y}'='2' and s#>>'{player,hp}'='12' and s#>>'{player,steps,0,4}'='2','poke moves one tile without damage');
 end $$;
+reset role;
+update tinymist.players set x=0,y=5 where id=(select id from tm_social_players where n=2);
+set local role authenticated;
+do $$
+declare attacker jsonb; defender jsonb; round_args jsonb;
+begin
+ attacker:=pg_temp.social(1,'attack',jsonb_build_object('id',(select id from tm_social_players where n=2)));
+ defender:=pg_temp.social(2);
+ perform pg_temp.verify(attacker#>>'{duel,status}'='active' and defender#>>'{duel,status}'='active'
+   and attacker#>>'{duel,id}'=defender#>>'{duel,id}' and defender#>>'{player,hp}'='12','attack opens the same duel without dealing damage');
+ round_args:=jsonb_build_object('id',attacker#>>'{duel,id}','round',1);
+ perform pg_temp.social(1,'duel_move',round_args||'{"move":"rock"}');
+ defender:=pg_temp.social(2);
+ perform pg_temp.verify(defender#>>'{duel,opponentReady}'='true' and defender#>>'{duel,myMove}' is null
+   and defender#>>'{player,hp}'='12','round waits for defender');
+ defender:=pg_temp.social(2,'duel_move',round_args||'{"move":"scissors"}');
+ attacker:=pg_temp.social(1);
+ perform pg_temp.verify(attacker#>>'{duel,round}'='2' and defender#>>'{duel,round}'='2'
+   and attacker#>>'{duel,lastRound,mine}'='rock' and defender#>>'{duel,lastRound,mine}'='scissors'
+   and (defender#>>'{player,hp}')::int<12,'both choices resolve round and apply damage');
+end $$;
 rollback;
