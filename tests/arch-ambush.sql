@@ -41,6 +41,10 @@ begin
  s:=tinymist.world('harvest',jsonb_build_object('x',tx,'y',ty),p.next_request);
  if s#>>'{battle,id}' is distinct from e.id::text then raise exception 'Retry restarted the ambush'; end if;
  if (select resources->>'essence' from tinymist.players where id=uid) is distinct from '2' then raise exception 'Arch loot missing or duplicated'; end if;
+ s:=tinymist.world('sync','{}',null);
+ if s#>>'{battle,id}' is distinct from e.id::text or s#>>'{battle,status}' is distinct from 'active' then
+   raise exception 'Sync did not resume the same ambush';
+ end if;
  -- Kill it with Paper against the opening Rock; leave the result visible and release the cell.
  update tinymist.hunts set hp=1 where (region_x,region_y)=(e.ambush_region_x,e.region_y);
  perform tinymist.encounter_action(uid,'battle_move',jsonb_build_object('id',e.id,'round',1,'move','paper'));
@@ -49,6 +53,24 @@ begin
  if s#>>'{result,outcome}' is distinct from 'victory' or s#>>'{result,loot,bone}' is distinct from '1'
     or exists(select from tinymist.hunts where region_x=e.ambush_region_x and x is not null) then
     raise exception 'Combat, loot or position cleanup failed: %',s;
+ end if;
+ -- Force the other branch at a second arch, then retry with a hit seed.
+ -- The accepted request must remember its no-encounter outcome and not roll again.
+ select * into p from tinymist.players where id=uid;
+ update tinymist.tiles set prop='arch',cooldown=null where (x,y)=(40,41);
+ for f in 1..100 loop
+  candidate:=-f*.01;
+  perform setseed(candidate);perform random();
+  if random()>=.20 then exit;end if;
+ end loop;
+ perform setseed(candidate);
+ perform tinymist.world('harvest','{"x":40,"y":41}',p.next_request);
+ if tinymist.encounter_active(uid) then raise exception 'Miss started a battle';end if;
+ perform setseed(first_seed);
+ perform tinymist.world('harvest','{"x":40,"y":41}',p.next_request);
+ if tinymist.encounter_active(uid) or
+    (select resources->>'essence' from tinymist.players where id=uid) is distinct from '4' then
+   raise exception 'Retry of miss rerolled the ambush or duplicated the harvest';
  end if;
 end
 $test$;
