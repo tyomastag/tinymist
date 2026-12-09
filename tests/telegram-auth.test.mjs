@@ -121,3 +121,18 @@ test('browser reuses the same launch after reload, refreshes once across request
   assert.equal((await open('#tgWebAppData=second')).userId, 'u2');
   assert.equal(logins, 2);
 });
+
+test('private /start opens the production Mini App through a verified webhook', async () => {
+  const { replyToBot } = await import('../supabase/functions/tinymist-bot/webhook.mjs');
+  const issue = (chat, text, secret = 'fixture') => replyToBot(new Request('https://test.invalid', {
+    method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': secret },
+    body: JSON.stringify({ message: { chat: { id: 33, type: chat }, text } })
+  }), 'fixture');
+  assert.equal((await issue('private', '/start', 'wrong')).status, 403);
+  assert.equal((await issue('group', '/start')).status, 204);
+  assert.equal((await issue('private', 'hello')).status, 204);
+  const reply = await (await issue('private', '/start@tinymist_bot')).json();
+  assert.equal(reply.chat_id, 33);
+  assert.equal(reply.method, 'sendMessage');
+  assert.equal(reply.reply_markup.inline_keyboard[0][0].web_app.url, 'https://tinymist.vercel.app/');
+});
