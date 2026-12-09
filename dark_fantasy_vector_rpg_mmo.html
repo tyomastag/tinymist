@@ -1495,6 +1495,8 @@
       ];
 
       const MSHARIK = { species:5, name:'Мшарик', aggro:false, color:'#4a3952', drop:'herb' };
+      const CLOVERHORN = { species:6, name:'Клеверорог', aggro:false, color:'#d4a36a', drop:'herb' };
+      const cloverField = tile => tile.elev>0 && (tile.biome.id===12 || (tile.elev===1 && tile.biome.id===3));
       const SHADOW_NAMES = ['Vex', 'Kael', 'Nyx', 'Mora', 'Sable', 'Dusk', 'Orin'];
       const mobs = [];
       const shadows = [];
@@ -1524,8 +1526,9 @@
 
           const distFromOrigin = Math.hypot(rx, ry);
           const level = Math.min(20, 1 + Math.max(0, Math.floor((distFromOrigin - 10) / 10)));
-          const tpl = level===1 ? MSHARIK : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
+          const tpl = level===1 ? MSHARIK : cloverField(t) && hash2D(Math.floor(rx/12),Math.floor(ry/12),628)<.70 ? CLOVERHORN : MOB_TEMPLATES[Math.floor(Math.random() * MOB_TEMPLATES.length)];
           const st = tpl===MSHARIK ? {str:2,spd:2,def:2,hp:6,maxHp:6} : buildEntityStats(level);
+          if(tpl===CLOVERHORN) st.hp=st.maxHp=4+3*level;
           mobs.push({
             kind: 'mob', name: tpl.name, species:tpl.species, level, ...st,
             aggro: tpl.aggro, alerted: false, color: tpl.color, drop: tpl.drop,
@@ -1670,7 +1673,7 @@
         }
         Object.assign(combat, {
           id: 'local-' + Date.now(), active: true, enemy, ambush: isAmbush,
-          nextEnemyMove: AtlasActors.isMsharik(enemy) ? 'rock' : pickEnemyMove(), revealedMove: null, shadowShield: false,
+          nextEnemyMove: AtlasActors.nextCreatureMove(enemy) || pickEnemyMove(), revealedMove: null, shadowShield: false,
           log: [], round: 1, deadline: Date.now() + roundTimeMs
         });
         renderCombatUI();
@@ -1680,8 +1683,8 @@
         const allowed = ['pot_large', 'pot_small'].filter(id =>
           player.items[id] > 0 && player.hp < getPlayerStats().maxHp);
         allowed.push(...['scr_sight', 'scr_ash', 'scr_shadow'].filter(id => player.items[id] > 0), 'flee');
-        const shown = AtlasActors.isMsharik(opponent) ?
-          { ...opponent, cue:combat.nextEnemyMove==='paper' ? 'guard' : 'lunge' } : opponent;
+        const cue = AtlasActors.creatureCue(opponent,combat.nextEnemyMove);
+        const shown = cue ? { ...opponent,cue } : opponent;
         return { id: combat.id, kind: 'pve', opponent:shown, player: fighter, round: combat.round,
           deadline: combat.deadline, log: combat.log, result, allowed, revealedMove: combat.revealedMove };
       }
@@ -1770,8 +1773,7 @@
           entry.message = fled ? 'Вы скрылись в тумане.' : 'Противник сорвал побег.';
         } else if (RPS_NAMES[move]) {
           entry.theirs = combat.nextEnemyMove || pickEnemyMove();
-          combat.nextEnemyMove = AtlasActors.isMsharik(e) ?
-            (entry.theirs==='rock' ? 'paper' : 'rock') : pickEnemyMove();
+          combat.nextEnemyMove = AtlasActors.nextCreatureMove(e,entry.theirs) || pickEnemyMove();
           if (move !== entry.theirs) {
             entry.won = RPS_COUNTER[entry.theirs] === move;
             if (entry.won) {
@@ -2255,11 +2257,11 @@
         if (!tile || !tile.discovered) return;
         const { x, y } = tileToWorldCenter(ent.renderX, ent.renderY, ent.renderElev);
         const isTraveler = ent.kind === 'shadow' || ent.kind === 'player';
-        const msharik = AtlasActors.isMsharik(ent);
-        const airborne = !msharik && !isTraveler && ['herb', 'essence', 'coal'].includes(ent.drop);
+        const grounded = AtlasActors.groundedKind(ent);
+        const airborne = !grounded && !isTraveler && ['herb', 'essence', 'coal'].includes(ent.drop);
         const bob = Math.sin(time * (airborne ? 2.4 : 3.2) + ent.renderX * 0.6 + ent.renderY) * (airborne ? 1.8 : 0.75);
         const size = ent.drop === 'crystal' ? 42 : 38;
-        const feet = y + 12 + (msharik ? -1 : bob - (airborne ? 2 : 0));
+        const feet = y + 12 + (grounded ? -1 : bob - (airborne ? 2 : 0));
         c.save();
         if (ent.kind === 'player') {
           const motion = ent.motionQueue?.[0];
@@ -2267,7 +2269,7 @@
           const dy = motion ? motion.y - motion.fromY : 0;
           TinymistCharacter.drawGhost(c, x, y, time, motion ? { vx: dx * 45, vy: dy * 45, lookX: dx, lookY: dy } : {});
         } else {
-          if (msharik) {
+          if (grounded) {
             const step=ent.motionQueue?.[0];
             const dx=step ? step.x-step.fromX : ent.x-ent.renderX;
             const dy=step ? step.y-step.fromY : ent.y-ent.renderY;
@@ -3567,7 +3569,7 @@
           const mob = previous.get(id) || {};
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
-          Object.assign(mob, snapshot, { id, aggro:aggro && !AtlasActors.isMsharik(snapshot) });
+          Object.assign(mob, snapshot, { id, aggro:aggro && !AtlasActors.groundedKind(snapshot) });
           mobs.push(mob);
         }
       }

@@ -281,13 +281,145 @@ const AtlasActors = (() => {
     if(state==='hit') path('M47 13l6-5m-2 9 7 0',null,'#ecc582',2.1);
   }
 
+  const isCloverhorn = ent => ent?.kind==='mob' && (ent.species===6 || ent.name==='Клеверорог');
+  const groundedKind = ent => isMsharik(ent) ? 'msharik' : isCloverhorn(ent) ? 'cloverhorn' : null;
+  const nextCreatureMove = (ent,move) => isCloverhorn(ent) ?
+    ({rock:'scissors',scissors:'paper',paper:'rock'}[move]||'rock') :
+    isMsharik(ent) ? (move==='rock' ? 'paper' : 'rock') : null;
+  const creatureCue = (ent,move) => isCloverhorn(ent) ?
+    ({rock:'headbutt',scissors:'feint',paper:'brace'}[move]||null) :
+    isMsharik(ent) ? (move==='paper' ? 'guard' : 'lunge') : null;
+
+  function cloverPose(state,progress) {
+    const p=Math.max(0,Math.min(1,progress)), pulse=Math.sin(Math.PI*p), wave=Math.sin(p*Math.PI*2);
+    const f={w:1,h:1,tilt:0,reach:0,lift:0,stride:0,dust:0};
+    if(state==='crawl') {
+      f.stride=wave; f.h=1+.025*Math.cos(p*Math.PI*4);
+      f.lift=1.8*Math.max(0,Math.cos(p*Math.PI*4)); f.tilt=.075*wave;
+    } else if(state==='idle') {
+      f.h=1+.025*wave;
+    } else if(state==='attack') {
+      if(p<.32) {
+        const wind=Math.sin((p/.32)*Math.PI/2);
+        f.reach=-4*wind; f.tilt=.28*wind; f.h=1-.10*wind;
+      } else {
+        const rush=Math.sin(((p-.32)/.68)*Math.PI);
+        f.reach=10*rush; f.tilt=.24*rush; f.dust=rush;
+      }
+    } else if(state==='hit') {
+      f.reach=-4*pulse; f.tilt=-.18*pulse; f.h=1-.09*pulse;
+    } else if(state==='defend') {
+      f.h=1-.19*pulse; f.w=1+.10*pulse;
+    } else if(state==='alert') {
+      f.tilt=-.13*pulse; f.h=1+.04*pulse;
+    } else if(state==='feint') {
+      f.reach=-6*pulse; f.tilt=-.16*wave; f.stride=wave;
+    } else if(state==='death') {
+      const down=1-(1-p)**3;
+      f.h=1-.31*down; f.w=1+.21*down; f.dust=down; f.tilt=.06*down;
+    }
+    return f;
+  }
+
+  function drawCloverhorn(c,motion) {
+    const {state='idle',direction=0,progress=0}=motion;
+    // The silhouettes turn while the wool and horns keep their original forms.
+    const facing=direction>=1&&direction<=3 ? 1 : direction>=5&&direction<=7 ? -1 : 0;
+    const profile=direction===2||direction===6, farBack=direction===3||direction===5, back=direction===4;
+    const dead=state==='death', f=cloverPose(state,progress), forward=facing||1, floor=60;
+    const cream='#fff5e4', wool='#f2e7d6', shade='#cabbac', stroke='#201922';
+    const gold='#d4a36a', lightGold='#f2c88e';
+    function path(d,fill,line=stroke,width=2.15){
+      const shape=new Path2D(d);
+      if(fill){c.fillStyle=fill;c.fill(shape);}
+      if(line){c.lineWidth=width;c.strokeStyle=line;c.stroke(shape);}
+    }
+    function oval(x,y,rx,ry,fill) {
+      c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();
+    }
+    function horn(x,y,scale,flip=1){
+      c.save();c.translate(x,y);c.scale(scale*flip,scale);
+      path('M7 8 C-7 12 -16 2 -12 -9 C-9 -18 6 -19 13 -10 C19 -2 14 8 8 10 C3 12 -4 9 -3 3 C-2 -2 4 -4 8 -1 C10 1 9 4 6 4',gold,stroke,2.1);
+      path('M-9 -8 C-5 -14 5 -15 10 -9 C13 -6 15 -2 13 0 C8 -1 5 -3 1 -2 C-2 -1 -4 2 -7 0Z',lightGold,null);
+      path('M-8 -12 Q-9 -5 -4 -2 M-1 -15 Q-2 -10 1 -6 M8 -13 Q7 -8 10 -5',null,'#b88351',1);
+      path('M-3 3 C-2 -2 4 -4 8 -1 C10 1 9 4 6 4',null,stroke,1.8);
+      c.restore();
+    }
+    c.lineJoin='round';c.lineCap='round';
+    c.save();c.globalAlpha*=.25;oval(32,floor,21*f.w,2.6,'#18121b');c.restore();
+    if(f.dust>0) {
+      c.save();c.globalAlpha*=dead ? f.dust : f.dust*.7;
+      for(const [x,y,rx,ry] of [[6,56,2,1.1],[13,62,2.5,1.1],[57,57,1.4,1],[62,61,2.4,1.2]]) {
+        oval(x,y,rx,ry,'#806454');
+      }
+      c.restore();
+    }
+    c.save();
+    c.translate(32+forward*f.reach,floor-f.lift);
+    c.scale(f.w,f.h);
+    c.rotate(f.tilt*forward);
+    c.translate(-32,-floor);
+    if(!dead) {
+      for(const [x,y,sign] of [[17,53,1],[43,54,-1],[23,57,-1],[44,58,1]]) {
+        const sx=x+f.stride*sign*2.7;
+        c.save();c.translate(sx,y-Math.max(0,f.stride*sign)*1.6);
+        path('M-4 -5 Q-5 0 -2 3 Q1 5 4 1 L4 -5Z','#b69b85',stroke,1.8);
+        path('M-3 0 Q1 2 4 0',null,'#63544d',1.25);
+        c.restore();
+      }
+    }
+    if(!dead&&(back||farBack)) {
+      horn(19,24,.80,1); horn(45,24,.8,-1);
+    } else if(facing&&!dead) horn(41+facing*6,24,.68,-facing);
+    const body=dead ?
+      'M9 49 Q7 43 15 38 Q14 31 22 28 Q24 18 32 22 Q39 18 45 26 Q52 25 52 35 Q59 37 56 44 Q63 53 58 57 Q52 60 43 57 Q36 61 29 58 Q20 61 13 58 Q4 57 9 49Z' :
+      'M12 38 Q8 32 15 27 Q14 20 23 19 Q26 14 34 17 Q43 15 47 23 Q54 23 54 31 Q60 35 55 42 Q59 49 51 51 Q49 57 40 56 Q35 60 29 56 Q19 59 16 53 Q8 52 11 45 Q7 42 12 38Z';
+    path(body,wool);
+    path('M13 44 Q17 45 19 43 Q22 48 28 46 Q32 51 38 47 Q44 51 49 46 L52 50 Q47 56 40 55 Q37 58 30 55 Q24 58 18 53 Q12 53 13 44Z',shade,null);
+    if(!back&&!farBack){
+      const fx=32+facing*(profile?12:5);
+      c.save();c.translate(fx,0);
+      path('M-13 31 Q-7 26 5 28 Q13 31 13 41 Q12 49 5 52 Q-5 54 -12 47 Q-16 41 -13 31Z',cream,null);
+      if(dead){
+        path('M-10 42l6 7m-6 0 6-7m8 0 6 7m-6 0 6-7',null,stroke,2);
+      } else if(state==='defend'){
+        if(!profile) path('M-10 39q3 4 6 0',null,stroke,1.8);
+        path('M4 39q3 4 6 0',null,stroke,1.8);
+      } else if(state==='hit'){
+        if(!profile) path('M-11 38l5 2-4 3',null,stroke,1.8);
+        path('M9 38l-4 2 4 3',null,stroke,1.8);
+      } else {
+        if(!profile) oval(-7,39,1.85,2.25,stroke);
+        oval(profile?-facing:7,39,1.85,2.25,stroke);
+      }
+      if(!dead) path('M-2 44Q0 46 2 44 M0 46v1 Q-2 50 -4 47 M0 47Q2 50 4 47',null,stroke,1.45);
+      c.restore();
+    }
+    if(!back&&!farBack){
+      const tuft=facing*(profile?6:3);
+      c.save();c.translate(tuft,0);
+      path('M18 29 Q13 26 18 22 Q18 18 24 19 Q25 13 31 17 Q36 12 40 18 Q47 16 49 22 Q54 24 49 29 Q44 33 39 30 Q34 35 29 31 Q24 34 21 30Z',cream,stroke,1.85);c.restore();
+    } else {
+      path('M20 31 Q15 25 21 22 Q20 18 26 19 Q31 14 35 19 Q42 17 45 23 Q49 30 43 33 Q36 33 33 31 Q27 36 20 31Z',cream,null);
+    }
+    if(dead||!facing&&!back){
+      horn(15,26,.78,1); horn(49,25,.78,-1);
+    } else if(facing){
+      horn(31-facing*(profile?13:11),28,profile||farBack?1:.90,facing);
+    }
+    c.restore();
+    if(state==='alert') path('M53 15l4-6m0 11 6-3',null,'#f1bc72',2.1);
+    if(state==='hit') path('M49 10l5-3 0 4 5-1',null,'#ecc582',1.9);
+  }
+
   function draw(c, ent, centerX, feetY, size, motion) {
-    if(isMsharik(ent)) {
+    const grounded=groundedKind(ent);
+    if(grounded) {
       c.save(); c.translate(centerX-size/2,feetY-size*60/64); c.scale(size/64,size/64);
-      drawMsharik(c,motion||{}); c.restore(); return;
+      (grounded==='msharik' ? drawMsharik : drawCloverhorn)(c,motion||{}); c.restore(); return;
     }
     c.drawImage(sprite(ent), centerX - size / 2, feetY - size, size, size);
   }
 
-  return { draw, isMsharik, msharikDirection, msharikPose };
+  return { draw, isMsharik, isCloverhorn, groundedKind, nextCreatureMove, creatureCue, msharikDirection, msharikPose, cloverPose };
 })();

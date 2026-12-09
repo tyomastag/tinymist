@@ -148,11 +148,17 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     }
   }
 
+  const creatureCues = {
+    lunge:'Мшарик припал к земле · готовит толчок',
+    guard:'Мшарик втянул лапки · готовится защищаться',
+    headbutt:'Клеверорог опускает рога · готовит таран',
+    feint:'Клеверорог отводит копыто · готовит обманный рывок',
+    brace:'Клеверорог упирается копытами · готовится защищаться'
+  };
   function renderChoices() {
     const chosen = view.myMove;
     const advantage = view.revealedMove;
-    const cue = view.opponent?.cue === 'lunge' ? 'Мшарик припал к земле · готовит толчок' :
-      view.opponent?.cue === 'guard' ? 'Мшарик втянул лапки · готовится защищаться' : '';
+    const cue = creatureCues[view.opponent?.cue] || '';
     const label = chosen ? 'Ход принят · ' + moveName(chosen) :
       advantage ? 'Ход противника раскрыт · ' + moveName(advantage) :
       view.opponentReady ? 'Противник готов. Ваш ход.' : cue || 'Выберите приём';
@@ -217,7 +223,11 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       if (view.result?.outcome === 'victory') portrait.playActorPose('death',650);
       else if (!latest) portrait.playActorPose('alert',400);
       else if (latest.damage && (latest.dealt ?? latest.won)) portrait.playActorPose('hit',380);
-      else if (latest.theirs) portrait.playActorPose(latest.theirs === 'paper' ? 'defend' : 'attack',490);
+      else if (latest.theirs) {
+        const pose=latest.theirs==='paper' ? 'defend' :
+          latest.theirs==='scissors' && AtlasActors.isCloverhorn(view.opponent) ? 'feint' : 'attack';
+        portrait.playActorPose(pose,490);
+      }
     }
     if (!latest?.damage || view.result) return;
     const marker = element('span', 'battle-damage', '−' + latest.damage);
