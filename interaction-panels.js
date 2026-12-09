@@ -1,5 +1,5 @@
 // Server snapshots drive both sides. Local state only tracks drafts, focus and acknowledged notices.
-function createInteractionPanels({ send, itemName, onOpen, notify }) {
+function createInteractionPanels({ send, itemData, onOpen, notify }) {
   const game = document.getElementById('game');
   function el(tag, cls, label) {
     const node = document.createElement(tag);
@@ -15,9 +15,9 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
     return node;
   }
 
-  const overlay = el('div', 'interaction-overlay');
+  const overlay = el('div', 'game-overlay interaction-overlay');
   overlay.hidden = true;
-  const card = el('section', 'interaction-card');
+  const card = el('section', 'comic-card game-panel interaction-card');
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-labelledby', 'interaction-title');
@@ -84,10 +84,12 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
     if (!Object.keys(offer).length) side.append(el('p', 'interaction-sub', 'Пока пусто'));
     for (const [id, quantity] of Object.entries(offer)) {
       const row = el('div', 'interaction-offer-row');
-      row.append(el('span', '', itemName(id)), el('b', '', '×' + quantity));
+      const item = itemData(id);
+      row.append(TinymistUI.itemCard({ ...item, count: quantity }),
+        el('span', 'interaction-offer-name', item.name));
       if (remove) {
         const x = button('×', 'interaction-remove btn-ghost', () => remove(id), !!pending);
-        x.setAttribute('aria-label', 'Убрать из обмена · ' + itemName(id));
+        x.setAttribute('aria-label', 'Убрать из обмена · ' + item.name);
         row.append(x);
       }
       side.append(row);
@@ -121,7 +123,7 @@ function createInteractionPanels({ send, itemName, onOpen, notify }) {
       select.setAttribute('aria-label', 'Предмет из сумки');
       select.dataset.control = 'item';
       for (const key of keys) {
-        const option = el('option', '', itemName(key) + ' · ' + (stock[key] - (t.mine[key] || 0)));
+        const option = el('option', '', itemData(key).name + ' · ' + (stock[key] - (t.mine[key] || 0)));
         option.value = key;
         select.append(option);
       }

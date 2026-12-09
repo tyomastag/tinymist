@@ -1,28 +1,10 @@
-.battle-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 67;
-  display: grid;
-  place-items: center;
-  padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
-  background: rgba(6, 8, 10, .84);
-  backdrop-filter: blur(7px);
-}
-.battle-overlay[hidden], .battle-panel [hidden] { display: none; }
+.battle-overlay { z-index: 67; }
+.battle-panel [hidden] { display: none; }
 .battle-overlay.battle-result-open { z-index: 72; }
 .battle-panel {
-  width: min(100%, 500px);
-  max-height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
+  --game-panel-width: 500px;
   padding: clamp(10px, 3vw, 16px);
-  border-radius: 20px;
-  background: var(--surface-solid);
-  box-shadow: 0 0 0 1px var(--border) inset, 0 5px 0 var(--ink), 0 16px 40px #000b;
-  scrollbar-color: var(--border-strong) var(--surface-solid);
-  scrollbar-width: thin;
 }
-.battle-panel:focus { outline: none; }
 .battle-panel :focus-visible { outline: 2px solid var(--accent-blue); outline-offset: -2px; }
 .battle-panel :is(h2,h3,h4,p,ol,ul) { margin: 0; }
 .battle-header, .battle-result-header {
@@ -251,21 +233,16 @@
   list-style: none;
   padding: 0 0 4px;
 }
-.battle-loot-cell.comic-card {
+.battle-loot-cell {
   display: grid;
   justify-items: center;
-  align-items: center;
+  align-content: start;
   text-align: center;
-  gap: 2px;
-  min-height: 60px;
-  padding: 4px;
-  border-radius: 10px;
-  background: #181d22;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 4px 3px;
 }
-.battle-loot-icon, .battle-loot-icon svg { width: 25px; height: 25px; }
-.battle-loot-icon:empty { display: none; }
-.battle-loot-name { font-size: 10px; line-height: 1.12; overflow-wrap: anywhere; }
-.battle-loot-count { color: var(--accent-amber); font: 800 10px ui-monospace, monospace; }
+.battle-loot-name { color: var(--text-muted); font-size: 10px; line-height: 1.12; overflow-wrap: anywhere; }
 .battle-return.btn { width: 100%; min-height: 38px; margin-top: 8px; }
 .battle-return:focus-visible { outline-color: #375c75; }
 @media (max-width: 360px) {
@@ -275,7 +252,7 @@
   .battle-choice-icon svg { width: 26px; height: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .battle-bar-fill, .kit-slot { transition: none; }
+  .battle-bar-fill { transition: none; }
   .battle-damage { animation: battle-hit-still .8s both; }
 }
 @keyframes battle-hit-still {

@@ -88,74 +88,21 @@ const TinymistCharacter = (() => {
     return node;
   }
 
-  function slot(item, icon, selected, isInventory = false) {
-    const node = element(item?.select ? 'button' : 'div', 'kit-slot');
-    const iconFrame = element('div', 'kit-icon');
-    iconFrame.innerHTML = icon;
-    node.append(iconFrame);
-    if (!item) {
-      node.classList.add('empty');
-      node.setAttribute('aria-hidden', 'true');
-      return node;
-    }
-    const { name, rank, count, equipped, select } = item;
-    if (!isInventory && !item.id) node.classList.add('kit-unequipped');
-    if (rank) {
-      node.classList.add('kit-rank-' + rank);
-      node.append(element('span', 'kit-rank', rank));
-    }
-    node.append(element('span', 'kit-label', name));
-    if (count > 1) node.append(element('span', 'kit-count', '×' + count));
-    if (equipped) {
-      const marker = element('span', 'kit-equipped', '✓');
-      marker.title = 'Надето';
-      node.append(marker);
-    }
-    if (select) {
-      node.type = 'button';
-      node.addEventListener('click', select);
-      node.classList.toggle('selected', selected);
-      node.setAttribute('aria-pressed', String(selected));
-    }
-    if (isInventory) node.setAttribute('aria-label', name + (count > 1 ? ' ×' + count : '') + (equipped ? ' · Надето' : ''));
-    return node;
-  }
-
-  function itemDetail(item, icon) {
-    const panel = element('div', 'kit-details comic-card');
-    const art = element('div', 'kit-icon');
-    art.innerHTML = icon;
-    const text = element('div', 'kit-detail-text');
-    text.append(element('strong', '', item.name + (item.count > 1 ? ' ×' + item.count : '')));
-    if (item.description) text.append(element('p', '', item.description));
-    if (item.action) {
-      const control = element('button', 'btn btn-mint', item.action.name);
-      control.type = 'button';
-      control.addEventListener('click', item.action.run);
-      panel.append(art, text, control);
-    } else panel.append(art, text);
-    return panel;
-  }
-
-  function profile({ actor, stats, equipment, icon, onSpend, onSlot }) {
+  function profile({ actor, stats, equipment, onSpend, openBag }) {
     const root = element('div', 'character-profile');
     const stage = element('div', 'character-stage comic-card');
     const left = element('div', 'kit-side');
     const right = element('div', 'kit-side');
     equipment.forEach((entry, index) => {
-      const select = entry.id || onSlot ? () => {
-        if (onSlot) onSlot(entry.id);
-        else {
-          const detail = root.querySelector('.kit-details');
-          const next = itemDetail(entry, icon(entry.icon, 36));
-          if (detail) detail.replaceWith(next);
-          else stage.after(next);
-        }
-      } : null;
-      const item = { ...entry, select };
-      const node = slot(item, icon(entry.icon, 32), false);
-      if (select) node.removeAttribute('aria-pressed');
-      (index < 3 ? left : right).append(node);
+      const choose = entry.id
+        ? () => TinymistUI.showItemDetails(entry, openBag)
+        : openBag && (() => openBag(null));
+      const card = TinymistUI.itemCard(entry, { choose });
+      card.removeAttribute('aria-pressed');
+      if (entry.id) card.setAttribute('aria-haspopup', 'dialog');
+      const slot = element('div', 'kit-hero-slot');
+      slot.append(card, element('span', 'kit-label', entry.slot));
+      (index < 3 ? left : right).append(slot);
     });
     const display = element('div', 'character-display');
     display.append(element('div', 'character-level', 'Уровень ' + actor.level));
@@ -194,22 +141,15 @@ const TinymistCharacter = (() => {
     return root;
   }
 
-  function inventory({ items, icon, filter, selected, onFilter, onSelect }) {
+  function inventory({ items, filter, selected, onFilter, onSelect }) {
     const root = element('div', 'inventory-view');
-    const filters = element('div', 'tabs inventory-filters');
-    filters.setAttribute('role', 'group');
-    filters.setAttribute('aria-label', 'Раздел сумки');
-    for (const [id, label] of [['all', 'Все'], ['resource', 'Ресурсы'], ['supplies', 'Припасы'], ['gear', 'Снаряжение']]) {
-      const button = element('button', 'tab-btn' + (filter === id ? ' active' : ''), label);
-      button.type = 'button';
-      button.setAttribute('aria-pressed', String(filter === id));
-      button.addEventListener('click', () => onFilter(id));
-      filters.append(button);
-    }
+    const filters = TinymistUI.tabs('Раздел сумки', [
+      ['all', 'Все'], ['resource', 'Ресурсы'], ['supplies', 'Припасы'], ['gear', 'Снаряжение']
+    ], filter, onFilter);
     const grid = element('div', 'kit-grid');
     const shown = items.filter(item => filter === 'all' || item.group === filter);
     function detailFor(item) {
-      return item ? itemDetail(item, icon(item.icon, 36)) :
+      return item ? TinymistUI.itemDetail(item) :
         element('p', 'inventory-hint', shown.length ? 'Выберите предмет, чтобы осмотреть его.' : 'В этом разделе пока пусто.');
     }
     let detail = detailFor(shown.find(item => item.id === selected));
@@ -217,9 +157,7 @@ const TinymistCharacter = (() => {
       const choose = () => {
         onSelect(item.id);
         for (const button of grid.querySelectorAll('button')) {
-          const current = button === node;
-          button.classList.toggle('selected', current);
-          button.setAttribute('aria-pressed', String(current));
+          TinymistUI.selectItem(button, button === node);
         }
         const next = detailFor(item);
         detail.replaceWith(next);
@@ -228,10 +166,12 @@ const TinymistCharacter = (() => {
           detail.scrollIntoView({ block: 'nearest' });
         }
       };
-      const node = slot({ ...item, select: choose }, icon(item.icon, 32), selected === item.id, true);
-      grid.append(node);
+      const node = TinymistUI.itemCard(item, { choose, selected: selected === item.id });
+      const entry = element('div', 'kit-entry');
+      entry.append(node, element('span', 'kit-label', item.name));
+      grid.append(entry);
     }
-    for (let i = shown.length; i < 15; i++) grid.append(slot(null, ''));
+    for (let i = shown.length; i < 15; i++) grid.append(TinymistUI.itemCard());
     root.append(filters, grid, detail);
     return root;
   }

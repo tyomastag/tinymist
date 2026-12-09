@@ -1,31 +1,11 @@
-.interaction-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 65;
-  display: grid;
-  place-items: center;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
-  background: rgba(6, 8, 10, .84);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-}
-.interaction-overlay[hidden], .interaction-inbox[hidden] { display: none; }
+.interaction-overlay { z-index: 65; }
+.interaction-inbox[hidden] { display: none; }
 .interaction-card {
   display: grid;
   gap: 14px;
-  width: min(100%, 430px);
-  max-height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
   padding: 18px;
-  color: var(--text-main);
-  background: #171c20;
-  border: 2px solid var(--ink);
-  border-radius: 17px;
-  box-shadow: inset 0 0 0 1px var(--border-strong), 0 12px 40px #090b0d;
   overflow-wrap: anywhere;
 }
-.interaction-card:focus { outline: none; }
 .interaction-head, .interaction-actions, .interaction-offer-row { display: flex; gap: 8px; align-items: center; }
 .interaction-head { align-items: start; justify-content: space-between; }
 .interaction-head h2, .interaction-card h3, .interaction-card p { margin: 0; }
@@ -40,9 +20,8 @@
 .interaction-side + .interaction-side h3 { color: var(--accent-mint); }
 .interaction-ready { display: block; margin: 4px 0 10px; font-size: 10px; }
 .interaction-ready.yes { color: var(--accent-mint); }
-.interaction-offer-row { padding-block: 4px; font-size: 12px; gap: 4px; }
-.interaction-offer-row span { flex: 1; min-width: 0; }
-.interaction-offer-row b { font-size: 11px; }
+.interaction-offer-row { padding-block: 6px; font-size: 11px; gap: 4px; }
+.interaction-offer-name { flex: 1; min-width: 0; }
 .interaction-remove { width: 26px; height: 26px; box-shadow: none; }
 .interaction-picker { display: grid; grid-template-columns: minmax(0,1fr) 56px auto; gap: 6px; }
 .interaction-card select, .interaction-card input, .interaction-card textarea {

@@ -122,6 +122,29 @@ test('browser reuses the same launch after reload, refreshes once across request
   assert.equal(logins, 2);
 });
 
+test('Telegram bridge disables vertical dismissal where supported, including on SDK load', () => {
+  for (const [supported, delayed] of [[true, false], [true, true], [false, false]]) {
+    const calls = [];
+    const webApp = {
+      platform: 'ios',
+      isVersionAtLeast: version => version === '7.7' && supported,
+      disableVerticalSwipes: () => calls.push('disable'),
+      ready: () => calls.push('ready'),
+      expand: () => calls.push('expand')
+    };
+    const window = delayed ? {} : { Telegram: { WebApp: webApp } };
+    vm.runInNewContext(client, {
+      window, location: { hash: '#tgWebAppPlatform=ios' }, URLSearchParams,
+      document: {
+        readyState: 'complete',
+        createElement: () => ({}),
+        head: { appendChild(sdk) { window.Telegram = { WebApp: webApp }; sdk.onload(); } }
+      }
+    });
+    assert.deepEqual(calls, supported ? ['disable', 'ready', 'expand'] : ['ready', 'expand']);
+  }
+});
+
 test('private /start opens the production Mini App through a verified webhook', async () => {
   const { replyToBot } = await import('../supabase/functions/tinymist-bot/webhook.mjs');
   const issue = (chat, text, secret = 'fixture') => replyToBot(new Request('https://test.invalid', {

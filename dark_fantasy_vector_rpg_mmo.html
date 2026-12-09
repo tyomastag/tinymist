@@ -44,6 +44,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: var(--bg-void);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -525,28 +526,6 @@
     .drawer-body::-webkit-scrollbar { width: 4px; }
     .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
 
-    .rank-badge {
-      position: absolute;
-      top: -6px;
-      left: -5px;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 2px solid var(--ink);
-      font-size: 11px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink);
-      line-height: 1;
-      z-index: 2;
-    }
-    .rank-badge.C { background: var(--rank-c); color: #fff; }
-    .rank-badge.B { background: var(--rank-b); color: #fff; }
-    .rank-badge.A { background: var(--rank-a); }
-    .rank-badge.S { background: var(--rank-s); }
-
     .stat-plus {
       margin-top: 3px;
       width: 100%;
@@ -599,19 +578,6 @@
       background: #171b1f;
       border-style: dashed;
     }
-    .item-icon-box {
-      position: relative;
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      background: #171c21;
-      border: 2px solid var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
     .recipe-info { min-width: 0; flex: 1; }
     .recipe-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
     .recipe-desc { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
@@ -627,21 +593,13 @@
     .cost-chip.ok { color: var(--accent-mint); background: rgba(158, 247, 200, 0.12); }
     .cost-chip.no { color: #f08a8a; background: rgba(220, 92, 92, 0.14); }
 
-    .mini-btn {
-      border: 2px solid var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      border-radius: 9px;
+    .recipe-card > .btn {
+      flex: 0 0 auto;
       padding: 7px 10px;
       font-size: 11px;
       font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
     }
-    .mini-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
-    .mini-btn.craft { background: var(--accent-amber); color: var(--ink); }
-    .mini-btn.craft:disabled { opacity: 0.3; cursor: not-allowed; background: #2c3338; color: var(--text-muted); }
-    .mini-btn.use { background: #2f664d; color: #e8fff3; }
-    .mini-btn.unequip { background: #262c32; color: var(--text-muted); }
+    .recipe-card > .btn:disabled { background: #2c3338; color: var(--text-muted); }
 
     .atlas-grid {
       display: grid;
@@ -691,6 +649,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+  <link rel="stylesheet" href="game-ui.css">
   <link rel="stylesheet" href="interaction-panels.css">
   <link rel="stylesheet" href="character-view.css">
   <link rel="stylesheet" href="combat-panel.css">
@@ -840,6 +799,7 @@
   <script src="telegram-auth.js"></script>
   <script src="online-world.js"></script>
   <script src="peer-motion.js"></script>
+  <script src="game-ui.js"></script>
   <script src="interaction-panels.js"></script>
   <script src="terrain.js"></script>
   <script src="./actors.js"></script>
@@ -1437,9 +1397,10 @@
         closeTileSheet();
       }
 
-      function mayEditTerrain(tile) {
-        return !combat.active && !isInSettlement(tile.x, tile.y) &&
-          Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y)) === 1 &&
+      function mayEditTerrain(tile, underfoot = false) {
+        const distance = Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y));
+        return !battlePanel.isOpen() && !isInSettlement(tile.x, tile.y) &&
+          distance <= 1 && (distance > 0 || underfoot) &&
           !getEntityAt(tile.x, tile.y) && !getLootBagAt(tile.x, tile.y);
       }
 
@@ -1463,7 +1424,7 @@
 
       function breakBlock(tile) {
         if (online) return online.send('dig', { x: tile.x, y: tile.y });
-        if (!mayEditTerrain(tile)) return;
+        if (!mayEditTerrain(tile, true)) return;
         if (tile.prop?.playerBuilt) {
           const id = tile.prop.type === 'barrier' ? 'bld_barrier' : 'bld_lantern';
           player.items[id] = (player.items[id] || 0) + 1;
@@ -1562,8 +1523,8 @@
           mobs.push({
             kind: 'mob', name: tpl.name, level, ...st,
             aggro: tpl.aggro, alerted: false, color: tpl.color, drop: tpl.drop,
-            x: rx, y: ry, renderX: rx, renderY: ry, renderElev: t.elev,
-            moveCooldown: 1.2 + Math.random() * 1.5
+            x: rx, y: ry, homeX: rx, homeY: ry, renderX: rx, renderY: ry, renderElev: t.elev,
+            moveCooldown: 2 + Math.random() * 2
           });
           return;
         }
@@ -1624,8 +1585,7 @@
           visibleBattle = null;
           battlePanel.update(null);
         },
-        itemName: id => RESOURCES[id]?.name || getRecipe(id)?.name || id,
-        itemIcon: id => getSvgIcon(getRecipe(id)?.icon || id)
+        itemData: describeItem
       });
 
       function pickEnemyMove() { return RPS_LIST[Math.floor(Math.random() * RPS_LIST.length)]; }
@@ -1698,7 +1658,8 @@
           return;
         }
         if (online) {
-          if (online.send('battle_start', { x: enemy.x, y: enemy.y })) stopPath();
+          const { id, x, y } = enemy;
+          if (online.send('battle_start', { x, y, ...(id?.startsWith('mob:') ? { id } : {}) })) stopPath();
           return;
         }
         Object.assign(combat, {
@@ -2417,11 +2378,14 @@
 
         ent.moveCooldown -= dt;
         if (ent.moveCooldown <= 0) {
-          ent.moveCooldown = (ent.alerted || targetBag) ? 1.1 : (1.8 + Math.random() * 2.2);
-          const valid = DIRS_8
-            .filter(d => canStep(st, d.dx, d.dy))
+          const isMob = ent.kind === 'mob';
+          ent.moveCooldown = isMob ? 3 + Math.random() : (ent.alerted || targetBag) ? 1.1 : 1.8 + Math.random() * 2.2;
+          const openTiles = DIRS_8.filter(d => (!isMob || !d.dx || !d.dy) && canStep(st, d.dx, d.dy))
             .map(d => getTile(ent.x + d.dx, ent.y + d.dy))
             .filter(nt => !isInSettlement(nt.x, nt.y) && !getEntityAt(nt.x, nt.y) && !(nt.x === player.x && nt.y === player.y));
+          const valid = isMob ? openTiles.filter(tile =>
+            Math.abs(tile.x - ent.homeX) + Math.abs(tile.y - ent.homeY) <= 3 &&
+            !tile.prop?.playerBuilt && !getLootBagAt(tile.x, tile.y)) : openTiles;
 
           if (valid.length > 0) {
             let pick;
@@ -2563,6 +2527,8 @@
         if (!online) {
           for (const s of shadows) updateEntityAI(s, dt);
           for (const m of mobs) updateEntityAI(m, dt);
+        } else {
+          for (const mob of mobs) advancePeerMotion(mob, dt, (x, y) => getTile(x, y).elev);
         }
         updateCompass();
 
@@ -2712,7 +2678,7 @@
       const sideControls = document.getElementById('sideControls');
 
       let selectedMaterial = 'earth';
-      let inspectedPeer = null;
+      let inspectedPeer = null, inspectedMob = null;
 
       function addTileAction(actions, label, style, action) {
         const button = document.createElement('button');
@@ -2735,10 +2701,6 @@
         sub.textContent += ` · Пласт ${depth} · ${bottom ? 'Коренная порода' : floorName}`;
         if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Коренная порода' : geo.materials[nextLayer.id].name);
         if (tile.flooded) sub.textContent += ' · Затоплено';
-        if (distance === 0) {
-          sub.textContent += ' · Выберите соседнюю клетку для работы';
-          return;
-        }
         if (distance > 1) {
           const path = findPath8(player.x, player.y, tile.x, tile.y, true);
           if (path.length > 0) {
@@ -2756,7 +2718,7 @@
             'btn-mint', () => breakBlock(tile));
           button.disabled = !canMine;
         }
-        if (tile.prop || tile.elev >= geo.maxElevation) return;
+        if (distance === 0 || tile.prop || tile.elev >= geo.maxElevation) return;
         const available = Object.keys(geo.materials).filter(id => materialBag(id)[id] > 0);
         if (available.length) {
           const group = document.createElement('div');
@@ -2841,6 +2803,7 @@
             if (path.length) addTileAction(actions, 'Лететь сюда', 'btn-ghost', () => flyAlongPath(path));
           }
         } else if (ent) {
+          if (online && ent.kind === 'mob') inspectedMob = ent.id;
           document.getElementById('sheetTitle').textContent = `${ent.name} · Ур.${ent.level}`;
           badge.textContent = ent.carryingLoot ? 'С добычей!' : (ent.aggro ? 'Агрессивный' : 'Нейтральный');
           if (ent.aggro) badge.classList.add('hostile');
@@ -2942,6 +2905,7 @@
       function closeTileSheet() {
         selectedTile = null;
         inspectedPeer = null;
+        inspectedMob = null;
         tileSheet.classList.remove('open');
         sideControls.style.transform = 'translateY(0)';
       }
@@ -2961,6 +2925,7 @@
       });
 
       function openDrawer(type, peerId = null) {
+        TinymistUI.closeItemDetails();
         closeTileSheet();
         activeDrawer = type;
         viewedProfileId = peerId;
@@ -2972,6 +2937,7 @@
       }
 
       function closeDrawer() {
+        TinymistUI.closeItemDetails();
         activeDrawer = null;
         viewedProfileId = null;
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
@@ -3048,11 +3014,25 @@
         renderDrawerContent();
       }
 
+      function describeItem(id) {
+        const rec = getRecipe(id);
+        const resource = RESOURCES[id];
+        let description = rec?.desc || (resource ? 'Материал для крафта и строительства' : '');
+        if (rec?.toolTier && rec.bonus?.str) description += ` · +${rec.bonus.str} к силе`;
+        return {
+          id, name: rec?.name || resource?.name || id,
+          art: getSvgIcon(rec?.icon || id),
+          description,
+          rank: rec?.rank,
+          slot: equipmentSlots.find(([slot]) => slot === rec?.slot)?.[1],
+        };
+      }
+
       function inventoryContents() {
         const contents = [];
-        for (const [id, meta] of Object.entries(RESOURCES)) {
+        for (const id of Object.keys(RESOURCES)) {
           const count = player.resources[id] || 0;
-          if (count) contents.push({ id, name: meta.name, description: meta.desc || 'Материал для крафта и строительства', icon: id, count, group: 'resource' });
+          if (count) contents.push({ ...describeItem(id), count, group: 'resource' });
         }
         for (const [id, count] of Object.entries(player.items)) {
           const rec = getRecipe(id);
@@ -3060,13 +3040,13 @@
           let action;
           if (rec.effect?.heal) action = { name: 'Выпить', run: () => useBagItem(rec) };
           if (rec.effect?.teleport) action = { name: 'Телепорт', run: () => useBagItem(rec) };
-          contents.push({ id, name: rec.name, description: rec.desc, icon: rec.icon, rank: rec.rank, count, group: 'supplies', action });
+          contents.push({ ...describeItem(id), count, group: 'supplies', action });
         }
         for (const id of player.ownedEquip) {
           const rec = getRecipe(id);
           if (!rec) continue;
           const equipped = player.equipped[rec.slot] === id;
-          contents.push({ id, name: rec.name, description: rec.desc, icon: rec.icon, rank: rec.rank, equipped, group: 'gear',
+          contents.push({ ...describeItem(id), equipped, group: 'gear',
             action: { name: equipped ? 'Снять' : 'Надеть', run: () => setBagEquipment(rec) } });
         }
         return contents;
@@ -3087,13 +3067,12 @@
           title.textContent = own && !online ? 'Герой · Призрак' : actor.name;
           sub.textContent = own ? `Опыт ${player.xp}/${player.xpNext} · Очков развития: ${player.statPoints}` : 'Профиль игрока';
           const equipment = equipmentSlots.map(([slot, label]) => {
-            const rec = getRecipe(actor.equipped?.[slot]);
-            return rec ? { id: rec.id, name: rec.name, description: rec.desc, icon: rec.icon, rank: rec.rank }
-              : { name: label, icon: 'slot_' + slot };
+            const equipped = actor.equipped?.[slot];
+            return equipped ? describeItem(equipped) : { name: label, slot: label, art: getSvgIcon('slot_' + slot) };
           });
           body.append(TinymistCharacter.profile({
-            actor, stats, equipment, icon: getSvgIcon, onSpend: own ? spendStat : null,
-            onSlot: own ? id => { bagFilter = 'gear'; selectedBagItem = id; openDrawer('bag'); } : null,
+            actor, stats, equipment, onSpend: own ? spendStat : null,
+            openBag: own ? id => { bagFilter = 'gear'; selectedBagItem = id; openDrawer('bag'); } : null,
           }));
           if (!online) {
             const telegram = document.createElement('a');
@@ -3108,16 +3087,9 @@
           title.textContent = 'Верстак · Чертежи';
           sub.textContent = `Открыто чертежей: ${unlockedRecipes.size} / ${RECIPES.length}`;
 
-          const tabs = document.createElement('div');
-          tabs.className = 'tabs';
-          tabs.innerHTML = `
-            <button class="tab-btn ${craftTab === 'equip' ? 'active' : ''}" data-tab="equip">Снаряж.</button>
-            <button class="tab-btn ${craftTab === 'tool' ? 'active' : ''}" data-tab="tool">Инструм.</button>
-            <button class="tab-btn ${craftTab === 'alchemy' ? 'active' : ''}" data-tab="alchemy">Алхимия</button>
-            <button class="tab-btn ${craftTab === 'build' ? 'active' : ''}" data-tab="build">Постройки</button>
-          `;
-          tabs.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { craftTab = b.dataset.tab; renderDrawerContent(); }));
-          body.appendChild(tabs);
+          body.append(TinymistUI.tabs('Раздел верстака', [
+            ['equip', 'Снаряж.'], ['tool', 'Инструм.'], ['alchemy', 'Алхимия'], ['build', 'Постройки']
+          ], craftTab, tab => { craftTab = tab; renderDrawerContent(); }));
 
           const list = RECIPES.filter(r => r.cat === craftTab);
           const unlockedList = list.filter(r => unlockedRecipes.has(r.id));
@@ -3132,18 +3104,16 @@
               const has = player.resources[k] || 0;
               return `<span class="cost-chip ${has >= v ? 'ok' : 'no'}">${RESOURCES[k].name}: ${has}/${v}</span>`;
             }).join('');
+            const item = describeItem(rec.id);
             card.innerHTML = `
-              <div class="item-icon-box">
-                <span class="rank-badge ${rec.rank}">${rec.rank}</span>
-                ${getSvgIcon(rec.icon, 32)}
-              </div>
               <div class="recipe-info">
                 <div class="recipe-name">${rec.name} <span style="font-size:10px;color:#f4c96b">${'★'.repeat(rec.stars)}</span></div>
-                <div class="recipe-desc">${rec.desc}</div>
+                <div class="recipe-desc">${item.slot ? item.slot + ' · ' : ''}${rec.desc}</div>
                 <div class="recipe-costs">${costsHtml}</div>
               </div>
-              <button class="mini-btn craft" ${ok ? '' : 'disabled'}>${owned ? 'Есть' : 'Крафт'}</button>
+              <button class="btn btn-amber" ${ok ? '' : 'disabled'}>${owned ? 'Есть' : 'Крафт'}</button>
             `;
+            card.prepend(TinymistUI.itemCard(item));
             card.querySelector('button').addEventListener('click', () => craftItem(rec.id));
             body.appendChild(card);
           }
@@ -3153,12 +3123,12 @@
             const card = document.createElement('div');
             card.className = 'recipe-card comic-card locked';
             card.innerHTML = `
-              <div class="item-icon-box">${getSvgIcon('lock', 26)}</div>
               <div class="recipe-info">
-                <div class="recipe-name">Неизвестный чертёж (${rec.rank})</div>
+                <div class="recipe-name">Неизвестный чертёж</div>
                 <div class="recipe-desc">Добудьте ресурс: ${missing || '???'}</div>
               </div>
             `;
+            card.prepend(TinymistUI.itemCard({ name: 'Неизвестный чертёж', rank: rec.rank, art: getSvgIcon('lock', 26) }));
             body.appendChild(card);
           }
         } else if (activeDrawer === 'bag') {
@@ -3166,7 +3136,7 @@
           const items = inventoryContents();
           sub.textContent = 'Занято слотов: ' + items.length;
           body.append(TinymistCharacter.inventory({
-            items, icon: getSvgIcon, filter: bagFilter, selected: selectedBagItem,
+            items, filter: bagFilter, selected: selectedBagItem,
             onFilter(filter) { bagFilter = filter; selectedBagItem = null; renderDrawerContent(); },
             onSelect(id) { selectedBagItem = id; },
           }));
@@ -3218,6 +3188,7 @@
             if (path.length) { flyAlongPath(path); return; }
           }
           inspectedPeer = peer?.id ?? null;
+          inspectedMob = null;
           openTileSheet(tile);
           showToast('До этой клетки нельзя добраться');
           return;
@@ -3229,6 +3200,7 @@
           if (battlePanel.isOpen() || activeDrawer || interactions?.isOpen() || document.getElementById('game').inert) return;
           const currentPeer = nearbyPlayers.get(peer?.id);
           inspectedPeer = currentPeer?.id ?? null;
+          inspectedMob = null;
           openTileSheet(currentPeer ? getTile(currentPeer.x, currentPeer.y) : tile);
         }, doubleTapMs);
         firstTap = { tile, pointerType, timer };
@@ -3424,7 +3396,7 @@
           for (const key of data.discovered) discoveredResources.add(key);
           lootBags.push(...data.lootBags);
           shadows.push(...data.shadows);
-          mobs.push(...data.mobs);
+          mobs.push(...data.mobs.map(mob => ({ homeX: mob.x, homeY: mob.y, ...mob })));
           for (let i = mobs.length; i < 10; i++) spawnSingleMob(player.x, player.y, 13, 5);
           if (data.duel) {
             const duel = data.duel;
@@ -3524,6 +3496,19 @@
         }
       }
 
+      function syncMobs(snapshots, aggro, reset) {
+        const previous = new Map(mobs.map(mob => [mob.id, mob]));
+        mobs.length = 0;
+        for (const snapshot of snapshots) {
+          const id = snapshot.id ?? tileKey(snapshot.x, snapshot.y);
+          const mob = previous.get(id) || {};
+          syncPeerMotion(mob, snapshot, reset, 420);
+          if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
+          Object.assign(mob, snapshot, { id, aggro });
+          mobs.push(mob);
+        }
+      }
+
       function sheetState() {
         if (!selectedTile) return '';
         const {x, y} = selectedTile, entity = getEntityAt(x, y);
@@ -3541,10 +3526,7 @@
         Object.assign(player, own);
         applySharedEdits(snapshot.edits);
         syncNearby(snapshot.players, action === 'join');
-        mobs.length = 0;
-        for (const mob of snapshot.mobs || []) {
-          mobs.push({ ...mob, aggro: !!own.murder, renderX: mob.x, renderY: mob.y, renderElev: getTile(mob.x, mob.y).elev });
-        }
+        syncMobs(snapshot.mobs || [], !!own.murder, action === 'join');
         lootBags.splice(0, lootBags.length, ...snapshot.lootBags.map(bag => ({
           ...bag, isPlayerBag: bag.ownerId === player.id
         })));
@@ -3584,6 +3566,11 @@
           if (peer && getTile(peer.x, peer.y).discovered) selectedTile = getTile(peer.x, peer.y);
           else closeTileSheet();
         }
+        if (selectedTile && inspectedMob && !inspectedPeer) {
+          const mob = mobs.find(actor => actor.id === inspectedMob);
+          if (mob && getTile(mob.x, mob.y).discovered) selectedTile = getTile(mob.x, mob.y);
+          else closeTileSheet();
+        }
         const view = sheetState();
         if (selectedTile && view !== lastSheetState) openTileSheet(selectedTile);
         lastSheetState = view;
@@ -3609,7 +3596,7 @@
           if (session) {
             interactions ??= createInteractionPanels({
               send: (action, args) => online.send(action, args),
-              itemName: id => RESOURCES[id]?.name || getRecipe(id)?.name || id,
+              itemData: describeItem,
               onOpen() { stopPath(); closeTileSheet(); closeDrawer(); },
               notify: showToast
             });

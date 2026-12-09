@@ -1,5 +1,5 @@
 // The map uses authoritative x/y for actions. Only the drawn sprite follows this queue.
-function syncPeerMotion(actor, peer, reset = false) {
+function syncPeerMotion(actor, peer, reset = false, stepDuration) {
   const trail = peer.steps || [];
   const latest = trail.at(-1);
   function place(x, y) {
@@ -18,7 +18,8 @@ function syncPeerMotion(actor, peer, reset = false) {
       for (let i = 0; i < fresh.length; i++) {
         const [stamp, fromX, fromY, x, y] = fresh[i];
         const interval = stamp - (i ? fresh[i - 1][0] : actor.motionStamp);
-        actor.motionQueue.push({ fromX, fromY, x, y, duration: Math.max(100, Math.min(210, interval || 155)) });
+        const duration = stepDuration ?? Math.max(100, Math.min(210, interval || 155));
+        actor.motionQueue.push({ fromX, fromY, x, y, duration });
       }
     }
   }

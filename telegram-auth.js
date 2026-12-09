@@ -9,7 +9,13 @@
     window.TelegramWebviewProxy || (app?.platform && app.platform !== 'unknown'));
 
   if (inTelegram) {
-    const ready = () => { window.Telegram?.WebApp?.ready(); window.Telegram?.WebApp?.expand(); };
+    const ready = () => {
+      const webApp = window.Telegram?.WebApp;
+      if (!webApp) return;
+      if (webApp.isVersionAtLeast?.('7.7') !== false) webApp.disableVerticalSwipes?.();
+      webApp.ready();
+      webApp.expand();
+    };
     if (app) ready();
     else {
       const sdk = document.createElement('script');

@@ -68,81 +68,28 @@
 .character-stat:has(.stat-plus) { grid-template-rows: auto auto auto 1fr auto; }
 .character-stat .stat-plus { grid-row: 5; min-height: 28px; }
 
-.kit-slot {
-  --slot-rank: transparent;
-  min-width: 0;
-  width: 100%;
-  position: relative;
+.kit-hero-slot, .kit-entry {
   display: grid;
-  grid-template-rows: 1fr auto;
+  min-width: 0;
+  gap: 5px;
   justify-items: center;
-  align-items: center;
-  min-height: 60px;
-  padding: 5px 3px;
-  border: 2px solid var(--ink);
-  border-radius: 11px;
-  background: #181d22;
-  box-shadow: 0 3px 0 var(--ink), inset 0 0 0 1.5px var(--slot-rank);
-  color: var(--text-main);
-  font-family: inherit;
 }
-button.kit-slot { cursor: pointer; transition: transform .1s ease; }
-button.kit-slot:active { transform: translateY(2px); }
-.kit-slot.empty { background: #12171b; color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--border); }
-.kit-slot.kit-rank-C { --slot-rank: var(--rank-c); }
-.kit-slot.kit-rank-B { --slot-rank: var(--rank-b); }
-.kit-slot.kit-rank-A { --slot-rank: var(--rank-a); }
-.kit-slot.kit-rank-S { --slot-rank: var(--rank-s); }
-.kit-slot[class*="kit-rank-"] { background: var(--parchment-card); }
-button.kit-slot:hover { background: var(--parchment-card); }
-button.kit-slot.selected {
-  box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px var(--accent-mint);
-  background: #263b32;
-}
-button.kit-slot:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
-.kit-slot svg { display: block; width: min(100%, 32px); height: auto; }
-.kit-icon { display: grid; place-items: center; min-width: 0; }
 .kit-label {
   display: block;
   max-width: 100%;
   overflow: hidden;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
-  font-weight: 750;
 }
-.character-stage .kit-label { color: var(--text-muted); text-transform: uppercase; font-size: 9px; }
-.kit-unequipped .kit-icon { opacity: .63; }
-.kit-rank, .kit-equipped, .kit-count {
-  position: absolute;
-  padding: 1px 3px;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
-  color: var(--text-main);
-  background: var(--surface-solid);
-  font: 800 9px ui-monospace, monospace;
-}
-.kit-rank { top: 3px; left: 3px; border-color: var(--slot-rank); }
-.kit-count { top: 3px; right: 3px; }
-.kit-equipped { top: 3px; right: 3px; color: var(--accent-mint); }
-
-.inventory-filters .tab-btn { min-height: 36px; overflow-wrap: anywhere; padding-inline: 2px; }
-.kit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
-.kit-grid .kit-slot { aspect-ratio: 1; min-height: 0; }
-.kit-details {
-  min-height: 62px;
-  display: grid;
-  grid-template-columns: 39px minmax(0, 1fr) auto;
-  gap: 9px;
-  align-items: center;
-  padding: 9px;
-  font-size: 13px;
-}
-.kit-details p, .inventory-hint { margin: 3px 0 0; color: var(--text-muted); font-size: 11px; }
-.kit-details .btn { min-height: 36px; padding: 5px 8px; }
+.kit-hero-slot .kit-label { text-transform: uppercase; }
+.kit-hero-slot .item-icon-box { width: min(100%, 60px); }
+.inventory-view .tab-btn { min-height: 36px; overflow-wrap: anywhere; padding-inline: 2px; }
+.kit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 7px; }
+.kit-grid .item-icon-box { width: 100%; }
+.inventory-hint { margin: 3px 0 0; color: var(--text-muted); font-size: 11px; }
 @media (max-width: 360px) {
-  .kit-grid { gap: 5px; }
-  .kit-slot .kit-label { font-size: 8.5px; }
-  .kit-details { grid-template-columns: 32px minmax(0, 1fr); }
-  .kit-details .btn { grid-column: 1 / -1; }
+  .kit-grid { gap: 9px 5px; }
 }

@@ -1,0 +1,110 @@
+/* Battle and social windows share the same translucent layer and scrollable frame. */
+.game-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+  background: rgba(6, 8, 10, .84);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.game-overlay[hidden] { display: none; }
+.game-panel {
+  width: min(100%, var(--game-panel-width, 430px));
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  background: var(--surface-solid);
+  box-shadow: 0 0 0 1px var(--border) inset, 0 5px 0 var(--ink), 0 16px 40px #000b;
+  scrollbar-color: var(--border-strong) var(--surface-solid);
+  scrollbar-width: thin;
+}
+.game-panel:focus { outline: none; }
+
+/* The workbench tile is the shared square for every representation of an item. */
+.item-icon-box {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  aspect-ratio: 1;
+  padding: 0;
+  vertical-align: middle;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #171c21;
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--text-main);
+}
+.item-art { display: grid; place-items: center; }
+.item-art svg { display: block; max-width: 100%; }
+.item-icon-box.item-empty { box-shadow: inset 0 0 0 1px var(--border); }
+button.item-icon-box { cursor: pointer; transition: transform .1s ease; }
+button.item-icon-box:active { transform: translateY(2px); }
+button.item-icon-box:hover { background: var(--parchment-card); }
+button.item-icon-box.selected {
+  box-shadow: 0 2px 0 var(--ink), inset 0 0 0 2px var(--accent-mint);
+}
+button.item-icon-box:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
+.rank-badge {
+  position: absolute;
+  top: -6px;
+  left: -5px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+}
+.rank-badge.C { background: var(--rank-c); color: #fff; }
+.rank-badge.B { background: var(--rank-b); color: #fff; }
+.rank-badge.A { background: var(--rank-a); }
+.rank-badge.S { background: var(--rank-s); }
+.item-corner {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  color: var(--text-main);
+  background: var(--bg-void);
+  font: 800 9px ui-monospace, monospace;
+}
+.item-corner.equipped { color: var(--accent-mint); }
+.item-detail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  font-size: 13px;
+}
+.item-detail p, .item-meta { margin: 3px 0 0; color: var(--text-muted); font-size: 11px; }
+.item-detail .btn { min-height: 36px; padding: 5px 8px; }
+.item-dialog {
+  width: min(390px, calc(100% - 24px));
+  padding: 12px;
+  background: var(--surface-solid);
+  color: var(--text-main);
+}
+.item-dialog::backdrop { background: rgba(6, 8, 10, .8); }
+.item-dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.item-dialog-head h2 { margin: 0; font-size: 16px; }
+.item-dialog .item-detail { grid-template-columns: auto minmax(0, 1fr); }
+.item-dialog .item-detail .btn { grid-column: 1 / -1; }
+@media (max-width: 360px) {
+  .item-detail { grid-template-columns: auto minmax(0, 1fr); }
+  .item-detail .btn { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.item-icon-box { transition: none; }
+}

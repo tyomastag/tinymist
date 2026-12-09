@@ -1,5 +1,5 @@
 /* One arena renders local fights and authoritative online encounters. */
-function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait }) {
+function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   const signs = {
     rock: ['Камень', 'Бьёт ножницы', '<path d="M5 22 3 13l7-7 11 1 7 8-4 9-11 3Z" fill="#849294" stroke="#1b2022" stroke-width="2"/><path d="m3 13 10 5 8-11m-8 11 0 9m0-9 15-3" stroke="#c1c6b6" stroke-width="1.25" fill="none"/>'],
     scissors: ['Ножницы', 'Бьют бумагу', '<path d="M11 19 25 6 22 17l-8 5m0-8L7 6l12 6 6 11" fill="none" stroke="#d4d7cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/><circle cx="10" cy="23" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/><circle cx="25" cy="24" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/>'],
@@ -27,15 +27,15 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
   }
   function moveName(id) {
     if (id === 'flee') return 'Побег';
-    return signs[id]?.[0] || (id && itemName?.(id)) || '—';
+    return signs[id]?.[0] || (id && itemData(id).name) || '—';
   }
   function moveLine(id, auto) {
     return moveName(id) + (auto ? ' · авто' : '');
   }
 
-  const overlay = element('div', 'battle-overlay');
+  const overlay = element('div', 'game-overlay battle-overlay');
   overlay.hidden = true;
-  const panel = element('section', 'battle-panel comic-card');
+  const panel = element('section', 'comic-card game-panel battle-panel');
   panel.role = 'dialog';
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-labelledby', 'battle-title');
@@ -247,12 +247,10 @@ function createCombatPanel({ onMove, onClose, itemName, itemIcon, createPortrait
       outcome.append(element('h4', 'battle-loot-title', label || 'Добыча'));
       const grid = element('ul', 'battle-loot');
       for (const [id, quantity] of items) {
-        const label = itemName?.(id) || id;
-        const item = element('li', 'battle-loot-cell comic-card');
-        const icon = element('div', 'battle-loot-icon');
-        icon.innerHTML = itemIcon?.(id) || '';
-        icon.setAttribute('aria-hidden', 'true');
-        item.append(icon, element('span', 'battle-loot-name', label), element('b', 'battle-loot-count', '×' + quantity));
+        const data = itemData(id);
+        const item = element('li', 'battle-loot-cell');
+        item.append(TinymistUI.itemCard({ ...data, count: quantity }),
+          element('span', 'battle-loot-name', data.name));
         grid.append(item);
       }
       outcome.append(grid);
