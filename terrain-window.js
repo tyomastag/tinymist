@@ -11,6 +11,33 @@ const TinymistWindow = (() => {
     if (inPit(t) && !t.flooded) return Math.min(.45,clamp((1-t.elev)/5));
     return 0;
   }
+
+  // The top of a tall column can project several rows away from its foot.
+  // Pin a target to each exposed wall, leaving open tunnels directly tappable.
+  function pitWalls(hero, lookup, offset, width, height) {
+    const walls=[];
+    if (hero.caveDepth || !inPit(hero)) return walls;
+    const floor=hero.y*height+height/2-offset(hero);
+    for (const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+      const t=lookup(hero.x+dx,hero.y+dy);
+      if (!t?.discovered || !TinymistDelve.pitStep(hero,t)?.remaining) continue;
+      const cave=cut(hero) && lookup(t.x,t.y+stride);
+      const tunnel=cave?.discovered && TinymistDelve.joins(hero,cave,dx,dy,lookup);
+      // Share the edge between tunnel tiles without covering either center.
+      const radius=tunnel ? 1.5 : 1;
+      const x=(hero.x+.5+dx*radius)*width;
+      const y=floor+dy*radius*height+(tunnel ? offset(hero)-offset(cave) : 0);
+      const half=tunnel ? 18 : height/2;
+      // The north face is visible from its rim all the way down to the player.
+      const top=dy<0 && !tunnel ? t.y*height-offset(t) : y-half;
+      walls.push({t,x,y,top,bottom:y+half,halfWidth:tunnel ? 18 : width/2});
+    }
+    return walls;
+  }
+
+  function wallAt(walls, x, y) {
+    return walls.find(w=>Math.abs(x-w.x)<w.halfWidth && y>=w.top && y<w.bottom)?.t;
+  }
   function frame({player,level,x0,x1,y0,y1,lookup,roof}) {
     const layers=[[],[],[]], rims=[], holes=new Map(), caps=new Map();
     const seen=new Set(), hero=lookup(player.x,player.y);
@@ -108,5 +135,5 @@ const TinymistWindow = (() => {
     for (const {t,alpha} of rims) add(t,alpha);
     return { items,solid,pickable,holes,caps };
   }
-  return { depthAt, frame };
+  return { depthAt, frame, pitWalls, wallAt };
 })();

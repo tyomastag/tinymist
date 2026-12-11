@@ -28,6 +28,26 @@ const TinymistCaveView = (() => {
     oval(c,x,y,r,r,g);
   }
 
+  function wallPick(c,x,y,selected,blocked) {
+    c.save();
+    c.translate(x,y);
+    c.lineJoin='round';
+    c.lineCap='round';
+    oval(c,0,1.5,13,13,ink);
+    oval(c,0,0,12,12,selected ? '#f4c96b' : '#242a2e');
+    c.strokeStyle=ink;
+    c.lineWidth=1.6;
+    c.stroke();
+    shape(c,null,[-6,7,3,-4],ink,4.6);
+    shape(c,null,[-6,7,3,-4],'#c38f56',2);
+    shape(c,selected ? '#ede9df' : '#f4c96b',[-7,-6,-2,-8,3,-6,7,-2,8,4,4,0,-1,-4],ink,1.4);
+    if (blocked) {
+      shape(c,null,[-8,-8,8,8],ink,4.6);
+      shape(c,null,[-8,-8,8,8],'#dc5c5c',2.2);
+    }
+    c.restore();
+  }
+
   function ground(c, t, left, top, grid) {
     const p=t.caveDepth===1 ? slate : basalt, s=t.detailSeed;
     c.save(); c.translate(left,top); c.lineJoin='round'; c.lineCap='round';
@@ -250,5 +270,5 @@ const TinymistCaveView = (() => {
     } else oval(c,165,75,4,4,'#fff9e0');
     return canvas;
   }
-  return { ground, slope, face, ore, chart };
+  return { ground, slope, face, wallPick, ore, chart };
 })();

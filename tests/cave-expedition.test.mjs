@@ -107,6 +107,60 @@ test('a hand-cut staircase exposes an adjacent tunnel. Sealing the cut removes i
   assert.ok(!delve.exits(end,get).includes(cut));
 });
 
+test('a miner can select all four walls at foot level and the entire exposed north face',()=>{
+  const get=world(), hero=get(2,21);
+  Object.assign(hero,{elev:-4,terrain:{baseElev:4,dug:8,placed:[]}});
+  const offset=t=>t.elev*12;
+  const x=2.5*48, y=21.5*44-offset(hero);
+  const walls=view.pitWalls(hero,get,offset,48,44);
+  assert.equal(walls.length,4);
+  for (const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+    assert.equal(view.wallAt(walls,x+dx*48,y+dy*44),get(2+dx,21+dy));
+  }
+  assert.equal(view.wallAt(walls,x,y),undefined);
+  assert.equal(view.wallAt(walls,x,y-85),get(2,20));
+  assert.equal(view.wallAt(walls,x-48,y-44),undefined);
+  assert.equal(delve.pitStep(hero,get(3,22)),null);
+  assert.equal(view.pitWalls(get(3,21),get,offset,48,44).length,0);
+  for (const props of [{slope:{}},{flooded:true},{biome:{water:true}},{liquid:{kind:'lava'}}]) {
+    assert.equal(delve.pitStep(hero,{...get(3,21),...props}),null);
+  }
+  assert.equal(delve.pitStep({...hero,x:9,y:2},get(8,2)),null);
+});
+
+test('digging out of an eight-block shaft leaves the cave mouth usable and makes one-block steps',()=>{
+  const get=world(), {step}=navigation(get), offset=t=>t.elev*12;
+  let hero=get(2,21);
+  Object.assign(hero,{elev:-4,terrain:{baseElev:4,dug:8,placed:[]}});
+  for (const [x,base,count] of [[3,3,6],[4,3,5],[5,2,3],[6,2,2],[7,1,0]]) {
+    const side=get(x,21);
+    side.elev=base;
+    if (x===5) {
+      delve.survey(hero,get,t=>t.discovered=true);
+      assert.equal(step(hero,1,0),get(x,21+stride));
+      const walls=view.pitWalls(hero,get,offset,48,44);
+      const caveY=21.5*44+36;
+      assert.equal(view.wallAt(walls,(x+.5)*48,caveY),undefined);
+      assert.equal(view.wallAt(walls,(x+1)*48,caveY),side);
+      assert.equal(view.wallAt(walls,(x+1.5)*48,caveY),undefined);
+    }
+    for (let left=count;left>0;left--) {
+      assert.notEqual(step(hero,1,0),side);
+      const plan=delve.pitStep(hero,side);
+      assert.equal(plan.remaining,left);
+      assert.equal(plan.goal,hero.elev+1);
+      side.elev--;
+      side.terrain={baseElev:base,dug:base-side.elev,placed:[]};
+    }
+    assert.equal(delve.pitStep(hero,side).remaining,0);
+    assert.ok(!view.pitWalls(hero,get,offset,48,44).some(w=>w.t===side));
+    hero=step(hero,1,0);
+    assert.equal(hero,side);
+    assert.equal(hero.elev,x-6);
+  }
+  assert.equal(hero.elev,1);
+});
+
 test('a previously explored deep slope stays below intact ground',()=>{
   const get=world();
   delve.survey(get(12,stride+12),get,t=>t.discovered=true);

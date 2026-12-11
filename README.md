@@ -48,6 +48,8 @@ Walk south through (0, 10) or follow the east road to (12, 0) and turn north at 
 
 To make your own staircase, inspect dry ground marked **Hollow nearby**. Dig the adjacent block one level below your feet, step onto it and repeat. On untouched ground, start at (0, 8) and dig west to H0, H-1 and H-2. Step west once more to reach the tunnel at (-4, 8). Flooding the cut or covering it with a block closes the opening. Mine the glowing veins underground. Solid cave walls cannot be excavated.
 
+To climb out of a pit, tap a pickaxe beside your character. **Clear** any obstacle, then use **Dig wall** until the ledge is one block above your feet. Choose **Step up** and repeat. A crossed-out pickaxe means the tile is occupied. At a tunnel mouth, tap the pickaxe at the edge to keep digging or the floor to enter the tunnel.
+
 | Floor | Hunter levels above the surface, capped at 20 | Extra loot per kill | Yield per vein |
 | --- | --- | --- | --- |
 | 1 · Glowstone Hollows | +2 | 1 Crystal | 2 + tool tier |

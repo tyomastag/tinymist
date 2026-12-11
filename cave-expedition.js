@@ -9,6 +9,14 @@ const TinymistDelve = (() => {
   ];
   const directions = [[0,-1],[1,0],[0,1],[-1,0]];
   const inPit = t => (t.terrain?.dug || 0) > (t.terrain?.placed?.length || 0);
+  function pitStep(from,t) {
+    if (!inPit(from) || from.caveDepth || t.caveDepth || t.slope || t.elev<=from.elev ||
+        t.flooded || t.biome.water || t.liquid || TinymistVillage.terrainProtected(t.x,t.y)) return null;
+    const dx=t.x-from.x, dy=t.y-from.y;
+    if (Math.abs(dx)+Math.abs(dy)!==1) return null;
+    const side=dx ? (dx>0 ? 'East' : 'West') : (dy>0 ? 'South' : 'North');
+    return {side,goal:from.elev+1,remaining:t.elev-from.elev-1};
+  }
   const length = s => depth(s.y) ? 2 : 3;
   function tile(x, y, seed) {
     const caveDepth = depth(y);
@@ -183,6 +191,6 @@ const TinymistDelve = (() => {
   function bonus(d) {
     return d === 1 ? { id:'crystal', count:1 } : { id:'obsidian', count:2 };
   }
-  return { stride,depth,localY,floors,length,inPit,tile,shape,cut,joins,landing,exits,openings,stairway,
+  return { stride,depth,localY,floors,length,inPit,pitStep,tile,shape,cut,joins,landing,exits,openings,stairway,
     canTunnel,lip,step,reveal,survey,hunterGround,scent,bonus };
 })();

@@ -822,9 +822,9 @@
   <script src="wild-view.js?v=currents-1"></script>
   <script src="cave-map.js?v=1"></script>
   <script src="block-slopes.js?v=1"></script>
-  <script src="cave-expedition.js?v=blocks-1"></script>
-  <script src="terrain-window.js?v=1"></script>
-  <script src="cave-view.js?v=blocks-1"></script>
+  <script src="cave-expedition.js?v=walls-1"></script>
+  <script src="terrain-window.js?v=walls-1"></script>
+  <script src="cave-view.js?v=walls-1"></script>
   <script src="character-view.js?v=en-1"></script>
   <script src="field-catalog.js?v=1"></script>
   <script src="field-supplies.js?v=caves-1"></script>
@@ -1486,7 +1486,7 @@
         if (tile.elev <= TinymistTerrain.minElevation) return;
         const {id, tier} = TinymistTerrain.layerAt(tile, 0, hash2D);
         if (getPlayerToolTier() < tier) {
-          showToast('Requires a tier ' + tier + ' tool');
+          showToast('Needs ' + TinymistTerrain.tools[tier]);
           return;
         }
         const cache = TinymistSupplies.buried(tile, hash2D);
@@ -2639,9 +2639,11 @@
         return { x: (sx - canvas.clientWidth * 0.5) / camera.zoom + camera.x, y: (sy - canvas.clientHeight * 0.5) / camera.zoom + camera.y };
       }
       const lookup = (x,y) => tileCache.get(tileKey(x,y));
-      let visibleBlocks = new Set(), pickableBlocks = new Set(), drawnBlocks = [];
+      let visibleBlocks = new Set(), pickableBlocks = new Set(), drawnBlocks = [], pitWalls = [];
       function pickTileAtScreen(sx, sy) {
         const w = screenToWorld(sx, sy);
+        const wall=TinymistWindow.wallAt(pitWalls,w.x,w.y);
+        if (wall) return wall;
         for (let i=drawnBlocks.length-1;i>=0;i--) {
           const {t}=drawnBlocks[i];
           if (!pickableBlocks.has(t)) continue;
@@ -3061,6 +3063,9 @@
 
         drawGhostPlayer(ctx, time);
 
+        pitWalls=TinymistWindow.pitWalls(curPlayerTile,lookup,tileOffset,TILE_W,TILE_H);
+        for (const {x,y,t} of pitWalls) TinymistCaveView.wallPick(ctx,x,y,t===selectedTile,!mayEditTerrain(t));
+
         for (const ft of floatingTexts) {
           ctx.save();
           ctx.globalAlpha = ft.alpha;
@@ -3430,7 +3435,7 @@
         lore.classList.add('show');
       }
 
-      function showTerrainActions(actions, tile, distance) {
+      function showTerrainActions(actions, tile, distance, step) {
         if (TinymistVillage.terrainProtected(tile.x, tile.y)) {
           const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Watch Road' : 'Duskwatch Approach';
           document.getElementById('sheetSub').textContent += ' · ' + label + ' · No digging or building';
@@ -3444,13 +3449,20 @@
         const sub = document.getElementById('sheetSub');
         const depth = tile.terrain?.dug || 0;
         const cache = !tile.liquid && TinymistSupplies.buried(tile, hash2D);
-        if (distance===1 && !tile.liquid && !tile.prop && !isLiquid(tile) && !tile.terrain?.placed?.length &&
+        if (step) {
+          if (step.remaining) {
+            sub.textContent += ` · Step up to H${step.goal} · ${step.remaining} ${step.remaining===1 ? 'dig' : 'digs'} left`;
+          } else if (canStep(getTile(player.x,player.y),tile.x-player.x,tile.y-player.y)) {
+            const up=addTileAction(actions,'Step up','btn-primary',()=>flyAlongPath([{x:tile.x,y:tile.y}]));
+            actions.prepend(up);
+          }
+        } else if (distance===1 && !tile.liquid && !tile.prop && !isLiquid(tile) && !tile.terrain?.placed?.length &&
             tile.elev>=getTile(player.x,player.y).elev) {
           const goal=getTile(player.x,player.y).elev-1;
           const count=tile.elev-goal;
           sub.textContent += ` · Next step H${goal} · ${count} ${count===1 ? 'dig' : 'digs'}`;
         }
-        if (!tile.liquid && delve.canTunnel(tile,getTile) && !delve.cut(tile)) {
+        if (!step && !tile.liquid && delve.canTunnel(tile,getTile) && !delve.cut(tile)) {
           sub.textContent += ' · Hollow nearby at H-2';
         }
         if (cache) {
@@ -3477,8 +3489,9 @@
         }
         if ((!bottom || tile.prop) && !tile.liquid?.poured && (!TinymistBuckets.cooled(tile) || tile.prop)) {
           const canMine = !!tile.prop || getPlayerToolTier() >= layer.tier;
-          const action = tile.prop ? (tile.prop.playerBuilt ? 'Dismantle' : 'Clear') : cache ? 'Dig up cache' : 'Dig';
-          const button = addTileAction(actions, canMine ? action : 'Requires a tier ' + layer.tier + ' tool',
+          const action = tile.prop ? (tile.prop.playerBuilt ? 'Dismantle' : 'Clear') :
+            cache ? 'Dig up cache' : step?.remaining ? 'Dig wall' : 'Dig';
+          const button = addTileAction(actions, canMine ? action : 'Needs ' + geo.tools[layer.tier],
             'btn-mint', () => breakBlock(tile));
           button.disabled = !canMine;
         }
@@ -3516,6 +3529,7 @@
 
         const cheb = Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y));
         const curTile = getTile(player.x, player.y);
+        const step = delve.pitStep(curTile,tile);
         const ent = getEntityAt(tile.x, tile.y);
         const bag = getLootBagAt(tile.x, tile.y);
 
@@ -3584,6 +3598,10 @@
           } else {
             addTileAction(actions, 'Approach', 'btn-primary', () => trackTarget(ent));
           }
+        } else if (step && !tile.prop) {
+          document.getElementById('sheetTitle').textContent = step.side + (step.remaining ? ' wall' : ' step');
+          document.getElementById('sheetSub').textContent = `${tile.x}, ${tile.y}`;
+          if (!step.remaining) badge.classList.add('res');
         } else if (tile.caveDepth || tile.slope || passageKind(tile)) {
           showCaveActions(tile, actions, badge, lore);
         } else if (tile.prop && PROP_INFO[tile.prop.type]) {
@@ -3645,7 +3663,7 @@
         }
         if (!ent && !bag && (!tile.caveDepth || tile.vent) && !tile.slope && !isInSettlement(tile.x,tile.y)) {
           showFluidActions(tile,cheb,actions,lore);
-          if (!tile.caveDepth) showTerrainActions(actions,tile,cheb);
+          if (!tile.caveDepth) showTerrainActions(actions,tile,cheb,step);
         }
         tileSheet.classList.add('open');
         sideControls.style.transform = 'translateY(-155px)';
