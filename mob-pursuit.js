@@ -7,6 +7,7 @@ const TinymistMob = (() => {
     Object.freeze({radius:6,seconds:.9}),
   ];
   function pursuit(mob, playerLevel) {
+    if (mob.aggro && mob.caveDepth) return mob.caveDepth === 1 ? tiers[2] : { radius: 7, seconds: .7 };
     const gap = mob.level - playerLevel;
     if (!mob.aggro || !Number.isFinite(gap) || gap <= -4) return ignore;
     return tiers[gap < 0 ? 0 : gap < 3 ? 1 : 2];

@@ -51,8 +51,10 @@ const TinymistHunts = (() => {
   function previewText(enemy, level, item, amount) {
     const find = preview(enemy, level);
     if (!find) return '';
+    const bonus = enemy.caveDepth ? TinymistDelve.bonus(enemy.caveDepth) : null;
+    const guaranteed = bonus ? item(bonus.id).name + ' ×' + bonus.count + ' · ' : '';
     const flawless = TinymistRewards.flawlessEligible(enemy, level);
-    return `${item(enemy.drop).name} ×${amount} · ${item(trophy(enemy)).name} · ${find.chance}% ${item(find.id).name}` +
+    return guaranteed + `${item(enemy.drop).name} ×${amount} · ${item(trophy(enemy)).name} · ${find.chance}% ${item(find.id).name}` +
       (flawless ? ' (guaranteed if you take no damage)' : '');
   }
   function board({ player, targets, item, claim, track, inspectCache, lootAmount }) {
@@ -61,7 +63,7 @@ const TinymistHunts = (() => {
     const header = node('div', 'hunt-title hunt-nearby');
     header.append(node('strong', '', 'Nearby'), node('span', '', 'On explored ground'));
     content.append(header);
-    if (!targets.length) content.append(node('p', 'hunt-empty', 'Follow a road past the walls and explore the mist to find creatures and buried caches.'));
+    if (!targets.length) content.append(node('p', 'hunt-empty', TinymistCaves.depth(player.y) ? 'Explore more tunnels to pick up a trail.' : 'Follow a road past the walls and explore the mist to find creatures and buried caches.'));
     for (const { mob, tile, distance } of targets) {
       const card = node('article', 'hunt-target comic-card');
       const info = node('div', '');

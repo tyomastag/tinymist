@@ -641,7 +641,7 @@
   <link rel="stylesheet" href="interaction-panels.css">
   <link rel="stylesheet" href="character-view.css">
   <link rel="stylesheet" href="combat-panel.css?v=hunt-1">
-  <link rel="stylesheet" href="expeditions.css?v=1">
+  <link rel="stylesheet" href="expeditions.css?v=caves-1">
 </head>
 <body>
   <main id="game" inert>
@@ -686,6 +686,13 @@
         </svg>
         <span id="huntLabel">Hunt board</span><span id="huntProgress"></span>
       </button>
+      <button id="caveButton" class="btn btn-ghost" title="Cave trails and map">
+        <svg width="20" height="19" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 18L4 9L10 3L17 5L22 18H16L15 12L12 10L9 12L8 18Z"/>
+          <path d="M10 15L12 18L14 15"/>
+        </svg><span id="caveLabel">Caves</span>
+      </button>
+      <button id="ropeButton" class="btn btn-ghost" hidden>Rope up</button>
       <button id="goalButton" class="btn btn-ghost" hidden><span id="goalName"></span><span id="goalCount"></span></button>
     </div>
 
@@ -796,7 +803,7 @@
   <script src="legacy-copy.js?v=en-1"></script>
   <script src="telegram-auth.js?v=en-1"></script>
   <script src="online-world.js?v=hunt-1"></script>
-  <script src="mob-pursuit.js?v=pursuit-1"></script>
+  <script src="mob-pursuit.js?v=caves-1"></script>
   <script src="peer-motion.js"></script>
   <script src="game-ui.js?v=en-1"></script>
   <script src="interaction-panels.js?v=en-1"></script>
@@ -805,12 +812,15 @@
   <script src="field-creatures.js?v=2"></script>
   <script src="./actors.js?v=en-1"></script>
   <script src="village.js?v=en-1"></script>
+  <script src="cave-map.js?v=1"></script>
+  <script src="cave-expedition.js?v=1"></script>
+  <script src="cave-view.js?v=1"></script>
   <script src="character-view.js?v=en-1"></script>
   <script src="field-catalog.js?v=1"></script>
-  <script src="field-supplies.js?v=1"></script>
+  <script src="field-supplies.js?v=caves-1"></script>
   <script src="mob-rewards.js?v=hunt-1"></script>
-  <script src="hunt-board.js?v=1"></script>
-  <script src="workbench.js?v=1"></script>
+  <script src="hunt-board.js?v=caves-1"></script>
+  <script src="workbench.js?v=caves-1"></script>
   <script src="combat-panel.js?v=hunt-1"></script>
   <script>
     (() => {
@@ -819,6 +829,8 @@
       // =========================================================================
 
       // =========================================================================
+      const delve = TinymistDelve;
+      const { depth: floorOf, localY } = delve;
       const TILE_W = 48;
       const TILE_H = 44;
       const ELEV_STEP = 12;
@@ -1196,7 +1208,7 @@
           ownedEquip: equipCopy,
           equipped: equippedCopy
         };
-        lootBags.push(bag);
+        lootBags.unshift(bag);
         return bag;
       }
 
@@ -1273,6 +1285,12 @@
         const existing = tileCache.get(key);
         if (existing) return existing;
 
+        if (floorOf(y)) {
+          const t = delve.tile(x, y, hash2D(x, y, 777));
+          tileCache.set(key, t);
+          return t;
+        }
+
         const nElev = fbm2D(x * 0.075, y * 0.075, 101, 3);
         const nTemp = fbm2D(x * 0.052 + 24.3, y * 0.052 - 15.1, 202, 3);
         const nMoist = fbm2D(x * 0.056 - 11.4, y * 0.056 + 37.8, 303, 3);
@@ -1307,6 +1325,8 @@
 
         const tile = {
           settlement: TinymistVillage.landmark(x, y),
+          road: TinymistVillage.gateRoad(x, y),
+          mouth: TinymistCaves.mouth(x, y),
           x, y, elev, biome, prop,
           isBridge: false,
           toneShift: (hash2D(x, y, 701) - 0.5) * 0.055,
@@ -1329,8 +1349,10 @@
       }
 
       function isWalkable(fromTile, toTile) {
-        if (toTile && TinymistVillage.blocks(toTile.settlement)) return false;
-        if (!toTile || !toTile.discovered || isTileWater(toTile) || toTile.prop?.type === 'barrier') return false;
+        if (!toTile || toTile.rock || fromTile.caveDepth !== toTile.caveDepth ||
+            Math.abs(toTile.x) > 1000000 || Math.abs(localY(toTile.y)) > 1000000 ||
+            TinymistVillage.blocks(toTile.settlement)) return false;
+        if (!toTile.discovered || isTileWater(toTile) || toTile.prop?.type === 'barrier') return false;
         return Math.abs(toTile.elev - fromTile.elev) <= 1;
       }
 
@@ -1346,6 +1368,7 @@
       }
 
       function revealAround(cx, cy, radius) {
+        if (floorOf(cy)) return delve.reveal(cx, cy, getTile);
         const rCeil = Math.ceil(radius) + 1;
         for (let dy = -rCeil; dy <= rCeil; dy++) {
           for (let dx = -rCeil; dx <= rCeil; dx++) {
@@ -1363,6 +1386,7 @@
       }
 
       function harvestTile(tile) {
+        if (tile.caveDepth) return;
         if (online) return online.send('harvest', { x: tile.x, y: tile.y });
         if (!tile.prop || tile.prop.playerBuilt || isInSettlement(tile.x, tile.y) || combat.active ||
             Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y)) > 1) return;
@@ -1401,7 +1425,7 @@
           if ((!dx&&!dy) || Math.max(Math.abs(x-arch.x),Math.abs(y-arch.y))>1 ||
               isInSettlement(x,y) || !canStep(origin,dx,dy) || getEntityAt(x,y) || getLootBagAt(x,y)) continue;
           const tile=getTile(x,y);
-          if (tile.prop && tile!==arch) continue;
+          if ((tile.prop && tile!==arch) || delve.entrance(tile)) continue;
           cells.push(tile);
         }
         cells.sort((a,b)=>Math.abs(a.x-arch.x)+Math.abs(a.y-arch.y)-Math.abs(b.x-arch.x)-Math.abs(b.y-arch.y));
@@ -1417,7 +1441,7 @@
 
       function mayEditTerrain(tile, underfoot = false) {
         const distance = Math.max(Math.abs(tile.x - player.x), Math.abs(tile.y - player.y));
-        return !battlePanel.isOpen() && !TinymistVillage.terrainProtected(tile.x, tile.y) &&
+        return !tile.caveDepth && !battlePanel.isOpen() && !TinymistVillage.terrainProtected(tile.x, tile.y) &&
           distance <= 1 && (distance > 0 || underfoot) &&
           !getEntityAt(tile.x, tile.y) && !getLootBagAt(tile.x, tile.y);
       }
@@ -1439,6 +1463,7 @@
         const pos = tileToWorldCenter(tile.x, tile.y, isTileWater(tile) ? 0 : tile.elev);
         floatingTexts.push({ wx: pos.x, wy: pos.y - 14, text, alpha: 1, color: '#f4d293' });
         for (let i = 0; i < 6; i++) emitSmokePuff(pos.x, pos.y - 4, (Math.random() - 0.5) * 55, (Math.random() - 0.5) * 55, false);
+        updateTopHUD();
         openTileSheet(tile);
       }
 
@@ -1573,7 +1598,7 @@
           const distance = Math.hypot(rx - player.x, ry - player.y);
           if (distance < minDist || (region && (distance > 10 || Math.hypot(rx, ry) < 20))) continue;
           const t = getTile(rx, ry);
-          if (!t.discovered || t.elev <= 0 || isTileWater(t) || t.prop ||
+          if (!t.discovered || t.caveDepth || delve.entrance(t) || t.elev <= 0 || isTileWater(t) || t.prop ||
               TinymistVillage.terrainProtected(rx, ry)) continue;
           if (defeated && rx === defeated.x && ry === defeated.y) continue;
           if (getEntityAt(rx, ry) || getLootBagAt(rx, ry) ||
@@ -1615,6 +1640,45 @@
         }
       }
 
+      const caveRespawns = new Map();
+      function populateLocalArea() {
+        const { x, y } = player, d = floorOf(y);
+        if (!d) return populateFrontier();
+        const occupied = new Set();
+        for (let i = mobs.length - 1; i >= 0; i--) {
+          const m = mobs[i];
+          if (!m.caveDepth) continue;
+          if (m.hp === m.maxHp && Math.hypot(m.x - x, m.y - y) > 28) mobs.splice(i, 1);
+          else occupied.add(m.region);
+        }
+        const span = d === 1 ? 7 : 6;
+        const species = [MOB_TEMPLATES[0], MOB_TEMPLATES[2], MOB_TEMPLATES[4], TLENYSH, FLINT, MARSH_FLY];
+        for (const [region, until] of caveRespawns) if (until <= Date.now()) caveRespawns.delete(region);
+        for (let rx = Math.floor((x-10)/span); rx <= Math.floor((x+10)/span); rx++) {
+          for (let ry = Math.floor((y-10)/span); ry <= Math.floor((y+10)/span); ry++) {
+            const region = 'cave:' + tileKey(rx, ry);
+            if (occupied.has(region) || caveRespawns.has(region)) continue;
+            let pick, best = 1;
+            for (let tx = rx*span; tx < (rx+1)*span; tx++) {
+              for (let ty = ry*span; ty < (ry+1)*span; ty++) {
+                const t = tileCache.get(tileKey(tx, ty));
+                if (!t?.discovered || !t.caveDepth || !delve.hunterGround(t, getTile) ||
+                    Math.hypot(tx-x, ty-y) < 3 || getEntityAt(tx, ty) || getLootBagAt(tx, ty)) continue;
+                const roll = hash2D(tx, ty, 733);
+                if (roll < best) { best = roll; pick = t; }
+              }
+            }
+            if (!pick) continue;
+            const tx = pick.x, ty = pick.y;
+            const level = Math.min(20, (d === 1 ? 3 : 6) + Math.max(0, Math.floor((Math.hypot(tx, localY(ty))-10)/10)));
+            const tpl = species[Math.floor(hash2D(rx, ry, 853)*species.length)];
+            mobs.push({ kind: 'mob', ...tpl, ...buildEntityStats(level), level, region, caveDepth: d,
+              x: tx, y: ty, homeX: tx, homeY: ty, renderX: tx, renderY: ty, renderElev: 1,
+              moveCooldown: 2, alerted: false });
+          }
+        }
+      }
+
       function spawnEntities() {
         for (let i = 0; i < SHADOW_NAMES.length; i++) {
           let sx, sy, stTile;
@@ -1624,7 +1688,7 @@
             sx = Math.round(Math.cos(angle) * dist);
             sy = Math.round(Math.sin(angle) * dist);
             const t = getTile(sx, sy);
-            if (t.discovered && !isTileWater(t) && !t.prop && !isInSettlement(sx, sy) && !getEntityAt(sx, sy)) {
+            if (t.discovered && !t.road && !delve.entrance(t) && !isTileWater(t) && !t.prop && !isInSettlement(sx, sy) && !getEntityAt(sx, sy)) {
               stTile = t;
               break;
             }
@@ -1821,6 +1885,11 @@
             result.loot[rare.id] = 1;
             result.rareLoot = rare.id;
           }
+          if (enemy.caveDepth) {
+            const { id, count } = delve.bonus(enemy.caveDepth);
+            addResource(id, count);
+            result.loot[id] = (result.loot[id] || 0) + count;
+          }
           if (enemy.carryingLoot) {
             const droppedBag = enemy.carryingLoot;
             droppedBag.x = enemy.x; droppedBag.y = enemy.y;
@@ -1832,10 +1901,11 @@
           if (enemy.kind === 'mob') {
             const idx = mobs.indexOf(enemy);
             if (idx >= 0) mobs.splice(idx, 1);
+            if (enemy.caveDepth) caveRespawns.set(enemy.region, Date.now() + 45000);
             if (!enemy.archAmbush && !enemy.region) setTimeout(() => spawnSingleMob(enemy.homeX, enemy.homeY, 8, 5, enemy), 2500);
           } else {
             enemy.hp = enemy.maxHp; enemy.alerted = false;
-            const refuges = [...tileCache.values()].filter(t => t.discovered && !isInSettlement(t.x, t.y) &&
+            const refuges = [...tileCache.values()].filter(t => t.discovered && !t.caveDepth && !t.road && !isInSettlement(t.x, t.y) &&
               !isTileWater(t) && !t.prop && !getEntityAt(t.x, t.y) && Math.hypot(t.x - player.x, t.y - player.y) >= 5);
             if (refuges.length) {
               const refuge = refuges[Math.floor(Math.random() * refuges.length)];
@@ -1855,8 +1925,8 @@
           }
           result.detail = bag ? 'You awoke in Duskwatch. Your bag is where you fell.' : 'You awoke in Duskwatch.';
           player.x = player.y = player.renderX = player.renderY = 0;
-          player.renderElev = getTile(0, 0).elev;
-          stopPath();
+          player.caveOrigin = null;
+          snapToPlayer();
           player.hp = Math.max(1, Math.ceil(getPlayerStats().maxHp * 0.5));
           player.graceTimer = 8;
           camera.followPlayer = true;
@@ -2025,7 +2095,7 @@
         for (let y = player.y - 14; y <= player.y + 14; y++) {
           for (let x = player.x - 14; x <= player.x + 14; x++) {
             const tile = tileCache.get(tileKey(x, y));
-            if (!tile?.discovered || !TinymistSupplies.buried(tile, hash2D) || getEntityAt(x, y) || getLootBagAt(x, y)) continue;
+            if (!tile?.discovered || delve.entrance(tile) || !TinymistSupplies.buried(tile, hash2D) || getEntityAt(x, y) || getLootBagAt(x, y)) continue;
             const distance = Math.hypot(x - player.x, y - player.y);
             if (distance <= 14) targets.push({ tile, distance });
           }
@@ -2057,12 +2127,12 @@
         }
         stopPath();
         camera.followPlayer = true;
-        if (mob ? canAttackFrom(player.x, player.y, x, y) : Math.hypot(player.x - x, player.y - y) <= 1.5) {
+        if (mob ? canAttackFrom(player.x, player.y, x, y) : withinReach(tile)) {
           if (engage) startCombat(mob);
           else openTileSheet(getTile(x, y));
           return;
         }
-        const path = findPath8(player.x, player.y, x, y, true, !!mob);
+        const path = findPath8(player.x, player.y, x, y, true, !!mob || !!tile.caveDepth);
         if (!path.length || attempts >= 4) {
           showToast('No clear path. Move closer and try again.');
           return;
@@ -2092,7 +2162,7 @@
           return online.send('move', { dx, dy });
         }
         const ent = getEntityAt(nx, ny);
-        if (ent && Math.abs(nextTile.elev - curTile.elev) <= 1) {
+        if (ent && (!curTile.caveDepth || canStep(curTile, dx, dy)) && Math.abs(nextTile.elev - curTile.elev) <= 1) {
           startCombat(ent, false);
           return combat.active;
         }
@@ -2100,7 +2170,7 @@
 
         player.x = nx; player.y = ny;
         revealAround(player.x, player.y, REVEAL_RADIUS);
-        populateFrontier();
+        populateLocalArea();
 
         const bag = getLootBagAt(nx, ny);
         if (bag) pickupLootBag(bag);
@@ -2435,7 +2505,7 @@
           c.restore();
         }
 
-        if (TinymistSupplies.buried(tile, hash2D)) {
+        if (!floorOf(player.y) && TinymistSupplies.buried(tile, hash2D) && !delve.entrance(tile)) {
           TinymistSupplies.drawCache(c, left + TILE_W / 2, top + TILE_H / 2, reducedCreatureMotion.matches ? 0 : time);
         }
         if (showSubtleGrid) {
@@ -2446,6 +2516,7 @@
 
       const reducedCreatureMotion = matchMedia('(prefers-reduced-motion: reduce)');
       function drawWorldActor(c, ent, time) {
+        if (floorOf(ent.y) !== floorOf(player.y)) return;
         const tile = tileCache.get(tileKey(ent.x, ent.y));
         if (!tile || !tile.discovered) return;
         const { x, y } = tileToWorldCenter(ent.renderX, ent.renderY, ent.renderElev);
@@ -2453,7 +2524,7 @@
         const grounded = AtlasActors.groundedKind(ent);
         const airborne = !grounded && !isTraveler && ['herb', 'essence', 'coal'].includes(ent.drop);
         const bob = Math.sin(time * (airborne ? 2.4 : 3.2) + ent.renderX * 0.6 + ent.renderY) * (airborne ? 1.8 : 0.75);
-        const size = ent.drop === 'crystal' ? 42 : 38;
+        const size = ent.caveDepth ? 42 + ent.caveDepth * 3 : ent.drop === 'crystal' ? 42 : 38;
         const feet = y + 12 + (grounded ? -1 : bob - (airborne ? 2 : 0));
         c.save();
         if (ent.kind === 'player') {
@@ -2513,7 +2584,7 @@
       function drawGhostPlayer(c, time) {
         const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
         const tileLeft = player.x * TILE_W;
-        const tileTop = player.y * TILE_H - tileOffset(getTile(player.x, player.y));
+        const tileTop = localY(player.y) * TILE_H - tileOffset(getTile(player.x, player.y));
         const p = 4, l = 6;
         c.save();
         c.strokeStyle = player.graceTimer > 0 ? 'rgba(158, 247, 200, 0.6)' : 'rgba(244, 201, 107, 0.42)';
@@ -2545,19 +2616,25 @@
       }));
 
       function tileToWorldCenter(tx, ty, elev) {
-        return { x: tx * TILE_W + TILE_W * 0.5, y: ty * TILE_H + TILE_H * 0.5 - heightOffset(elev) };
+        return { x: tx * TILE_W + TILE_W * 0.5, y: localY(ty) * TILE_H + TILE_H * 0.5 - heightOffset(elev) };
       }
       function screenToWorld(sx, sy) {
         return { x: (sx - canvas.clientWidth * 0.5) / camera.zoom + camera.x, y: (sy - canvas.clientHeight * 0.5) / camera.zoom + camera.y };
       }
       function pickTileAtScreen(sx, sy) {
         const w = screenToWorld(sx, sy);
-        const ax = Math.floor(w.x / TILE_W), ay = Math.floor(w.y / TILE_H);
+        const ax = Math.floor(w.x / TILE_W), ay = Math.floor(w.y / TILE_H) + floorOf(player.y) * delve.stride;
+        if (!floorOf(player.y)) {
+          for (let ty=ay+2; ty>=ay-1; ty--) {
+            const t = tileCache.get(tileKey(ax,ty));
+            if (t?.discovered && delve.entrance(t) && Math.abs(w.y - (ty*TILE_H + TILE_H/2 - tileOffset(t))) <= 16) return t;
+          }
+        }
         for (let ty = ay + 3; ty >= ay - 1; ty--) {
           for (let tx = ax - 1; tx <= ax + 1; tx++) {
             const t = tileCache.get(tileKey(tx, ty));
             if (!t || !t.discovered) continue;
-            const left = tx * TILE_W, top = ty * TILE_H - tileOffset(t);
+            const left = tx * TILE_W, top = localY(ty) * TILE_H - tileOffset(t);
             if (t.settlement && TinymistVillage.roofHit(t.settlement, w.x-left-TILE_W/2, w.y-top-TILE_H/2)) return t;
             if (w.x >= left && w.x <= left + TILE_W && w.y >= top && w.y <= top + TILE_H) return t;
           }
@@ -2565,6 +2642,7 @@
         return null;
       }
 
+      let scentFrom, scentMap;
       function updateEntityAI(ent, dt) {
         const st = getTile(ent.x, ent.y);
         const prevX = ent.renderX, prevY = ent.renderY;
@@ -2612,11 +2690,13 @@
         const isMob = ent.kind === 'mob';
         const pursuit = TinymistMob.pursuit(ent, player.level);
         const homeDistance = t => Math.abs(t.x - ent.homeX) + Math.abs(t.y - ent.homeY);
-        const targetDistance = t => Math.abs(t.x - player.x) + Math.abs(t.y - player.y);
+        const trail = ent.caveDepth ? scentMap : null;
+        const targetDistance = t => trail ? (trail.get(t) ?? Infinity) : Math.abs(t.x - player.x) + Math.abs(t.y - player.y);
         const couldNotice = isMob ? pursuit.radius > 0 && cheb <= pursuit.radius + (player.murder ? 1 : 0) : dist <= 3.2;
         const wasAlerted = ent.alerted;
-        ent.alerted = !isInSettlement(player.x, player.y) && !nearLantern && ent.aggro && st.discovered && couldNotice &&
-          (!isMob || (player.graceTimer <= 0 && homeDistance(pTile) <= 8));
+        ent.alerted = !isInSettlement(player.x, player.y) && !pTile.road && !nearLantern && ent.aggro && st.discovered && couldNotice &&
+          (!isMob || (player.graceTimer <= 0 && (ent.caveDepth
+            ? trail.has(st) && !delve.landing(pTile, getTile) : homeDistance(pTile) <= 8)));
         if (isMob) {
           if (ent.alerted && !wasAlerted) {
             ent.windup = .65;
@@ -2637,11 +2717,13 @@
             : (ent.alerted || targetBag) ? 1.1 : 1.8 + Math.random() * 2.2;
           const openTiles = DIRS_8.filter(d => (!isMob || !d.dx || !d.dy) && canStep(st, d.dx, d.dy))
             .map(d => getTile(ent.x + d.dx, ent.y + d.dy))
-            .filter(nt => !isInSettlement(nt.x, nt.y) && !getEntityAt(nt.x, nt.y) && !(nt.x === player.x && nt.y === player.y));
+            .filter(nt => !isInSettlement(nt.x, nt.y) && !nt.road && !nt.mouth &&
+              !(nt.terrain?.dug >= 5 && delve.entrance(nt)) && !getEntityAt(nt.x, nt.y) && !(nt.x === player.x && nt.y === player.y));
           const returningHome = isMob && !ent.alerted && homeDistance(st) > 3;
           const valid = isMob ? openTiles.filter(tile =>
-            (ent.alerted ? !ent.windup && homeDistance(tile) <= 7 && targetDistance(tile) < targetDistance(st)
+            (ent.alerted ? !ent.windup && (homeDistance(tile) <= (trail ? 10 : 7)) && targetDistance(tile) < targetDistance(st)
               : returningHome ? homeDistance(tile) < homeDistance(st) : homeDistance(tile) <= 3) &&
+            (!ent.caveDepth || delve.hunterGround(tile, getTile)) &&
             !tile.prop?.playerBuilt && !getLootBagAt(tile.x, tile.y)) : openTiles;
 
           if (valid.length > 0) {
@@ -2673,6 +2755,13 @@
 
         if (!target) { pill.classList.remove('show'); return; }
         pill.classList.add('show');
+        if (floorOf(target.y) !== floorOf(player.y)) {
+          document.getElementById('compassArrow').hidden = true;
+          document.getElementById('compassText').textContent =
+            `Bag · ${delve.floors[floorOf(target.y)].name} · ${target.x}, ${localY(target.y)}`;
+          return;
+        }
+        document.getElementById('compassArrow').hidden = false;
         const dx = target.x - player.x, dy = target.y - player.y;
         const dist = Math.round(Math.hypot(dx, dy));
         const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
@@ -2685,6 +2774,7 @@
       document.getElementById('compassPill').addEventListener('click', () => {
         const target = lootBags.find(b => b.isPlayerBag) || shadows.find(s => s.carryingLoot && s.carryingLoot.isPlayerBag);
         if (!target) return;
+        if (floorOf(target.y) !== floorOf(player.y)) return openDrawer('caves');
         const t = getTile(target.x, target.y);
         const c = tileToWorldCenter(target.x, target.y, t.elev);
         camera.followPlayer = false;
@@ -2788,8 +2878,12 @@
           advancePeerMotion(other, dt, (x, y) => getTile(x, y).elev);
         }
         if (!online) {
-          for (const s of shadows) updateEntityAI(s, dt);
-          for (const m of mobs) updateEntityAI(m, dt);
+          if (pTile.caveDepth && pTile !== scentFrom) {
+            scentFrom = pTile;
+            scentMap = delve.scent(pTile, getTile);
+          }
+          if (!pTile.caveDepth) for (const s of shadows) updateEntityAI(s, dt);
+          for (const m of mobs) if (m.caveDepth === pTile.caveDepth) updateEntityAI(m, dt);
           if (inspectedMob && selectedTile && getMobAt(selectedTile.x, selectedTile.y) !== inspectedMob) {
             const tile = getTile(inspectedMob.x, inspectedMob.y);
             if (tile.discovered) openTileSheet(tile);
@@ -2799,6 +2893,14 @@
           for (const mob of mobs) advancePeerMotion(mob, dt, (x, y) => getTile(x, y).elev);
         }
         updateCompass();
+        if (selectedTile?.vein) {
+          const timer = document.getElementById('veinTimer');
+          if (timer) {
+            const sec = Math.ceil(((selectedTile.prop?.depletedUntil || 0) - performance.now()) / 1000);
+            if (sec <= 0) openTileSheet(selectedTile);
+            else if (timer.textContent !== ` · Reforms in ${sec}s`) timer.textContent = ` · Reforms in ${sec}s`;
+          }
+        }
 
         for (let i = floatingTexts.length - 1; i >= 0; i--) {
           floatingTexts[i].wy -= dt * 20; floatingTexts[i].alpha -= dt * 0.95;
@@ -2824,7 +2926,30 @@
 
         const halfW = (width * 0.5) / camera.zoom, halfH = (height * 0.5) / camera.zoom;
         const minX = Math.floor((camera.x - halfW) / TILE_W) - 2, maxX = Math.ceil((camera.x + halfW) / TILE_W) + 2;
-        const minY = Math.floor((camera.y - halfH) / TILE_H) - 2, maxY = Math.ceil((camera.y + halfH) / TILE_H) + 3;
+        const depth = floorOf(player.y), offset = depth * delve.stride;
+        const minY = Math.floor((camera.y - halfH) / TILE_H) - 2 + offset;
+        const maxY = Math.ceil((camera.y + halfH) / TILE_H) + 3 + offset;
+        const motionTime = reducedCreatureMotion.matches ? 0 : time;
+        if (depth && roofVisible) {
+          // Only previously explored upper tiles show through the fog, without actors or loot.
+          const fade = reducedCreatureMotion.matches ? 0 : Math.max(0, 1 - (performance.now() - descentAt) / 550);
+          ctx.save();
+          ctx.globalAlpha = (depth === 1 ? .23 : .14) + fade * .48;
+          for (let ty = minY; ty <= maxY; ty++) {
+            for (let tx = minX; tx <= maxX; tx++) {
+              const t = tileCache.get(tileKey(tx, ty - delve.stride));
+              if (!t?.discovered) continue;
+              const left = tx * TILE_W, top = localY(ty) * TILE_H - tileOffset(t);
+              if (t.caveDepth) TinymistCaveView.ground(ctx, t, left, top, false);
+              else {
+                drawVectorTile(ctx, t, time);
+                if (isInSettlement(tx, t.y)) TinymistVillage.draw(ctx, t, left, top, time);
+                if (t.prop) drawVectorProp(ctx, t, left, top, time, nowMs);
+              }
+            }
+          }
+          ctx.restore();
+        }
 
         const curPlayerTile = getTile(player.x, player.y);
         const validMoves = new Set();
@@ -2835,14 +2960,24 @@
           }
         }
 
+        const surfaceSigns = [];
         for (let ty = minY; ty <= maxY; ty++) {
           for (let tx = minX; tx <= maxX; tx++) {
             const t = tileCache.get(tileKey(tx, ty));
             if (!t || !t.discovered) continue;
 
-            drawVectorTile(ctx, t, time);
-            const left = tx * TILE_W, top = ty * TILE_H - tileOffset(t);
-            if (isInSettlement(tx, ty)) TinymistVillage.draw(ctx, t, left, top, time);
+            const left = tx * TILE_W, top = localY(ty) * TILE_H - tileOffset(t);
+            if (t.caveDepth) {
+              TinymistCaveView.ground(ctx, t, left, top, showSubtleGrid);
+            } else {
+              // Cut away high foreground blocks over a player who dug underfoot.
+              if (ty > player.y && ty <= player.y+3 && Math.abs(tx-player.x) <= 1 &&
+                  t.elev > curPlayerTile.elev+1 && top < player.y*TILE_H + TILE_H - tileOffset(curPlayerTile)) {
+                ctx.globalAlpha = .34;
+              }
+              drawVectorTile(ctx, t, time);
+              if (isInSettlement(tx, ty)) TinymistVillage.draw(ctx, t, left, top, time);
+            }
 
             if (validMoves.has(tileKey(tx, ty))) {
               ctx.fillStyle = 'rgba(244, 201, 107, 0.30)';
@@ -2860,11 +2995,25 @@
               ctx.stroke();
             }
 
-            if (t.prop) drawVectorProp(ctx, t, left, top, time, nowMs);
+            const kind = passageKind(t);
+            if (!depth && kind) surfaceSigns.push({left, top, kind});
+            else if (kind || t.vein) TinymistCaveView.marker(ctx, left, top, kind, motionTime, t.vein, t.prop?.depletedUntil > nowMs);
+            else if (t.prop && !depth) drawVectorProp(ctx, t, left, top, time, nowMs);
+            ctx.globalAlpha = 1;
           }
         }
+        for (const {left, top, kind} of surfaceSigns) TinymistCaveView.marker(ctx, left, top, kind, motionTime);
+        if (depth) {
+          const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
+          const light = ctx.createRadialGradient(pc.x, pc.y, 0, pc.x, pc.y, 305);
+          light.addColorStop(0, depth === 1 ? '#7affdd30' : '#ffae5838');
+          light.addColorStop(.52, '#10121c05');
+          light.addColorStop(1, '#08071168');
+          ctx.fillStyle = light;
+          ctx.fillRect(camera.x-halfW, camera.y-halfH, halfW*2, halfH*2);
+        }
 
-        for (const bag of lootBags) drawLootBagOnMap(ctx, bag, time);
+        for (const bag of lootBags) if (floorOf(bag.y) === depth) drawLootBagOnMap(ctx, bag, time);
 
         for (const p of smokeTrail) {
           ctx.save();
@@ -2955,6 +3104,8 @@
         document.getElementById('goalCount').textContent = ready ? 'Ready' : progress.join('/');
       }
 
+      document.getElementById('caveButton').onclick = () => openDrawer('caves');
+      document.getElementById('ropeButton').onclick = () => caveAction('cave_escape');
       huntButton.onclick = () => openDrawer('hunts');
       goalButton.onclick = () => {
         const recipe = getRecipe(pinnedRecipe);
@@ -2989,8 +3140,12 @@
         const st = getPlayerStats();
         document.getElementById('hudBiomeDot').style.background = t.biome.top;
         const safe = isInSettlement(t.x, t.y);
-        document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : t.biome.name;
-        const location = safe ? 'Safe within the walls' : `${player.x}, ${player.y} · H${t.elev}`;
+        const area = t.caveDepth === 1 && window.innerWidth < 360 ? 'The Hollows' : t.biome.name;
+        document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : area;
+        const location = safe ? 'Safe within the walls' :
+          `${player.x}, ${localY(player.y)} · ${t.caveDepth ? 'Depth ' + t.caveDepth : 'H' + t.elev}`;
+        document.getElementById('ropeButton').hidden = !t.caveDepth && !delve.inPit(t);
+        document.getElementById('caveLabel').textContent = t.caveDepth ? 'Depth ' + t.caveDepth : 'Caves';
         document.getElementById('hudCoords').textContent = online ? `${location} · Nearby: ${nearbyPlayers.size}` : location;
         document.getElementById('murderBadge').hidden = !player.murder;
         document.getElementById('hudHpText').textContent = `${player.hp}/${st.maxHp}`;
@@ -3003,6 +3158,96 @@
         hBadge.classList.toggle('show', player.statPoints > 0);
 
         document.getElementById('craftBadge').classList.toggle('show', hasNewBlueprint);
+      }
+
+      function withinReach(t) {
+        const dx = t.x - player.x, dy = t.y - player.y;
+        return Math.max(Math.abs(dx), Math.abs(dy)) <= 1 &&
+          (!t.caveDepth || !dx || !dy || canStep(getTile(player.x, player.y), dx, dy));
+      }
+
+      function passageKind(t) {
+        if (!t.caveDepth) return delve.entrance(t) ? (t.terrain?.dug ? 'shaft' : 'mouth') : null;
+        if (t.stairs && t.caveDepth === 1) return 'down';
+        return delve.landing(t, getTile) ? 'up' : null;
+      }
+
+      let roofVisible = true, descentAt = -1000;
+      function snapToPlayer() {
+        descentAt = performance.now();
+        clearFirstTap();
+        closeTileSheet();
+        stopPath();
+        player.renderX = player.x; player.renderY = player.y;
+        player.renderElev = getTile(player.x, player.y).elev;
+        player.vx = player.vy = 0;
+        const center = tileToWorldCenter(player.x, player.y, player.renderElev);
+        Object.assign(camera, center, { followPlayer: true, vx: 0, vy: 0 });
+        smokeTrail.length = floatingTexts.length = 0;
+        scentFrom = null;
+      }
+
+      function safeLedge(origin, nearby) {
+        const offsets = nearby ? [[0,0],[-1,0],[0,-1],[0,1],[1,0],[-1,-1],[-1,1],[1,-1],[1,1]] : [[0,0]];
+        if (origin) for (const [dx,dy] of offsets) {
+          const t = getTile(origin.x + dx, origin.y + dy);
+          if (t.terrain || t.elev <= 0 || t.prop?.playerBuilt || getEntityAt(t.x, t.y) ||
+              TinymistVillage.blocks(t.settlement)) continue;
+          if (DIRS_8.some(d => {
+            if (d.dx && d.dy) return false;
+            const n = getTile(t.x + d.dx, t.y + d.dy);
+            return Math.abs(n.elev-t.elev) <= 1 && !isTileWater(n) && !n.caveDepth &&
+              !TinymistVillage.blocks(n.settlement) && n.prop?.type !== 'barrier' && !getEntityAt(n.x, n.y);
+          })) return t;
+        }
+        return getTile(0, 0);
+      }
+
+      function caveAction(action, t = getTile(player.x, player.y)) {
+        if (battlePanel.isOpen() || !withinReach(t)) return;
+        stopPath();
+        if (activeDrawer) closeDrawer();
+        const {x,y,caveDepth:d} = t;
+        if (online) {
+          if (!online.send(action, action === 'cave_escape' ? {} : {x,y})) showToast('Wait for your last action to finish.');
+          return;
+        }
+        if (action === 'cave_mine') {
+          if (!t.vein || t.prop?.depletedUntil > performance.now() || getMobAt(x,y)) return;
+          const amount = 1 + d + getPlayerToolTier();
+          t.prop = { type: 'cave_vein', depletedUntil: performance.now() + 180000 };
+          addResource(t.vein, amount);
+          grantXP(6);
+          showToast(`+${amount} ${RESOURCES[t.vein].name} · +6 XP`);
+          openTileSheet(t);
+        } else {
+          let dest;
+          if (action === 'cave_escape') {
+            if (!d && !delve.inPit(t)) return;
+            dest = d ? safeLedge(player.caveOrigin, false) : safeLedge(t, true);
+          } else if (action === 'cave_down') {
+            if (d ? d !== 1 || !t.stairs : !delve.entrance(t)) return;
+            dest = getTile(x, y + delve.stride);
+          } else if (action === 'cave_up' && d) {
+            const above = getTile(x, y - delve.stride);
+            if (d === 1 ? !delve.entrance(above) : !t.stairs) return;
+            dest = d === 1 ? safeLedge(above, true) : above;
+          }
+          if (dest?.caveDepth === 1 && !d) {
+            // A new shaft can open above an existing, even wounded, patrol.
+            const occupant = getMobAt(dest.x, dest.y);
+            if (occupant) mobs.splice(mobs.indexOf(occupant), 1);
+          }
+          if (!dest || dest.rock || getEntityAt(dest.x, dest.y)) return showToast('The landing is blocked.');
+          if (!dest.caveDepth) player.caveOrigin = null;
+          else if (!d) player.caveOrigin = {x: player.x, y: player.y};
+          player.x = dest.x; player.y = dest.y;
+          revealAround(player.x, player.y, REVEAL_RADIUS);
+          snapToPlayer();
+          populateLocalArea();
+          updateTopHUD();
+        }
+        saveWorld();
       }
 
       const tileSheet = document.getElementById('tileSheet');
@@ -3021,6 +3266,58 @@
         return button;
       }
 
+      function showCaveActions(t, actions, badge, lore) {
+        const d = t.caveDepth || 0, kind = passageKind(t);
+        const title = document.getElementById('sheetTitle');
+        const sub = document.getElementById('sheetSub');
+        const up = kind === 'up', close = withinReach(t);
+        badge.textContent = d ? 'Depth ' + d : 'Surface';
+        badge.classList.add(up ? 'res' : 'gold');
+        sub.textContent = `${t.biome.name} · ${t.x}, ${localY(t.y)}`;
+        if (t.rock) {
+          title.textContent = 'Solid rock';
+          lore.textContent = 'Follow the open passages. You can sink a shaft from the surface.';
+          lore.classList.add('show');
+          return;
+        }
+        if (kind) {
+          const destination = delve.floors[d + (up ? -1 : 1)].name;
+          title.textContent = up ? 'Climb to ' + destination : kind === 'down' ? 'Stairs to the Cinderdeep' :
+            kind === 'shaft' ? 'Open shaft' : 'Cave entrance';
+          lore.textContent = up ? 'Climb here or use Rope up anywhere outside combat to reach the surface.' :
+            d ? 'Faster hunters below. Each kill yields two extra obsidian.' :
+            'Glowstone Hollows · Hostile creatures from level 3. Use Rope up to return outside combat.';
+          lore.classList.add('show');
+          if (close) addTileAction(actions, up ? 'Climb up' : 'Descend', up ? 'btn-mint' : 'btn-amber',
+            () => caveAction(up ? 'cave_up' : 'cave_down', t));
+        } else title.textContent = t.vein ? RESOURCES[t.vein].name + ' vein' : t.biome.name;
+        if (close && kind === 'down' && delve.entrance(getTile(t.x, localY(t.y)))) {
+          addTileAction(actions, 'Climb to surface', 'btn-mint', () => caveAction('cave_up', t));
+        }
+        if (t.vein) {
+          const remaining = Math.ceil((t.prop?.depletedUntil - performance.now()) / 1000);
+          const name = RESOURCES[t.vein].name;
+          if (remaining > 0) {
+            const timer = document.createElement('span');
+            timer.id = 'veinTimer';
+            timer.textContent = ` · Reforms in ${remaining}s`;
+            sub.append(timer);
+          }
+          else {
+            sub.textContent += ` · +${1+d+getPlayerToolTier()} ${name} · +6 XP`;
+            if (close) addTileAction(actions, 'Mine ' + name, 'btn-mint', () => caveAction('cave_mine', t));
+          }
+        }
+        if (!close && (kind || t.vein)) {
+          addTileAction(actions, 'Approach', 'btn-amber', () => trackTarget(null, t));
+        }
+        if (player.x !== t.x || player.y !== t.y) {
+          const path = findPath8(player.x, player.y, t.x, t.y);
+          if (path.length) addTileAction(actions, 'Fly here', kind || t.vein ? 'btn-ghost' : 'btn-primary', () => flyAlongPath(path));
+          else if (!kind && !t.vein) sub.textContent += ' · Path blocked';
+        }
+      }
+
       function showTerrainActions(actions, tile, distance) {
         if (TinymistVillage.terrainProtected(tile.x, tile.y)) {
           const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Watch Road' : 'Duskwatch Approach';
@@ -3035,7 +3332,15 @@
         const sub = document.getElementById('sheetSub');
         const depth = tile.terrain?.dug || 0;
         const cache = TinymistSupplies.buried(tile, hash2D);
-        if (cache) {
+        const passage = delve.entrance(tile);
+        if (passage && distance <= 1 && tile.prop?.type === 'cavemouth' && !(tile.prop.depletedUntil > performance.now())) {
+          addTileAction(actions, 'Gather Coal', 'btn-mint', () => harvestTile(tile));
+        }
+        if (!passage && !tile.biome.water && !tile.flooded && !tile.terrain?.placed?.length &&
+            TinymistCaves.open(tile.x, tile.y + delve.stride)) {
+          sub.textContent += ` · Hollow below · ${Math.min(depth,5)}/5`;
+        }
+        if (!passage && cache) {
           document.getElementById('sheetTitle').textContent = 'Buried cache';
           const lore = document.getElementById('sheetLore');
           lore.textContent = 'Dig here to uncover a kit of potions or scrolls.';
@@ -3046,6 +3351,7 @@
         if (tile.flooded) sub.textContent += ' · Flooded';
         else if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
           TinymistTerrain.grassGrowth(tile) === 1 ? ' · Grass cover' : ' · Grass growing';
+        if (distance > 1 && passage) return;
         if (distance > 1) {
           const path = findPath8(player.x, player.y, tile.x, tile.y, true);
           if (path.length > 0) {
@@ -3103,7 +3409,7 @@
         if (bag && !(ent?.kind === 'player' && inspectedPeer === ent.id)) {
           document.getElementById('sheetTitle').textContent = `Lost bag (${bag.owner})`;
           badge.className = 'pill-tag gold'; badge.textContent = 'Loot';
-          document.getElementById('sheetSub').textContent = `Lost materials and gear · ${tile.x}, ${tile.y}`;
+          document.getElementById('sheetSub').textContent = `Lost materials and gear · ${tile.x}, ${localY(tile.y)}`;
           const btn = document.createElement('button');
           btn.className = 'btn btn-amber';
           if (cheb <= 1) {
@@ -3125,7 +3431,7 @@
           document.getElementById('sheetTitle').textContent = ent.name;
           badge.textContent = ent.murder ? 'Murder' : 'Player';
           badge.classList.toggle('hostile', !!ent.murder);
-          document.getElementById('sheetSub').textContent = `Level ${ent.level} · ♥ ${ent.hp}/${ent.maxHp} · ${tile.x}, ${tile.y}`;
+          document.getElementById('sheetSub').textContent = `Level ${ent.level} · ♥ ${ent.hp}/${ent.maxHp} · ${tile.x}, ${localY(tile.y)}`;
           const reachable = cheb === 0 || (cheb === 1 && canStep(curTile, tile.x-player.x, tile.y-player.y));
           const protectedByTown = isInSettlement(tile.x, tile.y) || isInSettlement(player.x, player.y);
           const act = (action, args) => {
@@ -3165,12 +3471,14 @@
           } else {
             addTileAction(actions, 'Approach', 'btn-primary', () => trackTarget(ent));
           }
+        } else if (tile.caveDepth || delve.entrance(tile)) {
+          showCaveActions(tile, actions, badge, lore);
         } else if (tile.prop && PROP_INFO[tile.prop.type]) {
           const info = PROP_INFO[tile.prop.type];
           const now = performance.now();
           const remSec = Math.max(0, Math.ceil((tile.prop.depletedUntil - now) / 1000));
           document.getElementById('sheetTitle').textContent = info.title;
-          document.getElementById('sheetSub').textContent = `${tile.biome.name} · ${tile.x}, ${tile.y}`;
+          document.getElementById('sheetSub').textContent = `${tile.biome.name} · ${tile.x}, ${localY(tile.y)}`;
           resBadge.style.display = 'inline';
           resBadge.textContent = remSec > 0 ? `Regrows in ${remSec}s` : `+${info.amt + getPlayerToolTier()} ${RESOURCES[info.res].name}`;
           lore.textContent = info.lore; lore.classList.add('show');
@@ -3200,7 +3508,7 @@
             (isTileWater(tile) ? 'Water' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
           const location = tile.x === player.x && tile.y === player.y ? 'You are here' :
             (village ? 'Safe zone' : tile.biome.name);
-          document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${tile.y}`;
+          document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${localY(tile.y)}`;
           if (cheb === 0) addTileAction(actions, 'Inspect character', 'btn-primary', () => openDrawer('hero'));
           if (village && tile.settlement) showSettlementDetails(tile, actions, lore);
           if (cheb > 0 && !TinymistVillage.blocks(tile.settlement)) {
@@ -3222,7 +3530,12 @@
             });
           }
         }
-        if (!ent && !bag && !isInSettlement(tile.x, tile.y)) {
+        if ((ent?.kind === 'player' || bag) && passageKind(tile) && withinReach(tile)) {
+          const up = passageKind(tile) === 'up';
+          addTileAction(actions, up ? 'Climb up' : 'Descend', 'btn-amber',
+            () => caveAction(up ? 'cave_up' : 'cave_down', tile));
+        }
+        if (!ent && !bag && !tile.caveDepth && !isInSettlement(tile.x, tile.y)) {
           showTerrainActions(actions, tile, cheb);
         }
         tileSheet.classList.add('open');
@@ -3361,7 +3674,10 @@
         } else {
           const bag = lootBags.find(b => b.isPlayerBag);
           player.x = bag ? bag.x : 0; player.y = bag ? bag.y : 0;
-          player.renderX = player.x; player.renderY = player.y;
+          player.caveOrigin = null;
+          revealAround(player.x, player.y, REVEAL_RADIUS);
+          snapToPlayer();
+          populateLocalArea();
           player.items[id]--;
           camera.followPlayer = true;
           if (bag) pickupLootBag(bag);
@@ -3420,13 +3736,91 @@
         return contents;
       }
 
+      function renderCaveGuide(body, title, sub) {
+        const d = floorOf(player.y);
+        title.textContent = d ? delve.floors[d].name : 'Cave trails';
+        sub.textContent = d ? 'Depth ' + d + ' of 2 · Rope up returns to the surface' : 'Find an entrance or dig your own shaft';
+        const make = (tag, cls, text) => {
+          const el = document.createElement(tag);
+          el.className = cls;
+          if (text) el.textContent = text;
+          return el;
+        };
+        const card = make('section','hunt-prize comic-card');
+        const head = make('div','hunt-title');
+        head.append(make('strong','',d ? 'Wayfinding' : 'Beneath Duskwatch'));
+        if (d) addTileAction(head, roofVisible ? 'Hide roof' : 'Show roof', 'btn-ghost', () => {
+          roofVisible = !roofVisible;
+          renderDrawerContent();
+        });
+        card.append(head);
+        card.append(make('p','', d === 1 ?
+          'Mint arrows mark the way out. Find amber stairs to go deeper. The first stairwell lies at 12, 12, south of the east entrance.' :
+          d ? 'Follow mint arrows back to the Hollows. Mine glowing veins for crystal, obsidian and essence.' :
+          'Look for amber arrows beyond the gates. Where the ground reads “Hollow below”, dig five layers with a Stone Pickaxe. Keep water out of the shaft.'));
+        card.append(make('p','hunt-risk', d === 2 ?
+          'Hunters gain 5 levels and drop two extra obsidian. Stay on the stairs to avoid ambushes.' :
+          'Hunters gain 2 levels in the Hollows and drop an extra crystal. Rest on a landing to avoid ambushes.'));
+        body.append(card);
+        if (d) {
+          card.insertBefore(TinymistCaveView.chart(player, (x,y) => tileCache.get(tileKey(x,y)),
+            passageKind, getMobAt, getLootBagAt), head.nextSibling);
+          const legend = make('div','cave-key');
+          for (const mark of ['● You','◆ Vein','▲ Hunter','⌃ Up','⌄ Down']) legend.append(make('span','',mark));
+          card.insertBefore(legend, card.querySelector('p'));
+        }
+        const entries = [], veins = [], hollows = [];
+        for (let y = player.y-22; y <= player.y+22; y++) {
+          for (let x = player.x-22; x <= player.x+22; x++) {
+            const t = tileCache.get(tileKey(x,y));
+            if (!t?.discovered || t.rock) continue;
+            const kind = passageKind(t);
+            const target = { t, kind, distance: Math.hypot(x-player.x, y-player.y) };
+            if (kind) entries.push(target);
+            else if (t.vein && !(t.prop?.depletedUntil > performance.now())) veins.push(target);
+            else if (!d && !t.prop && !isTileWater(t) && !t.biome.water && !t.terrain?.placed?.length &&
+                     !TinymistVillage.terrainProtected(x,y) && TinymistCaves.open(x,y+delve.stride)) hollows.push(target);
+          }
+        }
+        const byRange = (a,b) => a.distance - b.distance;
+        const nearest = entries.sort(byRange).slice(0,4);
+        const extra = (d ? veins : hollows).sort(byRange);
+        const rows = [], taken = new Set();
+        for (const { t, kind } of [...nearest, ...extra]) {
+          if (rows.length >= nearest.length + (d ? 4 : 1)) break;
+          if (t.vein && taken.has(t.vein)) continue;
+          const close = withinReach(t);
+          if (!close && !findPath8(player.x, player.y, t.x, t.y, true, !!d).length && !kind) continue;
+          const label = kind === 'up' ? (d === 2 ? 'Stairs up' : 'Surface exit') :
+            kind === 'down' ? 'Stairs down' : kind === 'mouth' ? 'Cave entrance' : kind === 'shaft' ? 'Open shaft' :
+            t.vein ? RESOURCES[t.vein].name + ' vein' : 'Hollow below';
+          const row = make('div','hunt-target comic-card');
+          const picture = make('canvas','');
+          picture.width = picture.height = 96;
+          const c = picture.getContext('2d');
+          c.scale(2,2);
+          TinymistCaveView.marker(c,0,2,kind || (!d && 'shaft'),0,t.vein,false);
+          const info = make('div','');
+          info.append(make('strong','',label), make('span','',`${t.x}, ${localY(t.y)}`));
+          row.append(picture, info);
+          addTileAction(row, close ? 'Inspect' : 'Approach', 'btn-primary', () => trackTarget(null,t));
+          rows.push(row);
+          if (t.vein) taken.add(t.vein);
+        }
+        body.append(make('strong','hunt-title hunt-nearby','Nearby discoveries'));
+        if (!rows.length) body.append(make('p','hunt-empty', d ? 'Follow the tunnels to uncover new veins and stairs.' : 'Explore beyond the gates to find a way down.'));
+        body.append(...rows);
+      }
+
       function renderDrawerContent() {
         const title = document.getElementById('drawerTitle');
         const sub = document.getElementById('drawerSub');
         const body = document.getElementById('drawerBody');
         body.innerHTML = '';
 
-        if (activeDrawer === 'hero' || activeDrawer === 'profile') {
+        if (activeDrawer === 'caves') {
+          renderCaveGuide(body, title, sub);
+        } else if (activeDrawer === 'hero' || activeDrawer === 'profile') {
           const own = activeDrawer === 'hero';
           const actor = own ? player : nearbyPlayers.get(viewedProfileId);
           if (!actor) { closeDrawer(); return; }
@@ -3481,7 +3875,7 @@
           sub.textContent = `Biomes discovered: ${discoveredBiomes.size} / ${BIOMES.length}`;
           const guide = document.createElement('p');
           guide.className = 'sheet-lore show';
-          guide.textContent = 'Double-tap to move or use the arrow keys. Choose Hunt on the Hunt board to approach a creature and start a fight. Look for sparkling caches beyond the gate roads and dig to open them. Select a blueprint at the workbench to see where to find materials.';
+          guide.textContent = 'Double-tap to move or use the arrow keys. Choose Hunt on the Hunt board to approach a creature and start a fight. Open Caves to find an entrance or dig five layers where the ground reads “Hollow below”. Tap your depth to see explored tunnels. Rope up takes you back to the surface outside combat.';
           body.appendChild(guide);
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
@@ -3655,7 +4049,7 @@
 
       // =========================================================================
       const SAVE_KEY = 'tinymist.world.v1';
-      const savedPlayerFields = ['x', 'y', 'lookX', 'lookY', 'level', 'xp', 'xpNext', 'statPoints',
+      const savedPlayerFields = ['x', 'y', 'caveOrigin', 'lookX', 'lookY', 'level', 'xp', 'xpNext', 'statPoints',
         'baseStr', 'baseSpd', 'baseDef', 'hp', 'streak', 'regenTimer', 'graceTimer', 'resources', 'items', 'ownedEquip', 'equipped'];
       let previousSave = null;
       let savingEnabled = true;
@@ -3687,7 +4081,7 @@
             revealedMove: combat.revealedMove, shadowShield: combat.shadowShield
           } : null;
           const snapshot = JSON.stringify({
-            version: 1, player: Object.fromEntries(savedPlayerFields.map(key => [key, player[key]])),
+            version: 1, caveRespawns: [...caveRespawns], player: Object.fromEntries(savedPlayerFields.map(key => [key, player[key]])),
             discovered: [...discoveredResources], explored, edits, mobs, shadows, lootBags, duel
           });
           localStorage.setItem(SAVE_KEY, snapshot);
@@ -3711,7 +4105,7 @@
           for (let i = 0; i < data.explored.length; i += 2) {
             const tile = getTile(data.explored[i], data.explored[i + 1]);
             tile.discovered = true;
-            discoveredBiomes.add(tile.biome.id);
+            if (!tile.caveDepth) discoveredBiomes.add(tile.biome.id);
           }
           for (const edit of data.edits) {
             // Reopen legacy dug road tiles without touching the rest of the save.
@@ -3743,6 +4137,7 @@
           lootBags.push(...data.lootBags.map(bag => ({
             ...bag, owner: bag.isPlayerBag ? TinyMistLegacy.copy(bag.owner) : bag.owner
           })));
+          for (const [region, until] of data.caveRespawns || []) caveRespawns.set(region, until);
           shadows.push(...data.shadows);
           mobs.push(...data.mobs.map(mob => {
             const species = TinyMistLegacy.mobId(mob);
@@ -3785,9 +4180,9 @@
         if (!online && !restoreWorld()) {
           revealAround(0, 0, INITIAL_RADIUS);
           spawnEntities();
-          if (savingEnabled) showToast('Open the Hunt board to hunt a Mossling or find buried supplies.');
+          if (savingEnabled) showToast('Try the Hunt board for your first trophy or open Caves to find a way down.');
         }
-        if (!online) populateFrontier();
+        if (!online) populateLocalArea();
         try {
           const pin = localStorage.getItem(pinKey());
           if (getRecipe(pin)) pinnedRecipe = pin;
@@ -3867,7 +4262,7 @@
           const mob = previous.get(id) || {};
           syncPeerMotion(mob, snapshot, reset, 420);
           if (!mob.motionQueue.length) mob.renderElev = getTile(snapshot.x, snapshot.y).elev;
-          Object.assign(mob, snapshot, { id, name: TinyMistLegacy.mobName(snapshot),
+          Object.assign(mob, snapshot, { id, caveDepth: floorOf(snapshot.y), name: TinyMistLegacy.mobName(snapshot),
             aggro: snapshot.aggro ?? ([2,10,11,12].includes(snapshot.species) || (aggro && (!AtlasActors.groundedKind(snapshot) || AtlasActors.isZharokryl(snapshot)))),
             alerted: !!snapshot.alerted
           });
@@ -3878,7 +4273,7 @@
       function sheetState() {
         if (!selectedTile) return '';
         const {x, y} = selectedTile, entity = getEntityAt(x, y);
-        return JSON.stringify([x, y, sharedEdits.get(tileKey(x, y)), entity?.id, entity?.kind, entity?.hp, entity?.murder, entity?.aggro,
+        return JSON.stringify([x, y, passageKind(selectedTile), sharedEdits.get(tileKey(x, y)), entity?.id, entity?.kind, entity?.hp, entity?.murder, entity?.aggro,
           [...nearbyPlayers.values()].filter(peer => peer.x === x && peer.y === y).map(peer => peer.id),
           getLootBagAt(x, y)?.id, player.x, player.y, player.resources, player.items,
           getPlayerToolTier(), (selectedTile.prop?.depletedUntil || 0) > performance.now()]);
@@ -3889,6 +4284,11 @@
         const own = snapshot.player;
         const inBattle = snapshot.battle && snapshot.battle.id !== dismissedBattle;
         const oldX = player.x, oldY = player.y, oldHp = player.hp;
+        if (action === 'cave_mine') {
+          const id = TinymistCaves.vein(args.x, args.y);
+          const gain = own.resources[id] - (player.resources[id] || 0);
+          if (gain > 0) showToast(`+${gain} ${RESOURCES[id].name} · +6 XP`);
+        }
         if (action === 'dig') {
           const gained = {};
           for (const [id, amount] of Object.entries(own.items)) {
@@ -3920,11 +4320,10 @@
         }
         if (oldX !== own.x || oldY !== own.y || action === 'join') revealAround(own.x, own.y, REVEAL_RADIUS);
         const jumped = Math.max(Math.abs(oldX - own.x), Math.abs(oldY - own.y)) > 1;
-        if (jumped) {
-          stopPath();
-          player.renderX = own.x; player.renderY = own.y; player.renderElev = getTile(own.x, own.y).elev;
-          camera.followPlayer = true;
-          if (!inBattle && gameReady && own.x === 0 && own.y === 0 && action !== 'return') {
+        if (jumped || action === 'cave_escape') {
+          if (gameReady && floorOf(oldY) !== floorOf(own.y) && activeDrawer) closeDrawer();
+          snapToPlayer();
+          if (!inBattle && gameReady && own.x === 0 && own.y === 0 && !action.startsWith('cave_') && action !== 'return') {
             showToast('You returned to Duskwatch. Your loot is where you fell.');
           }
         } else if (!inBattle && gameReady && own.hp < oldHp) {

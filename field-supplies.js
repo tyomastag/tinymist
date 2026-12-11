@@ -23,7 +23,7 @@ const TinymistSupplies = (() => {
     </svg>`;
   }
   function buried(tile, hash) {
-    return tile.elev > 0 && !tile.prop && !tile.terrain?.dug && !tile.terrain?.placed?.length &&
+    return !tile.caveDepth && tile.elev > 0 && !tile.prop && !tile.terrain?.dug && !tile.terrain?.placed?.length &&
       hash(tile.x, tile.y, 883) < .035 && !TinymistVillage.terrainProtected(tile.x, tile.y);
   }
   function drawCache(c, x, y, time) {

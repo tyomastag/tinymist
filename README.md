@@ -32,6 +32,21 @@ For a mining start, open **Craft → Tools** and make a Stone Pickaxe with your 
 
 Tap a tile to inspect it. Double-tap it, select **Fly here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
 
+## Below the mist
+
+Open **Caves** and select **Approach** beside a discovered entrance. The east road leads to (11, 0) and the south road to (0, 10). Choose **Descend** from the edge. More entrances, chambers, winding passages and dead ends appear as you explore the world. The tunnels at a given location are the same for everyone.
+
+To open your own shaft, inspect dry ground marked **Hollow below**. Clear any obstruction and dig five natural layers with a Stone Pickaxe or better. Filling or flooding the shaft closes it. Underground, follow the passages and mine glowing veins. Solid walls cannot be dug through.
+
+| Floor | Hunter levels above the surface, capped at 20 | Extra loot per kill | Yield per vein |
+| --- | --- | --- | --- |
+| 1 · Glowstone Hollows | +2 | 1 Crystal | 2 + tool tier |
+| 2 · The Cinderdeep | +5 | 2 Obsidian | 3 + tool tier |
+
+Tap **Depth 1** or **Depth 2** for a map of explored passages, nearby veins and hunters. Use **Hide roof** to hide the faint outline of the layer above. Veins yield 6 XP and refill after three minutes. In the shared world, all players see the same depleted vein.
+
+Follow amber arrows down and mint arrows up. The first stairs to the Cinderdeep are at (12, 12). Standing on a cave landing keeps hunters from ambushing you. Choose **Climb up** to go back one floor, or **Rope up** outside combat to return to the surface for free. The rope also works if you dig yourself into a pit. If there's no safe landing, you return to Duskwatch. If you fall in combat, the compass shows your bag's floor and coordinates.
+
 ## The shared world
 
 - Select a player to inspect their gear, trade, message, nudge, or attack. You can pass through another player, including at the gates. Trade, nudging, and attacking require you to move next to the player. Ongoing conversations can continue at a distance.
