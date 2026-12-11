@@ -4,9 +4,31 @@ Venture beyond Duskwatch. Explore a shared world, gather materials, carve into t
 
 ## Your first expedition
 
-1. Open **Craft** and make a Stone Pickaxe from your starting wood and stone.
-2. Follow a road out of Duskwatch. Beyond the protected approaches, select a nearby tile and choose **Dig**. A pit beside water can flood.
-3. Pick another nearby tile, choose a building material, and select **Place**. Better tools let you mine deeper. Exposed dry earth grows grass after about three minutes.
+1. Open the **Hunt board** and choose **Hunt** beside a Mossling. You'll fly to it and start a fight. Watch its stance. Paper beats its lunge and Scissors beats its guard.
+2. Win or tie a round to gain 1 Focus. Spend 2 on **Burst** for a guaranteed hit or **Mend** to restore HP. Neither gives the creature a chance to strike back. Focus lasts for one fight.
+3. Open **Dawnbloom recipes** on the victory screen. A Bloom Charm gives you a head start of 1 Focus in each hunt. A Rootspade lets you mine deeper and brings in extra materials when gathering.
+4. Choose **Claim** to collect your streak reward or keep hunting. You can claim later from the board. Fleeing a creature or falling in battle wipes your unclaimed reward. Claiming starts a new streak.
+
+| Consecutive hunts won | Reward for claiming now |
+| --- | --- |
+| 1 | 1 Iron |
+| 2 | 2 Iron and 1 Coal |
+| 3 | 2 Crystal and 1 Essence |
+| 4 | 1 Mistheart, 2 Crystal and 2 Essence |
+
+Four wins fill the meter. Use a Mistheart to craft the Echo Crown, Eclipse Fang, Hollow Bastion or Comet Spurs. Claimed materials travel in your bag and can be dropped on defeat.
+
+## Trophies, blueprints and caches
+
+Each of the 13 regular creatures drops a trophy alongside its usual loot. Shadows, duels and Horned Arch summons don't count toward the streak. For a **Flawless hunt**, start with an unwounded creature of level 2 or higher, at most three levels below you. Finish without taking damage to guarantee its rare find. A ward can save the challenge. Healing won't restore it.
+
+Open **Craft** to see all 50 blueprints. Select one to compare gear, find missing materials or **Pin recipe** to follow your progress on this device. Choose a material in the bag to browse recipes that use it. Trophy kits in **Alchemy** unpack into potions and scrolls immediately.
+
+Look for sparkling chests beyond the roads. Choose **Track** on the board to approach a buried cache, then **Dig up cache** for a random kit. In the shared world, the first person to dig it up gets the supplies. Replacing the soil won't refill it.
+
+## Explore and build
+
+For a mining start, open **Craft → Tools** and make a Stone Pickaxe with your starting wood and stone. Choose **Dig** beyond the protected approaches, then select another nearby tile, pick a material and choose **Place**. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
 
 Tap a tile to inspect it. Double-tap it, select **Fly here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
 

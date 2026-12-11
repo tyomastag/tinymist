@@ -19,7 +19,10 @@ begin
     if s#>>'{result,outcome}'='victory' then exit; end if;
   end loop;
   if s#>>'{result,outcome}' is distinct from 'victory' or s#>>'{result,loot,herb}' is distinct from '1'
-    or not exists(select from tinymist.players p where p.id=uid and p.resources='{"herb":1}'::jsonb and p.items='{}'::jsonb and p.hp=12)
+    or s#>>'{result,loot,bloom}' is distinct from '1'
+    or not exists(select from tinymist.players p where p.id=uid and p.resources='{"herb":1,"bloom":1}'::jsonb
+      and p.items=case when s#>>'{result,rareLoot}'='pot_small' then '{"pot_small":1}' else '{}' end::jsonb
+      and p.hp=12 and p.streak=1)
   then raise exception 'Ordinary opening and reward regression: %',s;end if;
 end $$;
 rollback;

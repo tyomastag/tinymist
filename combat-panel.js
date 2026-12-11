@@ -1,5 +1,5 @@
 /* One arena renders local fights and authoritative online encounters. */
-function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
+function createCombatPanel({ onMove, onClose, onClaim, onRecipes, itemData, createPortrait }) {
   const signs = {
     rock: ['Rock', 'Beats Scissors', '<path d="M5 22 3 13l7-7 11 1 7 8-4 9-11 3Z" fill="#849294" stroke="#1b2022" stroke-width="2"/><path d="m3 13 10 5 8-11m-8 11 0 9m0-9 15-3" stroke="#c1c6b6" stroke-width="1.25" fill="none"/>'],
     scissors: ['Scissors', 'Beats Paper', '<path d="M11 19 25 6 22 17l-8 5m0-8L7 6l12 6 6 11" fill="none" stroke="#d4d7cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/><circle cx="10" cy="23" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/><circle cx="25" cy="24" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/>'],
@@ -27,6 +27,8 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   }
   function moveName(id) {
     if (id === 'flee') return 'Flee';
+    if (id === 'burst') return 'Burst';
+    if (id === 'mend') return 'Mend';
     return signs[id]?.[0] || (id && itemData(id).name) || '—';
   }
   function moveLine(id, auto) {
@@ -101,7 +103,14 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     return [id, action];
   }));
   const extras = element('div', 'battle-extras');
-  controls.append(clockRow, primary, extras);
+  const challenge = element('p', 'battle-challenge');
+  const focus = element('div', 'battle-focus');
+  const gauge = element('div', 'battle-gauge');
+  const burst = button('btn btn-amber', '', () => onMove('burst'));
+  const mend = button('btn btn-mint', '', () => onMove('mend'));
+  const hint = element('p', 'battle-focus-hint');
+  focus.append(gauge, burst, mend, hint);
+  controls.append(challenge, clockRow, primary, focus, extras);
   panel.append(controls);
 
   const outcome = element('section', 'battle-outcome');
@@ -143,7 +152,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     clockFill.style.width = Math.min(100, remaining / 100) + '%';
     clockRow.classList.toggle('urgent', remaining <= 3000 && !!deadline);
     for (const action of choices.values()) action.disabled = !!(view.busy || view.myMove || (deadline && !remaining));
-    for (const action of extras.querySelectorAll('button')) {
+    for (const action of [burst, mend, ...extras.querySelectorAll('button')]) {
       action.disabled = !!(view.busy || view.myMove || action.dataset.disabled === 'true' || (deadline && !remaining));
     }
   }
@@ -163,6 +172,24 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       advantage ? 'Enemy move revealed · ' + moveName(advantage) :
       view.opponentReady ? 'Your opponent is ready. Make your move.' : cue || 'Choose your move';
     if (status.textContent !== label) status.textContent = label;
+    const find = view.flawless && TinymistRewards.preview(view.opponent, view.player.level);
+    challenge.hidden = !find;
+    if (find) challenge.textContent = 'Flawless hunt · Take no damage to earn ' + itemData(find.id).name + '.';
+    focus.hidden = view.kind !== 'pve' || view.focus == null;
+    if (!focus.hidden) {
+      const { equipped, str } = view.player;
+      const powers = TinymistRewards.powers(equipped, str);
+      if (focus.dataset.value !== String(view.focus)) {
+        focus.dataset.value = String(view.focus);
+        gauge.replaceChildren(element('strong', '', 'Focus ' + view.focus + '/2'), TinymistHunts.meter(view.focus, 2));
+      }
+      burst.textContent = 'Burst · ' + powers.burst + ' dmg';
+      mend.textContent = 'Mend · +' + powers.mend + ' HP';
+      burst.dataset.disabled = String(!view.allowed.includes('burst'));
+      mend.dataset.disabled = String(!view.allowed.includes('mend'));
+      hint.textContent = view.focus === 2 ? 'Spend 2 Focus to strike or heal without being hit.' :
+        'Win or tie a round to gain 1 Focus.';
+    }
     for (const [id, action] of choices) {
       action.classList.toggle('chosen', chosen === id);
       action.classList.toggle('advantage', !chosen && counters[advantage] === id);
@@ -172,7 +199,8 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     if (moves !== lastExtras) {
       lastExtras = moves;
       extras.replaceChildren(...(view.moves || []).map(move => {
-        const action = button('btn btn-ghost battle-extra', move.label || moveName(move.id), () => onMove(move.id));
+        const label = move.id === 'flee' && view.streak ? 'Flee · lose streak' : move.label || moveName(move.id);
+        const action = button('btn btn-ghost battle-extra', label, () => onMove(move.id));
         action.dataset.disabled = String(!!move.disabled);
         return action;
       }));
@@ -240,7 +268,7 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
   function renderResult() {
     const result = view.result;
     if (!result) return;
-    const key = JSON.stringify(result);
+    const key = JSON.stringify([result, view.streak]);
     if (key === lastResult) return;
     lastResult = key;
     const resultHeader = element('div', 'battle-result-header');
@@ -252,8 +280,11 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     const badges = element('div', 'battle-rewards');
     if (result.levelUps > 0) badges.append(element('span', '', 'Level +' + result.levelUps));
     if (result.murder) badges.append(element('span', 'battle-murder', 'Murder · 30 min'));
+    if (view.lostStreak && ['defeat', 'fled'].includes(result.outcome)) {
+      badges.append(element('span', 'battle-murder', 'Hunt streak lost · ' + view.lostStreak + '/4'));
+    }
     if (result.rareLoot && result.loot?.[result.rareLoot] > 0)
-      badges.append(element('span', 'battle-rare', 'Rare find: ' + itemData(result.rareLoot).name));
+      badges.append(element('span', 'battle-rare', (result.flawless ? 'Flawless hunt · ' : 'Rare find · ') + itemData(result.rareLoot).name));
     if (badges.childElementCount) outcome.append(badges);
     const detail = result.detail || result.message;
     if (detail) outcome.append(element('p', 'battle-result-detail', detail));
@@ -277,7 +308,19 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
     } else {
       outcome.append(element('p', 'battle-result-detail', 'No loot.'));
     }
-    outcome.append(button('btn btn-primary battle-return', 'Back to the map', () => onClose()));
+    if (view.kind === 'pve' && view.streak && result.outcome === 'victory') {
+      outcome.append(TinymistHunts.prize(view.streak, itemData, onClaim));
+    }
+    const actions = element('div', 'battle-result-actions');
+    const trophy = Object.keys(result.loot || {}).find(id => TinymistField.resources[id]);
+    if (trophy && result.outcome === 'victory' && result.lootMode === 'inventory') {
+      actions.append(button('btn btn-ghost battle-return', itemData(trophy).name + ' recipes', () => {
+        onClose();
+        onRecipes(trophy);
+      }));
+    }
+    actions.append(button('btn btn-primary battle-return', 'Back to the map', () => onClose()));
+    outcome.append(actions);
   }
 
   overlay.addEventListener('keydown', event => {
@@ -337,7 +380,10 @@ function createCombatPanel({ onMove, onClose, itemData, createPortrait }) {
       clearInterval(tickHandle);
       tickHandle = null;
       renderResult();
-      if (finished || changed) outcome.querySelector('button').focus({ preventScroll: true });
+      if (finished || changed) {
+        panel.scrollTop = 0;
+        outcome.querySelector('.battle-return.btn-primary').focus({ preventScroll: true });
+      }
     } else {
       renderChoices();
       tick();

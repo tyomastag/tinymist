@@ -25,7 +25,7 @@ function connectTinymistWorld(session, { apply, interrupted, resumed, rejected }
     try {
       const action = join ? 'join' : command?.action || 'sync';
       const snapshot = await read(action, command?.args, command?.id);
-      apply(snapshot, action);
+      apply(snapshot, action, command?.args);
       if (command) pending = null;
       if (recovering) {
         recovering = false;

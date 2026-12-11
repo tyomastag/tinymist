@@ -567,18 +567,6 @@
       color: var(--accent-amber);
     }
 
-    .recipe-card {
-      padding: 9px 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .recipe-card.locked {
-      opacity: 0.52;
-      background: #171b1f;
-      border-style: dashed;
-    }
-    .recipe-info { min-width: 0; flex: 1; }
     .recipe-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
     .recipe-desc { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
     .recipe-costs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -652,7 +640,8 @@
   <link rel="stylesheet" href="game-ui.css">
   <link rel="stylesheet" href="interaction-panels.css">
   <link rel="stylesheet" href="character-view.css">
-  <link rel="stylesheet" href="combat-panel.css?v=rare-1">
+  <link rel="stylesheet" href="combat-panel.css?v=hunt-1">
+  <link rel="stylesheet" href="expeditions.css?v=1">
 </head>
 <body>
   <main id="game" inert>
@@ -684,6 +673,20 @@
           <div class="xp-track"><div id="hudXpFill" class="xp-fill" style="width:0%"></div></div>
         </button>
       </div>
+    </div>
+
+    <div class="expedition-bar">
+      <button id="huntButton" class="btn btn-ghost">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <ellipse cx="9" cy="5.5" rx="2.1" ry="3.3" transform="rotate(-12 9 5)"/>
+          <ellipse cx="15" cy="5.5" rx="2.1" ry="3.3" transform="rotate(12 15 5)"/>
+          <ellipse cx="4" cy="10" rx="2" ry="3" transform="rotate(-26 4 10)"/>
+          <ellipse cx="20" cy="10" rx="2" ry="3" transform="rotate(26 20 10)"/>
+          <path d="M5 18Q5 16 9 11Q12 8 15 11Q23 21 16 21L12 20L8 21Q5 21 5 18"/>
+        </svg>
+        <span id="huntLabel">Hunt board</span><span id="huntProgress"></span>
+      </button>
+      <button id="goalButton" class="btn btn-ghost" hidden><span id="goalName"></span><span id="goalCount"></span></button>
     </div>
 
     <button id="compassPill" class="compass-pill" title="Show your bag on the map">
@@ -792,7 +795,7 @@
   </section>
   <script src="legacy-copy.js?v=en-1"></script>
   <script src="telegram-auth.js?v=en-1"></script>
-  <script src="online-world.js?v=en-1"></script>
+  <script src="online-world.js?v=hunt-1"></script>
   <script src="mob-pursuit.js?v=pursuit-1"></script>
   <script src="peer-motion.js"></script>
   <script src="game-ui.js?v=en-1"></script>
@@ -803,8 +806,12 @@
   <script src="./actors.js?v=en-1"></script>
   <script src="village.js?v=en-1"></script>
   <script src="character-view.js?v=en-1"></script>
-  <script src="mob-rewards.js?v=rare-1"></script>
-  <script src="combat-panel.js?v=en-1"></script>
+  <script src="field-catalog.js?v=1"></script>
+  <script src="field-supplies.js?v=1"></script>
+  <script src="mob-rewards.js?v=hunt-1"></script>
+  <script src="hunt-board.js?v=1"></script>
+  <script src="workbench.js?v=1"></script>
+  <script src="combat-panel.js?v=hunt-1"></script>
   <script>
     (() => {
       'use strict';
@@ -856,6 +863,8 @@
 
       // =========================================================================
       function getSvgIcon(key, size = 32) {
+        const fieldArt = TinymistField.icon(key, size) || TinymistSupplies.icon(key, size);
+        if (fieldArt) return fieldArt;
         const s = `width="${size}" height="${size}" viewBox="0 0 32 32"`;
         const map = {
           earth: `<svg ${s} fill="#9e7852" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
@@ -957,6 +966,7 @@
       ];
 
       const RESOURCES = {
+        ...TinymistField.resources,
         earth:   { name: 'Earth', color: '#b18b5f' },
         clay:    { name: 'Clay', color: '#cc9373' },
         obsidian:{ name: 'Obsidian', color: '#a495cf' },
@@ -993,10 +1003,11 @@
       };
 
       const RECIPES = [
+        ...TinymistField.recipes, ...TinymistSupplies.kits,
 
-        { id: 'pick_stone',   cat: 'tool', slot: 'tool', rank: 'C', stars: 1, icon: 'pick_stone',   name: 'Stone Pickaxe',    desc: '+1 to mining yield · layers 2–7',       cost: { wood: 2, stone: 2 },             unlock: [],              toolTier: 1, bonus: { str: 1 } },
-        { id: 'pick_iron',    cat: 'tool', slot: 'tool', rank: 'B', stars: 2, icon: 'pick_iron',    name: 'Iron Pickaxe',    desc: '+2 to mining yield · down to layer 17',       cost: { wood: 2, iron: 3, coal: 1 },     unlock: ['iron'],        toolTier: 2, bonus: { str: 2 } },
-        { id: 'hammer_break', cat: 'tool', slot: 'tool', rank: 'A', stars: 3, icon: 'hammer_break', name: 'Ruinhammer',  desc: '+3 to mining yield · any depth',  cost: { iron: 4, coal: 2, crystal: 2 },  unlock: ['crystal'],     toolTier: 3, bonus: { str: 4 } },
+        { id: 'pick_stone',   cat: 'tool', slot: 'tool', rank: 'C', stars: 1, icon: 'pick_stone',   name: 'Stone Pickaxe',    desc: '+1 to harvests · layers 2–7',       cost: { wood: 2, stone: 2 },             unlock: [],              toolTier: 1, bonus: { str: 1 } },
+        { id: 'pick_iron',    cat: 'tool', slot: 'tool', rank: 'B', stars: 2, icon: 'pick_iron',    name: 'Iron Pickaxe',    desc: '+2 to harvests · down to layer 17',       cost: { wood: 2, iron: 3, coal: 1 },     unlock: ['iron'],        toolTier: 2, bonus: { str: 2 } },
+        { id: 'hammer_break', cat: 'tool', slot: 'tool', rank: 'A', stars: 3, icon: 'hammer_break', name: 'Ruinhammer',  desc: '+3 to harvests · any depth',  cost: { iron: 4, coal: 2, crystal: 2 },  unlock: ['crystal'],     toolTier: 3, bonus: { str: 4 } },
 
         { id: 'wep_bone',     cat: 'equip', slot: 'weapon', rank: 'C', stars: 1, icon: 'wep_bone',    name: 'Bone Dagger',  desc: '+2 Strength (+2 max HP)',            cost: { wood: 2, bone: 2 },              unlock: ['bone'],        bonus: { str: 2 } },
         { id: 'wep_iron',     cat: 'equip', slot: 'weapon', rank: 'B', stars: 2, icon: 'wep_iron',    name: 'Iron Cleaver',   desc: '+4 Strength (+4 max HP)',            cost: { iron: 3, coal: 2 },              unlock: ['iron'],        bonus: { str: 4 } },
@@ -1033,6 +1044,9 @@
       ];
 
       function getRecipe(id) { return RECIPES.find(r => r.id === id); }
+      for (const kit of TinymistSupplies.kits) {
+        kit.desc = 'Unpacks into ' + TinymistHunts.describe(kit.contents, getRecipe);
+      }
 
       // =========================================================================
 
@@ -1049,6 +1063,7 @@
         level: 1,
         xp: 0,
         xpNext: 30,
+        streak: 0,
         statPoints: 0,
         baseStr: 4,
         baseSpd: 4,
@@ -1073,20 +1088,17 @@
       const lootBags = [];
 
       function checkRecipeUnlocks(silent = false) {
-        let newlyUnlocked = 0;
+        const found = [];
         for (const rec of RECIPES) {
-          if (unlockedRecipes.has(rec.id)) continue;
-          const ok = rec.unlock.every(res => discoveredResources.has(res));
-          if (ok) {
-            unlockedRecipes.add(rec.id);
-            newlyUnlocked++;
-            if (!silent) {
-              hasNewBlueprint = true;
-              showToast(`Blueprint unlocked: ${rec.name}`);
-            }
-          }
+          if (unlockedRecipes.has(rec.id) || !rec.unlock.every(id => discoveredResources.has(id))) continue;
+          unlockedRecipes.add(rec.id);
+          found.push(rec);
         }
-        if (newlyUnlocked > 0 && !silent) updateTopHUD();
+        if (found.length && !silent) {
+          hasNewBlueprint = true;
+          showToast(found.length === 1 ? 'New blueprint · ' + found[0].name : found.length + ' new blueprints at the workbench');
+          updateTopHUD();
+        }
       }
 
       function addResource(resKey, amount) {
@@ -1421,6 +1433,7 @@
       }
 
       function finishTerrainAction(tile, text) {
+        if (pinnedRecipe) refreshGoals();
         rebuildFlooding();
         TinymistTerrain.restartGrass(tile);
         const pos = tileToWorldCenter(tile.x, tile.y, isTileWater(tile) ? 0 : tile.elev);
@@ -1452,9 +1465,10 @@
         if (tile.elev <= TinymistTerrain.minElevation) return;
         const {id, tier} = TinymistTerrain.layerAt(tile, 0, hash2D);
         if (getPlayerToolTier() < tier) {
-          showToast('Tool needed · ' + TinymistTerrain.tools[tier]);
+          showToast('Requires a tier ' + tier + ' tool');
           return;
         }
+        const cache = TinymistSupplies.buried(tile, hash2D);
         const col = editColumn(tile);
         const wasBuilt = col.placed.length > 0;
         if (wasBuilt) col.placed.pop();
@@ -1463,6 +1477,12 @@
         tile.elev--;
         if (RESOURCES[id]) addResource(id, 1);
         else player.items[id] = (player.items[id] || 0) + 1;
+        if (cache) {
+          const kits = TinymistSupplies.kits;
+          const kit = kits[Math.floor(Math.random() * kits.length)];
+          unpackKit(kit);
+          showToast('Buried cache · ' + TinymistHunts.describe(kit.contents, getRecipe));
+        }
         if (!wasBuilt) grantXP(2);
         finishTerrainAction(tile, '+1 ' + TinymistTerrain.materials[id].name);
       }
@@ -1546,11 +1566,12 @@
         return MOB_TEMPLATES[Math.floor(Math.random()*MOB_TEMPLATES.length)];
       }
 
-      function spawnSingleMob(cx, cy, maxDist, minDist, defeated = null) {
+      function spawnSingleMob(cx, cy, maxDist, minDist, defeated = null, region = null) {
         for (let tries = 0; tries < 80; tries++) {
           const rx = cx + Math.floor((Math.random() * 2 - 1) * maxDist);
           const ry = cy + Math.floor((Math.random() * 2 - 1) * maxDist);
-          if (Math.hypot(rx - player.x, ry - player.y) < minDist) continue;
+          const distance = Math.hypot(rx - player.x, ry - player.y);
+          if (distance < minDist || (region && (distance > 10 || Math.hypot(rx, ry) < 20))) continue;
           const t = getTile(rx, ry);
           if (!t.discovered || t.elev <= 0 || isTileWater(t) || t.prop ||
               TinymistVillage.terrainProtected(rx, ry)) continue;
@@ -1566,11 +1587,31 @@
           if(tpl===CLOVERHORN) st.hp=st.maxHp=4+3*level;
           mobs.push({
             kind: 'mob', name: tpl.name, species:tpl.species, level, ...st,
-            aggro: tpl.aggro, alerted: false, color: tpl.color, drop: tpl.drop,
+            aggro: tpl.aggro, alerted: false, color: tpl.color, drop: tpl.drop, region,
             x: rx, y: ry, homeX: rx, homeY: ry, renderX: rx, renderY: ry, renderElev: t.elev,
             moveCooldown: 2 + Math.random() * 2
           });
           return;
+        }
+      }
+
+      // Keep one roaming creature per explored 8×8 area beyond the starter grounds.
+      // Wounded creatures persist. Distant healthy patrols can be repopulated on return.
+      function populateFrontier() {
+        const { x, y } = player;
+        const occupied = new Set();
+        for (let i = mobs.length - 1; i >= 0; i--) {
+          const mob = mobs[i];
+          if (!mob.region) continue;
+          if (mob.hp === mob.maxHp && Math.hypot(mob.x - x, mob.y - y) > 28) mobs.splice(i, 1);
+          else occupied.add(mob.region);
+        }
+        if (Math.hypot(x, y) < 10) return;
+        for (let rx = Math.floor((x - 10) / 8); rx <= Math.floor((x + 10) / 8); rx++) {
+          for (let ry = Math.floor((y - 10) / 8); ry <= Math.floor((y + 10) / 8); ry++) {
+            const region = tileKey(rx, ry);
+            if (!occupied.has(region)) spawnSingleMob(rx * 8 + 4, ry * 8 + 4, 4, 5, null, region);
+          }
         }
       }
 
@@ -1621,9 +1662,11 @@
       const RPS_NAMES = { rock: 'Rock', scissors: 'Scissors', paper: 'Paper' };
       const RPS_COUNTER = { rock: 'paper', paper: 'scissors', scissors: 'rock' };
       const RPS_LIST = Object.keys(RPS_NAMES);
-      let visibleBattle = null, dismissedBattle = null, onlineBattlePending = false;
+      let visibleBattle = null, dismissedBattle = null, onlineBattlePending = false, enteringStreak = 0;
       const battlePanel = createCombatPanel({
         onMove: selectBattleMove,
+        onClaim: claimSpoils,
+        onRecipes: showRecipesFor,
         onClose() {
           dismissedBattle = visibleBattle?.id;
           visibleBattle = null;
@@ -1635,7 +1678,7 @@
       function pickEnemyMove() { return RPS_LIST[Math.floor(Math.random() * RPS_LIST.length)]; }
 
       function extraMoves(allowed) {
-        return allowed.filter(id => !RPS_NAMES[id]).map(id => ({
+        return allowed.filter(id => !RPS_NAMES[id] && id !== 'burst' && id !== 'mend').map(id => ({
           id, label: id === 'flee' ? 'Flee' : getRecipe(id)?.name || id
         }));
       }
@@ -1643,7 +1686,9 @@
       function showBattle(state) {
         if (state?.id === dismissedBattle) state = null;
         if (state && visibleBattle?.id !== state.id) {
+          enteringStreak = player.streak;
           stopPath(); closeTileSheet(); closeDrawer();
+          document.getElementById('toastWrap').replaceChildren();
         }
         visibleBattle = state;
         battlePanel.update(state && {
@@ -1651,6 +1696,8 @@
           player: { ...getPlayerStats(), name: player.name || 'Ghost', hp: player.hp,
             level: player.level, kind: 'player', equipped: player.equipped, ...state.player },
           moves: extraMoves(state.allowed || []),
+          streak: state.kind === 'pve' ? player.streak : 0,
+          lostStreak: state.result && !player.streak && enteringStreak,
           busy: onlineBattlePending
         });
       }
@@ -1664,7 +1711,7 @@
         }
         const { id, round } = visibleBattle;
         onlineBattlePending = move === 'flee'
-          ? online.send('battle_flee', { id })
+          ? online.send('battle_flee', { id, round })
           : online.send('battle_move', { id, round, move });
         if (onlineBattlePending) showBattle(visibleBattle);
       }
@@ -1699,8 +1746,7 @@
           if (!isAmbush) showToast('You can only fight beyond Duskwatch’s gates.');
           return;
         }
-        const dx = enemy.x - player.x, dy = enemy.y - player.y;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1 || !canStep(getTile(player.x, player.y), dx, dy)) {
+        if (!canAttackFrom(player.x, player.y, enemy.x, enemy.y)) {
           if (!isAmbush) showToast('Move right up to the creature to fight.');
           return;
         }
@@ -1712,6 +1758,8 @@
         Object.assign(combat, {
           id: 'local-' + Date.now(), active: true, enemy, ambush: isAmbush,
           nextEnemyMove: AtlasActors.nextCreatureMove(enemy) || pickEnemyMove(), revealedMove: null, shadowShield: false,
+          focus: TinymistRewards.powers(player.equipped, getPlayerStats().str).start,
+          flawless: TinymistRewards.flawlessEligible(enemy, player.level),
           log: [], round: 1, deadline: Date.now() + roundTimeMs
         });
         renderCombatUI();
@@ -1721,10 +1769,14 @@
         const allowed = ['pot_large', 'pot_small'].filter(id =>
           player.items[id] > 0 && player.hp < getPlayerStats().maxHp);
         allowed.push(...['scr_sight', 'scr_ash', 'scr_shadow'].filter(id => player.items[id] > 0), 'flee');
+        if (combat.focus === 2) {
+          allowed.push('burst');
+          if (player.hp < getPlayerStats().maxHp) allowed.push('mend');
+        }
         const cue = AtlasActors.creatureCue(opponent,combat.nextEnemyMove);
         const shown = cue ? { ...opponent,cue } : opponent;
         return { id: combat.id, kind: 'pve', opponent:shown, player: fighter, round: combat.round,
-          deadline: combat.deadline, log: combat.log, result, allowed, revealedMove: combat.revealedMove };
+          deadline: combat.deadline, focus: combat.focus, flawless: combat.flawless, log: combat.log, result, allowed, revealedMove: combat.revealedMove };
       }
 
       function renderCombatUI() {
@@ -1755,7 +1807,14 @@
           result.loot[dropRes] = dropAmt;
           result.lootMode = 'inventory';
           addResource(dropRes, dropAmt);
-          const rare = TinymistRewards.rare(enemy, oldLevel, Math.random());
+          const trophy = TinymistRewards.trophy(enemy);
+          if (trophy) {
+            addResource(trophy, 1);
+            result.loot[trophy] = 1;
+            player.streak = Math.min(TinymistRewards.maxStreak, player.streak + 1);
+          }
+          const rare = TinymistRewards.rare(enemy, oldLevel, combat.flawless ? 0 : Math.random());
+          if (rare && combat.flawless) result.flawless = true;
           if (rare) {
             if (rare.item) player.items[rare.id] = (player.items[rare.id] || 0) + 1;
             else addResource(rare.id, 1);
@@ -1773,7 +1832,7 @@
           if (enemy.kind === 'mob') {
             const idx = mobs.indexOf(enemy);
             if (idx >= 0) mobs.splice(idx, 1);
-            if (!enemy.archAmbush) setTimeout(() => spawnSingleMob(enemy.homeX, enemy.homeY, 8, 5, enemy), 2500);
+            if (!enemy.archAmbush && !enemy.region) setTimeout(() => spawnSingleMob(enemy.homeX, enemy.homeY, 8, 5, enemy), 2500);
           } else {
             enemy.hp = enemy.maxHp; enemy.alerted = false;
             const refuges = [...tileCache.values()].filter(t => t.discovered && !isInSettlement(t.x, t.y) &&
@@ -1787,6 +1846,7 @@
           grantXP(result.xp);
           result.levelUps = player.level - oldLevel;
         } else if (!fled) {
+          player.streak = 0;
           const bag = dropAllPlayerLoot(player.x, player.y);
           if (bag) {
             result.loot = { ...bag.resources, ...bag.items };
@@ -1801,6 +1861,7 @@
           player.graceTimer = 8;
           camera.followPlayer = true;
         }
+        if (fled) player.streak = 0;
         if (enemy.archAmbush && !victory) { const i=mobs.indexOf(enemy); if(i>=0) mobs.splice(i,1); }
         updateTopHUD();
         showBattle(localBattleState(result, opponent, fighter));
@@ -1813,9 +1874,22 @@
         const e = combat.enemy, pSt = getPlayerStats();
         const entry = { round: combat.round, mine: move, theirs: null, damage: 0, won: null,
           autoMine: automatic, autoTheirs: false };
-        combat.revealedMove = null;
         let fled = false;
-        if (move === 'flee') {
+        const spendingFocus = move === 'burst' || move === 'mend';
+        if (!spendingFocus) combat.revealedMove = null;
+        if (spendingFocus) {
+          if (combat.focus !== 2 || (move === 'mend' && player.hp >= pSt.maxHp)) return;
+          combat.focus = 0;
+          const powers = TinymistRewards.powers(player.equipped, pSt.str);
+          if (move === 'burst') {
+            entry.won = true;
+            entry.damage = powers.burst;
+          } else {
+            const healed = Math.min(pSt.maxHp - player.hp, powers.mend);
+            player.hp += healed;
+            entry.message = `Mend restored ${healed} HP.`;
+          }
+        } else if (move === 'flee') {
           const chance = combat.shadowShield ? 1 : Math.max(0.25, Math.min(0.9, 0.5 + (pSt.spd - e.spd) * 0.07));
           fled = Math.random() < chance;
           if (!fled) {
@@ -1827,6 +1901,9 @@
         } else if (RPS_NAMES[move]) {
           entry.theirs = combat.nextEnemyMove || pickEnemyMove();
           combat.nextEnemyMove = AtlasActors.nextCreatureMove(e,entry.theirs) || pickEnemyMove();
+          if (move === entry.theirs || RPS_COUNTER[entry.theirs] === move) {
+            combat.focus = Math.min(2, combat.focus + 1);
+          }
           if (move !== entry.theirs) {
             entry.won = RPS_COUNTER[entry.theirs] === move;
             if (entry.won) {
@@ -1865,6 +1942,7 @@
           entry.damage = Math.min(target.hp, entry.damage);
           target.hp -= entry.damage;
         }
+        if (entry.won === false && entry.damage) combat.flawless = false;
         combat.log.push(entry);
         if (combat.log.length > 100) combat.log.shift();
         combat.round++;
@@ -1885,7 +1963,12 @@
       // =========================================================================
 
       // =========================================================================
-      function findPath8(sx, sy, gx, gy, stopAdjacent = false) {
+      function canAttackFrom(x, y, tx, ty) {
+        return !isInSettlement(x, y) && !isInSettlement(tx, ty) &&
+          Math.max(Math.abs(x - tx), Math.abs(y - ty)) === 1 && canStep(getTile(x, y), tx - x, ty - y);
+      }
+
+      function findPath8(sx, sy, gx, gy, stopAdjacent = false, hunt = false) {
         if (sx === gx && sy === gy) return [];
         const goalTile = getTile(gx, gy);
         if (!goalTile.discovered || (!stopAdjacent && isTileWater(goalTile))) return [];
@@ -1904,7 +1987,7 @@
           open.sort((a, b) => a.f - b.f);
           const cur = open.shift();
           const cheb = Math.max(Math.abs(cur.x - gx), Math.abs(cur.y - gy));
-          if ((stopAdjacent && cheb === 1) || (!stopAdjacent && cur.x === gx && cur.y === gy)) {
+          if (hunt ? canAttackFrom(cur.x, cur.y, gx, gy) : cheb === (stopAdjacent ? 1 : 0)) {
             const path = [];
             let k = tileKey(cur.x, cur.y);
             while (cameFrom.has(k)) {
@@ -1918,7 +2001,7 @@
           for (const d of DIRS_8) {
             const nx = cur.x + d.dx, ny = cur.y + d.dy;
             if (!canStep(curTile, d.dx, d.dy)) continue;
-            if (!(nx === gx && ny === gy) && (getMobAt(nx, ny) || getShadowAt(nx, ny))) continue;
+            if ((hunt || nx !== gx || ny !== gy) && (getMobAt(nx, ny) || getShadowAt(nx, ny))) continue;
             const nk = tileKey(nx, ny);
             const tg = cur.g + d.cost;
             if (tg < (gScore.get(nk) ?? Infinity)) {
@@ -1929,6 +2012,63 @@
           }
         }
         return [];
+      }
+
+      function nearbyTargets() {
+        const targets = [];
+        for (const mob of mobs) {
+          const distance = Math.hypot(mob.x - player.x, mob.y - player.y);
+          if (distance > 18 || !TinymistRewards.trophy(mob)) continue;
+          const tile = getTile(mob.x, mob.y);
+          if (tile.discovered) targets.push({ mob, tile, distance });
+        }
+        for (let y = player.y - 14; y <= player.y + 14; y++) {
+          for (let x = player.x - 14; x <= player.x + 14; x++) {
+            const tile = tileCache.get(tileKey(x, y));
+            if (!tile?.discovered || !TinymistSupplies.buried(tile, hash2D) || getEntityAt(x, y) || getLootBagAt(x, y)) continue;
+            const distance = Math.hypot(x - player.x, y - player.y);
+            if (distance <= 14) targets.push({ tile, distance });
+          }
+        }
+        // Keep a mix of species and caches, skipping unreachable islands and cliffs.
+        const listed = [], counts = new Map();
+        for (const entry of targets.sort((a, b) => a.distance - b.distance)) {
+          const { mob, tile } = entry;
+          const count = counts.get(mob?.species) || 0;
+          if (count >= 2) continue;
+          const adjacent = mob ? canAttackFrom(player.x, player.y, tile.x, tile.y) : entry.distance <= 1.5;
+          if (!adjacent && !findPath8(player.x, player.y, tile.x, tile.y, true, !!mob).length) continue;
+          counts.set(mob?.species, count + 1);
+          listed.push({ ...entry, distance: Math.round(entry.distance) });
+        }
+        // Put a hunt first even when two caches are closer.
+        const firstHunt = listed.findIndex(entry => entry.mob);
+        if (firstHunt > 0) listed.unshift(...listed.splice(firstHunt, 1));
+        return listed;
+      }
+
+      function trackTarget(mob, tile, engage = false, attempts = 0) {
+        if (activeDrawer) closeDrawer();
+        const target = mob || tile;
+        const { x, y } = target;
+        if ((mob && !mobs.includes(mob) && !shadows.includes(mob)) || !getTile(x, y).discovered) {
+          showToast('The trail went cold. Try another hunt.');
+          return;
+        }
+        stopPath();
+        camera.followPlayer = true;
+        if (mob ? canAttackFrom(player.x, player.y, x, y) : Math.hypot(player.x - x, player.y - y) <= 1.5) {
+          if (engage) startCombat(mob);
+          else openTileSheet(getTile(x, y));
+          return;
+        }
+        const path = findPath8(player.x, player.y, x, y, true, !!mob);
+        if (!path.length || attempts >= 4) {
+          showToast('No clear path. Move closer and try again.');
+          return;
+        }
+        flyAlongPath(path);
+        player.pendingAction = { type: 'track', mob, tile, engage, attempts };
       }
 
       function flyAlongPath(path) {
@@ -1960,6 +2100,7 @@
 
         player.x = nx; player.y = ny;
         revealAround(player.x, player.y, REVEAL_RADIUS);
+        populateFrontier();
 
         const bag = getLootBagAt(nx, ny);
         if (bag) pickupLootBag(bag);
@@ -2294,6 +2435,9 @@
           c.restore();
         }
 
+        if (TinymistSupplies.buried(tile, hash2D)) {
+          TinymistSupplies.drawCache(c, left + TILE_W / 2, top + TILE_H / 2, reducedCreatureMotion.matches ? 0 : time);
+        }
         if (showSubtleGrid) {
           c.strokeStyle = 'rgba(226, 232, 228, 0.055)'; c.lineWidth = 1;
           c.strokeRect(left + 0.5, top + 0.5, TILE_W - 1, TILE_H - 1);
@@ -2594,7 +2738,10 @@
           player.stepTimer -= dt;
           if (player.stepTimer <= 0) {
             const next = player.pathQueue.shift();
-            if (!stepPlayer(next.x - player.x, next.y - player.y)) {
+            const track = player.pendingAction;
+            if (track?.type === 'track' && (getMobAt(next.x, next.y) || getShadowAt(next.x, next.y))) {
+              trackTarget(track.mob, track.tile, track.engage, track.attempts + 1);
+            } else if (!stepPlayer(next.x - player.x, next.y - player.y)) {
               player.pathQueue = []; player.pendingAction = null;
             }
             player.stepTimer = Math.max(0.10, 0.16 - pSt.spd * 0.003);
@@ -2603,7 +2750,9 @@
         if (!online?.busy && player.pathQueue.length === 0 && player.pendingAction) {
           const act = player.pendingAction;
           player.pendingAction = null;
-          if (Math.hypot(act.tile.x - player.x, act.tile.y - player.y) <= 1.6) {
+          if (act.type === 'track') {
+            trackTarget(act.mob, act.tile, act.engage, act.attempts + 1);
+          } else if (Math.hypot(act.tile.x - player.x, act.tile.y - player.y) <= 1.6) {
             if (act.type === 'harvest') harvestTile(act.tile);
             if (act.type === 'loot') {
               const bag = lootBags.find(b => b.id === act.id);
@@ -2641,6 +2790,11 @@
         if (!online) {
           for (const s of shadows) updateEntityAI(s, dt);
           for (const m of mobs) updateEntityAI(m, dt);
+          if (inspectedMob && selectedTile && getMobAt(selectedTile.x, selectedTile.y) !== inspectedMob) {
+            const tile = getTile(inspectedMob.x, inspectedMob.y);
+            if (tile.discovered) openTileSheet(tile);
+            else closeTileSheet();
+          }
         } else {
           for (const mob of mobs) advancePeerMotion(mob, dt, (x, y) => getTile(x, y).elev);
         }
@@ -2767,7 +2921,70 @@
         setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2600);
       }
 
+      const huntButton = document.getElementById('huntButton');
+      const goalButton = document.getElementById('goalButton');
+      const bench = { tab: 'equip', slot: '', selected: null, material: null, ready: false };
+      let pinnedRecipe = null;
+      const pinKey = () => 'tinymist.pin.' + (online ? player.id : 'solo');
+
+      function storePin(id) {
+        pinnedRecipe = id;
+        try {
+          if (id) localStorage.setItem(pinKey(), id);
+          else localStorage.removeItem(pinKey());
+        } catch { /* The pin is still usable in memory. */ }
+      }
+
+      function refreshGoals() {
+        if (pinnedRecipe && player.ownedEquip.includes(pinnedRecipe)) storePin(null);
+        const { streak } = player;
+        if (huntButton.dataset.streak !== String(streak)) {
+          huntButton.dataset.streak = String(streak);
+          huntButton.setAttribute('aria-label', `Hunt board · ${streak} of 4 wins`);
+          document.getElementById('huntLabel').textContent = streak === 4 ? 'Claim reward' : 'Hunt board';
+          document.getElementById('huntProgress').replaceChildren(TinymistHunts.meter(streak));
+        }
+        const goal = getRecipe(pinnedRecipe);
+        goalButton.hidden = !goal;
+        if (!goal) return;
+        const progress = Object.entries(goal.cost).reduce(([have, need], [k, n]) =>
+          [have + Math.min(player.resources[k] || 0, n), need + n], [0, 0]);
+        const ready = progress[0] === progress[1];
+        goalButton.classList.toggle('ready', ready);
+        document.getElementById('goalName').textContent = goal.name;
+        document.getElementById('goalCount').textContent = ready ? 'Ready' : progress.join('/');
+      }
+
+      huntButton.onclick = () => openDrawer('hunts');
+      goalButton.onclick = () => {
+        const recipe = getRecipe(pinnedRecipe);
+        if (!recipe) return;
+        Object.assign(bench, { tab: recipe.cat, selected: recipe.id, material: null, ready: false, slot: '' });
+        openDrawer('craft');
+      };
+
+      function claimSpoils(streak) {
+        if (streak !== player.streak || !streak || (visibleBattle && !visibleBattle.result)) return;
+        if (online && !online.send('claim_spoils', { streak })) {
+          showToast('Wait for your last action to finish.');
+          return;
+        }
+        if (visibleBattle) {
+          dismissedBattle = visibleBattle.id;
+          showBattle(null);
+        }
+        if (online) return;
+        const reward = TinymistRewards.spoils[streak];
+        player.streak = 0;
+        for (const [id, count] of Object.entries(reward)) addResource(id, count);
+        showToast('Claimed · ' + TinymistHunts.describe(reward, describeItem));
+        updateTopHUD();
+        if (activeDrawer === 'hunts') renderDrawerContent();
+        saveWorld();
+      }
+
       function updateTopHUD() {
+        refreshGoals();
         const t = getTile(player.x, player.y);
         const st = getPlayerStats();
         document.getElementById('hudBiomeDot').style.background = t.biome.top;
@@ -2817,6 +3034,13 @@
         const floorName = geo.materials[layer.id].name;
         const sub = document.getElementById('sheetSub');
         const depth = tile.terrain?.dug || 0;
+        const cache = TinymistSupplies.buried(tile, hash2D);
+        if (cache) {
+          document.getElementById('sheetTitle').textContent = 'Buried cache';
+          const lore = document.getElementById('sheetLore');
+          lore.textContent = 'Dig here to uncover a kit of potions or scrolls.';
+          lore.classList.add('show');
+        }
         sub.textContent += ` · Layer ${depth} · ${bottom ? 'Bedrock' : floorName}`;
         if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
         if (tile.flooded) sub.textContent += ' · Flooded';
@@ -2834,8 +3058,8 @@
         }
         if (!bottom || tile.prop) {
           const canMine = !!tile.prop || getPlayerToolTier() >= layer.tier;
-          const action = tile.prop ? (tile.prop.playerBuilt ? 'Dismantle' : 'Clear') : 'Dig';
-          const button = addTileAction(actions, canMine ? action : 'Requires · ' + geo.tools[layer.tier],
+          const action = tile.prop ? (tile.prop.playerBuilt ? 'Dismantle' : 'Clear') : cache ? 'Dig up cache' : 'Dig';
+          const button = addTileAction(actions, canMine ? action : 'Requires a tier ' + layer.tier + ' tool',
             'btn-mint', () => breakBlock(tile));
           button.disabled = !canMine;
         }
@@ -2924,23 +3148,22 @@
             if (path.length) addTileAction(actions, 'Fly here', 'btn-ghost', () => flyAlongPath(path));
           }
         } else if (ent) {
-          if (online && ent.kind === 'mob') inspectedMob = ent.id;
+          if (ent.kind === 'mob') inspectedMob = online ? ent.id : ent;
           document.getElementById('sheetTitle').textContent = `${ent.name} · Lv. ${ent.level}`;
           badge.textContent = ent.carryingLoot ? 'Carrying loot' : (ent.aggro ? 'Hostile' : 'Neutral');
           if (ent.aggro) badge.classList.add('hostile');
           if (ent.carryingLoot) badge.className = 'pill-tag gold';
           document.getElementById('sheetSub').textContent = `♥ ${ent.hp}/${ent.maxHp} · STR ${ent.str} · SPD ${ent.spd} · DEF ${ent.def}`;
 
-          if (!isInSettlement(player.x, player.y) && !isInSettlement(tile.x, tile.y) && cheb === 1 && Math.abs(tile.elev - curTile.elev) <= 1) {
+          const drops = TinymistHunts.previewText(ent, player.level, describeItem, huntLootAmount(ent.level, player.level));
+          if (drops) {
+            lore.textContent = 'Loot · ' + drops;
+            lore.classList.add('show');
+          }
+          if (canAttackFrom(player.x, player.y, tile.x, tile.y)) {
             addTileAction(actions, 'Attack', 'btn-danger', () => startCombat(ent));
           } else {
-            const path = findPath8(player.x, player.y, tile.x, tile.y, true);
-            if (path.length > 0) {
-              const btn = document.createElement('button');
-              btn.className = 'btn btn-primary'; btn.textContent = 'Approach';
-              btn.onclick = () => { player.pathQueue = path; player.stepTimer = 0; camera.followPlayer = true; closeTileSheet(); };
-              actions.appendChild(btn);
-            }
+            addTileAction(actions, 'Approach', 'btn-primary', () => trackTarget(ent));
           }
         } else if (tile.prop && PROP_INFO[tile.prop.type]) {
           const info = PROP_INFO[tile.prop.type];
@@ -3013,7 +3236,7 @@
         if (kind === 'forge' || kind === 'apothecary') {
           const forge = kind === 'forge';
           addTileAction(actions, forge ? 'Forge a tool' : 'Brew a potion', 'btn-amber', () => {
-            craftTab = forge ? 'tool' : 'alchemy';
+            Object.assign(bench, { tab: forge ? 'tool' : 'alchemy', material: null, slot: '', ready: false, selected: null });
             openDrawer('craft');
           });
         } else if (kind === 'hall' || kind === 'inn') {
@@ -3033,7 +3256,6 @@
       document.getElementById('btnCloseSheet').addEventListener('click', closeTileSheet);
 
       let activeDrawer = null;
-      let craftTab = 'tool';
       let viewedProfileId = null, lastViewedProfile = '';
       let bagFilter = 'all', selectedBagItem = null;
       const drawerBackdrop = document.getElementById('drawerBackdrop');
@@ -3047,17 +3269,21 @@
       function openDrawer(type, peerId = null) {
         TinymistUI.closeItemDetails();
         closeTileSheet();
+        stopPath();
+        document.getElementById('toastWrap').replaceChildren();
         activeDrawer = type;
         viewedProfileId = peerId;
         if (type === 'craft') { hasNewBlueprint = false; updateTopHUD(); }
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.drawer === type));
         renderDrawerContent();
+        document.getElementById('drawerBody').scrollTop = 0;
         drawerBackdrop.classList.add('open');
         mainDrawer.classList.add('open');
       }
 
       function closeDrawer() {
         TinymistUI.closeItemDetails();
+        if (activeDrawer === 'craft') Object.assign(bench, { material: null, selected: null, ready: false });
         activeDrawer = null;
         viewedProfileId = null;
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
@@ -3072,24 +3298,45 @@
 
       function canAfford(cost) { return Object.entries(cost).every(([k, v]) => (player.resources[k] || 0) >= v); }
 
+      function showRecipesFor(material) {
+        Object.assign(bench, { material, selected: null, ready: false, slot: '' });
+        openDrawer('craft');
+      }
+
+      function unpackKit(kit) {
+        for (const [id, count] of Object.entries(kit.contents)) {
+          player.items[id] = (player.items[id] || 0) + count;
+        }
+      }
+
+      function notifyCraft(rec) {
+        if (rec.slot) showToast('Crafted and equipped · ' + rec.name);
+        else showToast('Crafted · ' + TinymistHunts.describe(rec.contents || { [rec.id]: rec.yield || 1 }, getRecipe));
+      }
+
       function craftItem(recId) {
-        if (online) return online.send('craft', { id: recId });
         const rec = getRecipe(recId);
-        if (!rec || !canAfford(rec.cost)) return;
+        if (!rec || !unlockedRecipes.has(recId) || !canAfford(rec.cost) || player.ownedEquip.includes(recId)) return;
+        if (online) {
+          if (!online.send('craft', { id: recId })) showToast('Wait for your last action to finish.');
+          return;
+        }
         for (const [k, v] of Object.entries(rec.cost)) player.resources[k] -= v;
 
-        if (rec.cat === 'equip' || rec.cat === 'tool') {
-          if (!player.ownedEquip.includes(rec.id)) player.ownedEquip.push(rec.id);
+        if (rec.contents) unpackKit(rec);
+        else if (rec.slot) {
+          player.ownedEquip.push(rec.id);
           player.equipped[rec.slot] = rec.id;
-          const st = getPlayerStats();
-          player.hp = Math.min(st.maxHp, player.hp + 2);
-          showToast(`Crafted and equipped: ${rec.name}`);
+          player.hp = Math.min(getPlayerStats().maxHp, player.hp + 2);
         } else {
           player.items[rec.id] = (player.items[rec.id] || 0) + (rec.yield || 1);
-          showToast(`Crafted · ${rec.name} ×${rec.yield || 1}`);
         }
+        notifyCraft(rec);
+        if (pinnedRecipe === recId) storePin(null);
+        bench.selected = null;
         updateTopHUD();
         renderDrawerContent();
+        saveWorld();
       }
 
       const equipmentSlots = [
@@ -3137,14 +3384,14 @@
       function describeItem(id) {
         const rec = getRecipe(id);
         const resource = RESOURCES[id];
-        let description = rec?.desc || (resource ? 'Material for crafting and building' : '');
+        let description = rec?.desc || [resource?.desc, TinymistBench.sources[id]].filter(Boolean).join(' ');
         if (rec?.toolTier && rec.bonus?.str) description += ` · +${rec.bonus.str} Strength`;
         return {
           id, name: rec?.name || resource?.name || id,
           art: getSvgIcon(rec?.icon || id),
           description,
-          rank: rec?.rank,
-          slot: equipmentSlots.find(([slot]) => slot === rec?.slot)?.[1],
+          rank: rec?.rank || resource?.rank,
+          slot: rec?.toolTier ? 'Tier ' + rec.toolTier + ' tool' : equipmentSlots.find(([slot]) => slot === rec?.slot)?.[1],
         };
       }
 
@@ -3152,7 +3399,8 @@
         const contents = [];
         for (const id of Object.keys(RESOURCES)) {
           const count = player.resources[id] || 0;
-          if (count) contents.push({ ...describeItem(id), count, group: 'resource' });
+          if (count) contents.push({ ...describeItem(id), count, group: 'resource',
+            action: RECIPES.some(r => r.cost[id]) && { name: 'Recipes', run: () => showRecipesFor(id) } });
         }
         for (const [id, count] of Object.entries(player.items)) {
           const rec = getRecipe(id);
@@ -3203,54 +3451,22 @@
             telegram.rel = 'noopener noreferrer';
             body.append(telegram);
           }
+        } else if (activeDrawer === 'hunts') {
+          title.textContent = 'Hunt board';
+          sub.textContent = 'Hunt to approach and fight a creature.';
+          body.append(TinymistHunts.board({
+            player, targets: nearbyTargets(), item: describeItem, claim: claimSpoils,
+            track: mob => trackTarget(mob, null, true), inspectCache: tile => trackTarget(null, tile), lootAmount: huntLootAmount
+          }));
         } else if (activeDrawer === 'craft') {
-          title.textContent = 'Workbench';
-          sub.textContent = `Blueprints unlocked: ${unlockedRecipes.size} / ${RECIPES.length}`;
-
-          body.append(TinymistUI.tabs('Workbench category', [
-            ['equip', 'Gear'], ['tool', 'Tools'], ['alchemy', 'Alchemy'], ['build', 'Building']
-          ], craftTab, tab => { craftTab = tab; renderDrawerContent(); }));
-
-          const list = RECIPES.filter(r => r.cat === craftTab);
-          const unlockedList = list.filter(r => unlockedRecipes.has(r.id));
-          const lockedList = list.filter(r => !unlockedRecipes.has(r.id)).slice(0, 2);
-
-          for (const rec of unlockedList) {
-            const owned = (rec.cat === 'equip' || rec.cat === 'tool') && player.ownedEquip.includes(rec.id);
-            const ok = canAfford(rec.cost) && !owned;
-            const card = document.createElement('div');
-            card.className = 'recipe-card comic-card';
-            const costsHtml = Object.entries(rec.cost).map(([k, v]) => {
-              const has = player.resources[k] || 0;
-              return `<span class="cost-chip ${has >= v ? 'ok' : 'no'}">${RESOURCES[k].name}: ${has}/${v}</span>`;
-            }).join('');
-            const item = describeItem(rec.id);
-            card.innerHTML = `
-              <div class="recipe-info">
-                <div class="recipe-name">${rec.name} <span style="font-size:10px;color:#f4c96b">${'★'.repeat(rec.stars)}</span></div>
-                <div class="recipe-desc">${item.slot ? item.slot + ' · ' : ''}${rec.desc}</div>
-                <div class="recipe-costs">${costsHtml}</div>
-              </div>
-              <button class="btn btn-amber" ${ok ? '' : 'disabled'}>${owned ? 'Owned' : 'Craft'}</button>
-            `;
-            card.prepend(TinymistUI.itemCard(item));
-            card.querySelector('button').addEventListener('click', () => craftItem(rec.id));
-            body.appendChild(card);
-          }
-
-          for (const rec of lockedList) {
-            const missing = rec.unlock.filter(r => !discoveredResources.has(r)).map(r => RESOURCES[r].name).join(', ');
-            const card = document.createElement('div');
-            card.className = 'recipe-card comic-card locked';
-            card.innerHTML = `
-              <div class="recipe-info">
-                <div class="recipe-name">Locked blueprint</div>
-                <div class="recipe-desc">Find this material: ${missing || '???'}</div>
-              </div>
-            `;
-            card.prepend(TinymistUI.itemCard({ name: 'Locked blueprint', rank: rec.rank, art: getSvgIcon('lock', 26) }));
-            body.appendChild(card);
-          }
+          title.textContent = bench.material ? RESOURCES[bench.material].name + ' recipes' : 'Workbench';
+          sub.textContent = `Blueprints unlocked · ${unlockedRecipes.size} / ${RECIPES.length}`;
+          body.append(TinymistBench.render({
+            state: bench, recipes: RECIPES, player, discovered: discoveredResources, item: describeItem,
+            unlocked: unlockedRecipes, slots: equipmentSlots, affordable: canAfford, craft: craftItem,
+            pinned: pinnedRecipe, pin(id) { storePin(id); refreshGoals(); renderDrawerContent(); body.scrollTop = 0; },
+            redraw() { renderDrawerContent(); body.scrollTop = 0; }, hunt: () => openDrawer('hunts')
+          }));
         } else if (activeDrawer === 'bag') {
           title.textContent = 'Bag';
           const items = inventoryContents();
@@ -3265,7 +3481,7 @@
           sub.textContent = `Biomes discovered: ${discoveredBiomes.size} / ${BIOMES.length}`;
           const guide = document.createElement('p');
           guide.className = 'sheet-lore show';
-          guide.textContent = 'Follow the roads out of Duskwatch. Once you leave the protected approaches, select an adjacent tile and choose Dig. You can place what you excavate on another tile. To move, double-tap a tile, choose Fly here, or use the arrow keys.';
+          guide.textContent = 'Double-tap to move or use the arrow keys. Choose Hunt on the Hunt board to approach a creature and start a fight. Look for sparkling caches beyond the gate roads and dig to open them. Select a blueprint at the workbench to see where to find materials.';
           body.appendChild(guide);
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
@@ -3440,7 +3656,7 @@
       // =========================================================================
       const SAVE_KEY = 'tinymist.world.v1';
       const savedPlayerFields = ['x', 'y', 'lookX', 'lookY', 'level', 'xp', 'xpNext', 'statPoints',
-        'baseStr', 'baseSpd', 'baseDef', 'hp', 'regenTimer', 'graceTimer', 'resources', 'items', 'ownedEquip', 'equipped'];
+        'baseStr', 'baseSpd', 'baseDef', 'hp', 'streak', 'regenTimer', 'graceTimer', 'resources', 'items', 'ownedEquip', 'equipped'];
       let previousSave = null;
       let savingEnabled = true;
       let warnedSaveFailure = false;
@@ -3467,6 +3683,7 @@
             kind: combat.enemy.kind, index: (combat.enemy.kind === 'mob' ? mobs : shadows).indexOf(combat.enemy),
             ambush: combat.ambush, nextEnemyMove: combat.nextEnemyMove,
             log: combat.log, deadline: combat.deadline, round: combat.round,
+            focus: combat.focus, flawless: combat.flawless,
             revealedMove: combat.revealedMove, shadowShield: combat.shadowShield
           } : null;
           const snapshot = JSON.stringify({
@@ -3534,7 +3751,9 @@
               ...(species >= 0 && { species, name: TinyMistLegacy.mobName({ ...mob, species }) }),
               ...(renamed && { color: renamed.color }) };
           }));
-          for (let i = mobs.length; i < 10; i++) spawnSingleMob(player.x, player.y, 13, 5);
+          if (Math.hypot(player.x, player.y) < 10) {
+            for (let i = mobs.filter(m => !m.region).length; i < 10; i++) spawnSingleMob(0, 0, 13, 5);
+          }
           if (data.duel) {
             const duel = data.duel;
             const enemy = (duel.kind === 'mob' ? mobs : shadows)[duel.index];
@@ -3545,6 +3764,8 @@
                 combat.nextEnemyMove = duel.nextEnemyMove;
                 combat.log = duel.log || [];
                 combat.round = duel.round || 1;
+                combat.focus = duel.focus ?? 0;
+                combat.flawless = duel.flawless ?? false;
                 combat.deadline = duel.deadline || Date.now() + roundTimeMs;
                 combat.revealedMove = duel.revealedMove;
                 combat.shadowShield = duel.shadowShield;
@@ -3564,8 +3785,13 @@
         if (!online && !restoreWorld()) {
           revealAround(0, 0, INITIAL_RADIUS);
           spawnEntities();
-          if (savingEnabled) showToast('There is a pond beyond the south gate. Select a tile to inspect it.');
+          if (savingEnabled) showToast('Open the Hunt board to hunt a Mossling or find buried supplies.');
         }
+        if (!online) populateFrontier();
+        try {
+          const pin = localStorage.getItem(pinKey());
+          if (getRecipe(pin)) pinnedRecipe = pin;
+        } catch { /* Storage is optional. */ }
         checkRecipeUnlocks(true);
         const startTile = getTile(player.x, player.y);
         player.renderX = player.x; player.renderY = player.y; player.renderElev = startTile.elev;
@@ -3659,10 +3885,24 @@
       }
 
       let lastSheetState = '', lastHeroState = '';
-      function applyWorld(snapshot, action) {
+      function applyWorld(snapshot, action, args) {
         const own = snapshot.player;
         const inBattle = snapshot.battle && snapshot.battle.id !== dismissedBattle;
         const oldX = player.x, oldY = player.y, oldHp = player.hp;
+        if (action === 'dig') {
+          const gained = {};
+          for (const [id, amount] of Object.entries(own.items)) {
+            const delta = amount - (player.items[id] || 0);
+            if (delta > 0 && getRecipe(id)?.cat === 'alchemy') gained[id] = delta;
+          }
+          if (Object.keys(gained).length) showToast('Buried cache · ' + TinymistHunts.describe(gained, getRecipe));
+        }
+        if (action === 'craft') {
+          const rec = getRecipe(args.id);
+          bench.selected = null;
+          if (pinnedRecipe === rec.id) storePin(null);
+          notifyCraft(rec);
+        }
         Object.assign(player, own);
         applySharedEdits(snapshot.edits);
         syncNearby(snapshot.players, action === 'join');
