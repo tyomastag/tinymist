@@ -11,7 +11,7 @@ const TinymistBench = (() => {
     coal: 'Mine veins in the Hollows, dig to layer 3 or claim a 2-win streak.',
     crystal: 'Hunt in the Hollows, mine veins or claim a 3–4 win streak.',
     essence: 'Mine veins in the Cinderdeep, claim a 3–4 win streak or gather from spires and arches.',
-    obsidian: 'Hunt in the Cinderdeep, mine cave veins or dig from layer 18 with a tier 3 tool.',
+    obsidian: 'Cool a lava source with water and use an Iron Pickaxe, or mine a vein in the Cinderdeep.',
     bloom: 'Hunt Mosslings near the gates, Cloverhorns, Root Golems or Bamboo Pandas.',
     cinder: 'Hunt Emberwings, Cindereyes, marsh Stingflies or highland Flintfangs.',
     wisp: 'Hunt Blueshades or search ruins for Rotlings and Shroudwights.',

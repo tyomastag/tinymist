@@ -46,37 +46,5 @@ const TinymistTerrain = (() => {
     return { id: seam < 0.52 ? 'obsidian' : seam < 0.77 ? 'crystal' : 'iron', tier: 3 };
   }
 
-  // Sea level is shared by all natural water sources. Only excavated dry-land
-  // columns can turn into new channels, so the search never expands the world.
-  function flood(changedTiles, neighbor, isProtected) {
-    const queue = [];
-    const channels = [];
-    for (const tile of changedTiles) {
-      tile.flooded = false;
-      if (tile.elev <= 0 && !tile.biome.water && !isProtected(tile.x, tile.y)) channels.push(tile);
-    }
-    const offsets = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    const channelSet = new Set(channels);
-    for (const tile of channels) {
-      if (offsets.some(([dx, dy]) => {
-        const n = neighbor(tile.x + dx, tile.y + dy);
-        return n.biome.water && n.elev <= 0 && !isProtected(n.x, n.y);
-      })) {
-        tile.flooded = true;
-        queue.push(tile);
-      }
-    }
-    for (let i = 0; i < queue.length; i++) {
-      const source = queue[i];
-      for (const [dx, dy] of offsets) {
-        const n = neighbor(source.x + dx, source.y + dy);
-        if (channelSet.has(n) && !n.flooded) {
-          n.flooded = true;
-          queue.push(n);
-        }
-      }
-    }
-  }
-
-  return { materials, minElevation, maxElevation, tools, canGrowGrass, grassGrowth, restartGrass, layerAt, flood };
+  return { materials, minElevation, maxElevation, tools, canGrowGrass, grassGrowth, restartGrass, layerAt };
 })();

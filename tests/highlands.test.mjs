@@ -11,7 +11,7 @@ const { surface, village, slope, fbm } = runInNewContext([
   section('function hash2D(', 'function getSvgIcon('),
   section('const BIOMES =', 'const RESOURCES ='),
   'const isInSettlement = TinymistVillage.contains;',
-  section('function naturalSurface(', 'function isTileWater('),
+  section('function naturalSurface(', 'function isLiquid('),
   '({surface:naturalSurface, village:TinymistVillage, slope:TinymistSlopes.slope, fbm:fbm2D})'
 ].join('\n'), { Math });
 

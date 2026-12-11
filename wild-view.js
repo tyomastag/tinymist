@@ -48,35 +48,6 @@ const TinymistWild = (() => {
     }
   }
 
-  function coast(c,neighbor,x,y,angle,length,wave) {
-    if (!neighbor || neighbor.elev<=0) return;
-    c.save(); c.translate(x,y); c.rotate(angle);
-    const h=5+wave, k=5+(neighbor.detailSeed*61%17);
-    patch(c,'#75ead33d',[0,0,length,0,length,6,k+18,h+3,k+9,h,k,h+4,0,6]);
-    patch(c,'#d7fdea88',[k-3,h,k+8,h-2,k+20,h,k+12,h+1,k+8,h,k,h+2]);
-    c.restore();
-  }
-
-  function water(c,t,time,s,neighbors) {
-    const wave=1.4*Math.sin(time*1.7+t.x*.9+t.y*1.1);
-    coast(c,neighbors.n,0,0,0,48,wave);
-    coast(c,neighbors.e,48,0,Math.PI/2,44,wave);
-    coast(c,neighbors.s,48,44,Math.PI,48,wave);
-    coast(c,neighbors.w,0,44,-Math.PI/2,44,wave);
-    c.translate(13+s*153%21,14+s*237%17+wave*.6);
-    if (t.biome.id!==2 && s<.17 && !t.prop) {
-      // Cupped lily pads with a notch and a floating blossom.
-      patch(c,shadow,[-10,1,-4,-3,5,-3,9,1,5,6,-5,5]);
-      patch(c,'#78a965',[-10,0,-5,-4,4,-4,8,-1,1,0,7,2,3,4,-6,3]);
-      patch(c,'#a8cd74',[-10,0,-5,-4,4,-4,0,-2,-4,-2]);
-      if (s<.09) patch(c,'#ffc6cd',[-5,-1,-7,-5,-4,-4,-2,-8,0,-4,3,-5,1,-1,-2,0]);
-    } else if (s<.67) {
-      const k=5+(s*35%8);
-      patch(c,'#98e6dc6b',[-k,0,-3,-1,2,0,k,-1,k-3,1,1,2,-4,1]);
-      if (s<.32 && wave>0) gleam(c,4,-4,1+wave*1.6,'#defff5c9');
-    }
-  }
-
   function stones(c,id,s) {
     if (parched.has(id) && s<.11) {
       patch(c,shadow,[-9,0,-1,-1,7,0,4,2,-6,2]);
@@ -107,37 +78,33 @@ const TinymistWild = (() => {
     }
   }
 
-  function ground(c,t,left,top,width,height,time,neighbors) {
+  function ground(c,t,left,top,width,height,time) {
     const id=t.biome.id, s=t.detailSeed;
-    if (!t.biome.water && s>.85) return;
+    if (s>.85) return;
     c.save(); c.translate(left,top); c.scale(width/48,height/44);
-    if (t.biome.water) {
-      water(c,t,time,s,neighbors);
+    // Offset the cluster from the prop anchor, keeping the center free on busy tiles.
+    const x=t.prop ? 12 : 13+(s*373%22);
+    const y=t.prop ? 34 : 20+(s*179%16);
+    if (s*31%1<.5) { c.translate(48,0); c.scale(-1,1); }
+    if (!t.prop && meadow.has(id) && s<.25) {
+      const k=x<24 ? 30 : 14, h=y<27 ? 33 : 17;
+      const leaf=marsh.has(id) ? '#80bf9b' : '#d7e18899';
+      patch(c,'#17142727',[k-14,h,k-3,h-5,k+12,h-2,k+13,h+3,k-5,h+5]);
+      patch(c,leaf,[k-7,h,k-10,h-4,k-7,h-3,k-5,h-7,k-6,h,k+4,h+1,k+1,h-3,k+4,h-1,k+8,h-3,k+6,h+1]);
+    } else if (s<.52) {
+      const k=x<24 ? 35 : 9, h=y<27 ? 35 : 10;
+      patch(c,'#09101a30',[k-6,h,k-1,h-2,k+4,h,k,h+1]);
+      c.fillStyle='#fff7bd57'; c.fillRect(k+5,h-3,3,1.5);
+    }
+    if (s>.62) {
+      patch(c,shadow,[x-4,y,x-1,y-2,x+4,y,x,y+1]);
+      c.fillStyle=light; c.fillRect(x-2,y-2,3,1.5);
     } else {
-      // Offset the cluster from the prop anchor, keeping the center free on busy tiles.
-      const x=t.prop ? 12 : 13+(s*373%22);
-      const y=t.prop ? 34 : 20+(s*179%16);
-      if (s*31%1<.5) { c.translate(48,0); c.scale(-1,1); }
-      if (!t.prop && meadow.has(id) && s<.25) {
-        const k=x<24 ? 30 : 14, h=y<27 ? 33 : 17;
-        const leaf=marsh.has(id) ? '#80bf9b' : '#d7e18899';
-        patch(c,'#17142727',[k-14,h,k-3,h-5,k+12,h-2,k+13,h+3,k-5,h+5]);
-        patch(c,leaf,[k-7,h,k-10,h-4,k-7,h-3,k-5,h-7,k-6,h,k+4,h+1,k+1,h-3,k+4,h-1,k+8,h-3,k+6,h+1]);
-      } else if (s<.52) {
-        const k=x<24 ? 35 : 9, h=y<27 ? 35 : 10;
-        patch(c,'#09101a30',[k-6,h,k-1,h-2,k+4,h,k,h+1]);
-        c.fillStyle='#fff7bd57'; c.fillRect(k+5,h-3,3,1.5);
-      }
-      if (s>.62) {
-        patch(c,shadow,[x-4,y,x-1,y-2,x+4,y,x,y+1]);
-        c.fillStyle=light; c.fillRect(x-2,y-2,3,1.5);
-      } else {
-        c.translate(x,y);
-        const size=.68+(s*113%.39);
-        c.scale(size,size);
-        if (meadow.has(id)) tuft(c,t,time,s);
-        else stones(c,id,s);
-      }
+      c.translate(x,y);
+      const size=.68+(s*113%.39);
+      c.scale(size,size);
+      if (meadow.has(id)) tuft(c,t,time,s);
+      else stones(c,id,s);
     }
     c.restore();
   }
@@ -213,7 +180,7 @@ const TinymistWild = (() => {
 
   // A shaded relief map, clipped to known cells. Lighting from the northwest
   // makes the direction of a climb visible even within a single biome.
-  function atlas(player,lookup,isWater,isCut) {
+  function atlas(player,lookup,isLiquid,isCut) {
     const map=document.createElement('canvas');
     map.width=660; map.height=460; map.className='cave-chart';
     map.setAttribute('role','img');
@@ -226,9 +193,12 @@ const TinymistWild = (() => {
       const t=lookup(player.x+dx,player.y+dy);
       if (!t?.discovered) continue;
       const x=160+dx*10, y=110+dy*10;
-      const pool=isWater(t);
-      c.fillStyle=pool ? '#3594ad' : t.road ? '#d3b784' : t.settlement ? '#4b4d57' : t.biome.top;
+      const pool=isLiquid(t);
+      c.fillStyle=t.liquid?.kind==='lava' ? '#a95936' : pool ? '#467881' : t.road ? '#d3b784' : t.settlement ? '#4b4d57' : t.biome.top;
       c.fillRect(x,y,10,10);
+      if (t.liquid?.kind==='lava' && !t.liquid.distance) {
+        patch(c,'#ffeaa1',[x+5,y+1,x+9,y+5,x+5,y+9,x+1,y+5]);
+      }
       if (!pool) {
         const north=lookup(t.x,t.y-1), west=lookup(t.x-1,t.y);
         c.fillStyle='rgba(243,249,255,'+Math.min(.3,Math.max(0,t.elev-1)*.04)+')';

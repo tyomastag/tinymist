@@ -30,7 +30,7 @@ function navigation(getTile) {
   });
   const DIRS_8 = [-1,0,1].flatMap(dx=>[-1,0,1].map(dy=>({dx,dy,cost:Math.hypot(dx,dy)}))).filter(d=>d.cost);
   return runInNewContext(rules+'\n'+sources.join('\n')+'\n({step:walkingStep,path:findPath8})',
-    {getTile,delve,DIRS_8,localY:delve.localY,isTileWater:t=>t.flooded,getMobAt:()=>null,getShadowAt:()=>null,
+    {getTile,delve,DIRS_8,localY:delve.localY,isLiquid:t=>t.flooded,getMobAt:()=>null,getShadowAt:()=>null,
       tileKey:(x,y)=>x+','+y});
 }
 
@@ -158,7 +158,7 @@ test('lantern light, hunters, and stepping follow open tiles and stay on one flo
     return game.slice(index,game.indexOf('\n      }',index))+'\n}';
   });
   const step = runInNewContext(rules+'\n'+source.join('\n')+'\ncanStep',
-    {getTile:get,localY:delve.localY,isTileWater:()=>false});
+    {getTile:get,localY:delve.localY,isLiquid:()=>false});
   assert.equal(step(get(11,stride),0,1),true);
   assert.equal(step(get(10,stride+2),1,0),false);
   assert.equal(step(get(10,stride+2),1,1),false);

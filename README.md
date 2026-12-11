@@ -34,6 +34,14 @@ Open the **Atlas** to see explored terrain, water and cave slopes. The 32 biomes
 
 Tap a tile to inspect it. Double-tap it, select **Walk here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
 
+## Water and lava
+
+Craft an **Iron Bucket** under **Tools** with 2 Iron and 1 Wood. Stand next to the pond at (3, 5) and choose **Scoop water**. For lava, try the spring at (-11, 1), an ash vent or a glowing wall vent in the Cinderdeep.
+
+On the surface, choose **Pour water** or **Pour lava** on a clear block beside you. A stream travels across level ground and downhill, up to six blocks for water or three for lava. Natural pools feed channels you dig at or below their level. Place a block to dam the stream. Scoop a poured source to drain it. Liquids block movement without dealing damage.
+
+Water cools a lava stream into stone and a lava source into obsidian. Use a Stone Pickaxe for stone or an Iron Pickaxe for obsidian. On untouched ground, stand at the west end of the road at (-10, 0) and pour water on (-10, 1) to cool the neighboring spring. A natural spring or meeting streams yield more rock every 45 seconds. Mining a cooled bucket of lava consumes the poured source.
+
 ## Below the mist
 
 Walk south through (0, 10) or follow the east road to (12, 0) and turn north at the fork. Keep walking downhill from H1 to H0, H-1, H-2 and into the Glowstone Hollows at H-3. The ground above fades as you descend. Turn around to walk back up. Open **Caves** and select **Walk** to follow a discovered route automatically. The same seed shapes the slopes, chambers and winding tunnels for everyone.

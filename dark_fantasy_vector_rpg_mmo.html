@@ -810,13 +810,16 @@
   <script src="peer-motion.js?v=blocks-1"></script>
   <script src="game-ui.js?v=en-1"></script>
   <script src="interaction-panels.js?v=en-1"></script>
-  <script src="terrain.js?v=en-1"></script>
+  <script src="terrain.js?v=currents-1"></script>
+  <script src="fluid-world.js?v=1"></script>
+  <script src="fluid-view.js?v=1"></script>
+  <script src="buckets.js?v=1"></script>
   <script src="field-creature-data.js?v=3"></script>
   <script src="field-creatures.js?v=2"></script>
   <script src="./actors.js?v=en-1"></script>
   <script src="village.js?v=en-1"></script>
   <script src="highlands.js?v=1"></script>
-  <script src="wild-view.js?v=1"></script>
+  <script src="wild-view.js?v=currents-1"></script>
   <script src="cave-map.js?v=1"></script>
   <script src="block-slopes.js?v=1"></script>
   <script src="cave-expedition.js?v=blocks-1"></script>
@@ -827,7 +830,7 @@
   <script src="field-supplies.js?v=caves-1"></script>
   <script src="mob-rewards.js?v=hunt-1"></script>
   <script src="hunt-board.js?v=caves-1"></script>
-  <script src="workbench.js?v=caves-1"></script>
+  <script src="workbench.js?v=currents-1"></script>
   <script src="combat-panel.js?v=hunt-1"></script>
   <script>
     (() => {
@@ -882,6 +885,8 @@
 
       // =========================================================================
       function getSvgIcon(key, size = 32) {
+        const bucket = TinymistBuckets.icon(key);
+        if (bucket) return TinymistFluidView.icon(bucket,size);
         const fieldArt = TinymistField.icon(key, size) || TinymistSupplies.icon(key, size);
         if (fieldArt) return fieldArt;
         const s = `width="${size}" height="${size}" viewBox="0 0 32 32"`;
@@ -950,9 +955,9 @@
 
       // =========================================================================
       const BIOMES = [
-        { id: 0,  name: 'Stillwater',     top: '#286070', cliff: '#0e161a', lip: null,      water: true,  props: ['reeds'] },
-        { id: 1,  name: 'Wispfen',      top: '#2c6665', cliff: '#111b1c', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
-        { id: 2,  name: 'Mistdeep',     top: '#243f60', cliff: '#0d1218', lip: null,      water: true,  props: [] },
+        { id: 0,  name: 'Stillwater',     top: '#35565b', cliff: '#0e161a', lip: null,      water: true,  props: ['reeds'] },
+        { id: 1,  name: 'Wispfen',      top: '#355555', cliff: '#111b1c', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
+        { id: 2,  name: 'Mistdeep',     top: '#304c56', cliff: '#0d1218', lip: null,      water: true,  props: [] },
         { id: 3,  name: 'Mossgrown Ruins',      top: '#65894e', cliff: '#2d372e', lip: '#92b961', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
         { id: 4,  name: 'Mistfen',      top: '#426b56', cliff: '#222c27', lip: '#709c6a', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
         { id: 5,  name: 'Sporeglow',     top: '#35595b', cliff: '#212b2e', lip: '#55a494', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
@@ -1054,6 +1059,7 @@
         { id: 'scr_shadow',   cat: 'alchemy', rank: 'A', stars: 3, icon: 'scr_shadow', name: 'Scroll of Shadow',      desc: 'Counters a strike or guarantees escape',            cost: { essence: 2, coal: 1 },           unlock: ['essence'],     effect: { shadow: true } },
         { id: 'scr_return',   cat: 'alchemy', rank: 'A', stars: 2, icon: 'scr_return', name: 'Scroll of Return',  desc: 'Returns you to your lost bag or to (0, 0)',     cost: { essence: 2, wood: 1 },           unlock: ['essence'],     effect: { teleport: true } },
 
+        TinymistBuckets.recipe,
         { id: 'bld_block',    cat: 'build', rank: 'C', stars: 1, icon: 'bld_block',    name: 'Dressed Stone',  desc: '2 blocks of cut stone for walls and embankments', yield: 2,   cost: { stone: 2 },                      unlock: [],              effect: { place: 'block' } },
         { id: 'bld_board', cat: 'build', rank: 'C', stars: 1, icon: 'bld_board', name: 'Wooden Decking', desc: '3 decking blocks from 1 wood', cost: { wood: 1 }, yield: 3, unlock: [], effect: { place: 'block' } },
         { id: 'bld_brick', cat: 'build', rank: 'B', stars: 2, icon: 'bld_brick', name: 'Fired Brick', desc: '4 brick blocks from clay and coal', cost: { clay: 2, coal: 1 }, yield: 4, unlock: ['clay'], effect: { place: 'block' } },
@@ -1062,7 +1068,9 @@
         { id: 'bld_barrier',  cat: 'build', rank: 'B', stars: 2, icon: 'bld_barrier',  name: 'Bone Barricade',  desc: 'Blocks players and creatures',               cost: { bone: 2, wood: 1 },              unlock: ['bone'],        effect: { place: 'barrier' } }
       ];
 
-      function getRecipe(id) { return RECIPES.find(r => r.id === id); }
+      function getRecipe(id) {
+        return Object.hasOwn(TinymistBuckets.full,id) ? TinymistBuckets.full[id] : RECIPES.find(r => r.id === id);
+      }
       for (const kit of TinymistSupplies.kits) {
         kit.desc = 'Unpacks into ' + TinymistHunts.describe(kit.contents, getRecipe);
       }
@@ -1257,7 +1265,10 @@
 
         const t = floorOf(y) ? delve.tile(x,y,hash2D(x,y,777)) : naturalSurface(x,y);
         tileCache.set(key,t);
-        return delve.shape(t, naturalSurface);
+        delve.shape(t, naturalSurface);
+        if (t.rock && t.caveDepth===2 && hash2D(x,y,942)<.2) t.vent=true;
+        TinymistBuckets.spring(t);
+        return t;
       }
 
       // Slope generation samples the original landscape, never modified neighbors.
@@ -1297,13 +1308,14 @@
         return tile;
       }
 
-      function isTileWater(tile) {
-        return tile.elev <= 0 && (tile.biome.water || tile.flooded === true);
+      function isLiquid(tile) {
+        return !!tile.flooded || (tile.elev<=0 && tile.biome.water);
       }
 
+      const currents=TinymistBuckets.create(getTile);
       function rebuildFlooding() {
-        const edited = Array.from(tileCache.values()).filter(tile => tile.terrain);
-        TinymistTerrain.flood(edited, getTile, isInSettlement);
+        const edited=Array.from(tileCache.values()).filter(tile=>tile.terrain);
+        currents.solve(edited,gameReady);
         for (const t of edited) if (t.discovered && delve.cut(t)) delve.survey(t,getTile,markSeen);
       }
 
@@ -1311,7 +1323,7 @@
         if (!toTile || toTile.rock || fromTile.caveDepth !== toTile.caveDepth ||
             Math.abs(toTile.x) > 1000000 || Math.abs(localY(toTile.y)) > 1000000 ||
             TinymistVillage.blocks(toTile.settlement)) return false;
-        if (!toTile.discovered || isTileWater(toTile) || toTile.prop?.type === 'barrier') return false;
+        if (!toTile.discovered || isLiquid(toTile) || toTile.prop?.type === 'barrier') return false;
         return Math.abs(toTile.elev - fromTile.elev) <= 1;
       }
 
@@ -1437,13 +1449,14 @@
         if (pinnedRecipe) refreshGoals();
         if (!tile.terrain && !tile.prop?.playerBuilt) tile.elev=naturalSurface(tile.x,tile.y).elev;
         delve.shape(tile,naturalSurface);
+        TinymistBuckets.spring(tile);
         rebuildFlooding();
         if (tile.slope || delve.cut(tile)) {
           revealAround(player.x,player.y,REVEAL_RADIUS);
           clearLandings();
         }
         TinymistTerrain.restartGrass(tile);
-        const pos = tileToWorldCenter(tile.x, tile.y, isTileWater(tile) ? 0 : tile.elev);
+        const pos = tileToWorldCenter(tile.x, tile.y, tile.elev);
         floatingTexts.push({ wx: pos.x, wy: pos.y - 14, text, alpha: 1, color: '#f4d293' });
         for (let i = 0; i < 6; i++) emitSmokePuff(pos.x, pos.y - 4, (Math.random() - 0.5) * 55, (Math.random() - 0.5) * 55, false);
         updateTopHUD();
@@ -1452,7 +1465,7 @@
 
       function breakBlock(tile) {
         if (online) return online.send('dig', { x: tile.x, y: tile.y });
-        if (!mayEditTerrain(tile, true)) return;
+        if (!mayEditTerrain(tile, true) || tile.liquid?.poured || (TinymistBuckets.cooled(tile) && !tile.prop)) return;
         if (tile.prop?.playerBuilt) {
           const id = tile.prop.type === 'barrier' ? 'bld_barrier' : 'bld_lantern';
           player.items[id] = (player.items[id] || 0) + 1;
@@ -1500,6 +1513,7 @@
         if (!mayEditTerrain(tile) || tile.elev >= TinymistTerrain.maxElevation ||
             tile.prop || !TinymistTerrain.materials[id] || !(materialBag(id)[id] > 0)) return;
         const col = editColumn(tile);
+        currents.dam(tile);
         col.placed.push(id);
         tile.elev++;
         materialBag(id)[id]--;
@@ -1508,7 +1522,7 @@
 
       function placePropOnTile(tile, itemId, propType, msg) {
         if (online) return online.send('build', { x: tile.x, y: tile.y, id: itemId });
-        if (!mayEditTerrain(tile) || !(player.items[itemId] > 0) || isTileWater(tile) || tile.prop) return;
+        if (!mayEditTerrain(tile) || !(player.items[itemId] > 0) || isLiquid(tile) || tile.prop) return;
         player.items[itemId]--;
         tile.modified = true;
         tile.prop = { type: propType, seed: Math.random(), depletedUntil: 0, playerBuilt: true };
@@ -1581,7 +1595,7 @@
           const distance = Math.hypot(rx - player.x, ry - player.y);
           if (distance < minDist || (region && (distance > 10 || Math.hypot(rx, ry) < 20))) continue;
           const t = getTile(rx, ry);
-          if (!t.discovered || t.caveDepth || (t.slope || delve.cut(t)) || t.elev <= 0 || isTileWater(t) || t.prop ||
+          if (!t.discovered || t.caveDepth || (t.slope || delve.cut(t)) || t.elev <= 0 || isLiquid(t) || t.prop ||
               TinymistVillage.terrainProtected(rx, ry)) continue;
           if (defeated && rx === defeated.x && ry === defeated.y) continue;
           if (getEntityAt(rx, ry) || getLootBagAt(rx, ry) ||
@@ -1671,7 +1685,7 @@
             sx = Math.round(Math.cos(angle) * dist);
             sy = Math.round(Math.sin(angle) * dist);
             const t = getTile(sx, sy);
-            if (t.discovered && !t.road && !(t.slope || delve.cut(t)) && !isTileWater(t) && !t.prop && !isInSettlement(sx, sy) && !getEntityAt(sx, sy)) {
+            if (t.discovered && !t.road && !(t.slope || delve.cut(t)) && !isLiquid(t) && !t.prop && !isInSettlement(sx, sy) && !getEntityAt(sx, sy)) {
               stTile = t;
               break;
             }
@@ -1711,7 +1725,7 @@
             for (const {dx,dy} of DIRS_8) {
               if (dx && dy) continue;
               const next=getTile(t.x+dx,t.y+dy);
-              if (seen.has(next) || isTileWater(next) || next.rock || next.prop?.type==='barrier' ||
+              if (seen.has(next) || isLiquid(next) || next.rock || next.prop?.type==='barrier' ||
                   TinymistVillage.blocks(next.settlement)) continue;
               seen.add(next);
               cells.push(next);
@@ -1916,7 +1930,7 @@
           } else {
             enemy.hp = enemy.maxHp; enemy.alerted = false;
             const refuges = [...tileCache.values()].filter(t => t.discovered && !t.caveDepth && !t.road && !isInSettlement(t.x, t.y) &&
-              !t.slope && !isTileWater(t) && !t.prop && !getEntityAt(t.x, t.y) && Math.hypot(t.x - player.x, t.y - player.y) >= 5);
+              !t.slope && !isLiquid(t) && !t.prop && !getEntityAt(t.x, t.y) && Math.hypot(t.x - player.x, t.y - player.y) >= 5);
             if (refuges.length) {
               const refuge = refuges[Math.floor(Math.random() * refuges.length)];
               enemy.x = enemy.renderX = refuge.x; enemy.y = enemy.renderY = refuge.y;
@@ -2051,7 +2065,7 @@
       function findPath8(sx, sy, gx, gy, stopAdjacent = false, hunt = false) {
         if (sx === gx && sy === gy) return [];
         const goalTile = getTile(gx, gy);
-        if (!goalTile.discovered || (!stopAdjacent && isTileWater(goalTile))) return [];
+        if (!goalTile.discovered || (!stopAdjacent && isLiquid(goalTile))) return [];
 
         const octile = (ax, ay, bx, by) => {
           const dx = Math.abs(ax - bx), dy = Math.abs(localY(ay) - localY(by));
@@ -2224,7 +2238,7 @@
           return;
         }
 
-        if (!isTileWater(tile)) {
+        if (!isLiquid(tile)) {
           c.fillStyle = 'rgba(9, 11, 13, 0.42)';
           c.beginPath(); c.ellipse(cx + 4, cy + 3, 12, 4.2, 0.08, 0, Math.PI * 2); c.fill();
         }
@@ -2377,11 +2391,11 @@
       }
 
       function tileOffset(tile) {
-        return heightOffset(isTileWater(tile) ? 0 : tile.elev);
+        return heightOffset(tile.biome.water && tile.elev<=0 ? 0 : tile.elev);
       }
 
       function terrainSurface(tile) {
-        if (isTileWater(tile)) return tile.biome.water ? tile.biome : { top: '#315b67', side: '#1e3541' };
+        if (tile.biome.water && tile.elev<=0) return tile.biome;
         if (tile.terrain) {
           const id = TinymistTerrain.layerAt(tile, 0, hash2D).id;
           return TinymistTerrain.materials[id];
@@ -2422,7 +2436,7 @@
             c.lineTo(left + TILE_W * 0.46, by + 3); c.lineTo(left + TILE_W * 0.72, by + tile.stalSeed2);
             c.lineTo(left + TILE_W, by - 1); c.closePath(); c.fill(); c.stroke();
           }
-          if (wild && !isTileWater(tile)) TinymistWild.face(c,tile,left,top+TILE_H,TILE_W,cliffH);
+          if (wild && !isLiquid(tile)) TinymistWild.face(c,tile,left,top+TILE_H,TILE_W,cliffH);
         }
 
         c.fillStyle = surface.top;
@@ -2442,7 +2456,7 @@
           c.stroke();
         }
 
-        if (tile.terrain && !isTileWater(tile) && grass < 0.65) {
+        if (tile.terrain && !isLiquid(tile) && grass < 0.65) {
           const material = TinymistTerrain.layerAt(tile, 0, hash2D).id;
           c.strokeStyle = 'rgba(24,22,25,.45)'; c.lineWidth = 1.2;
           c.beginPath();
@@ -2466,18 +2480,7 @@
         if (tile.toneShift > 0) { c.fillStyle = `rgba(255, 255, 255, ${tile.toneShift})`; c.fillRect(left, top, TILE_W, TILE_H); }
         else { c.fillStyle = `rgba(0, 0, 0, ${-tile.toneShift})`; c.fillRect(left, top, TILE_W, TILE_H); }
 
-        if (isTileWater(tile)) {
-          const wave = Math.sin(time * 1.4 + tx * 0.9 + ty * 1.1);
-          if (wave > 0.3) {
-            c.strokeStyle = `rgba(155, 198, 196, ${0.16 * wave})`; c.lineWidth = 1.1;
-            const ry = top + TILE_H * (0.36 + tile.detailSeed * 0.3);
-            c.beginPath(); c.moveTo(left + 12, ry); c.lineTo(left + 29, ry); c.stroke();
-          }
-        }
-
-        if (wild) TinymistWild.ground(c,tile,left,top,TILE_W,TILE_H,time,{
-          n:dN ? nN : null, s:dS ? nS : null, w:dW ? nW : null, e:dE ? nE : null
-        });
+        if (wild && !isLiquid(tile)) TinymistWild.ground(c,tile,left,top,TILE_W,TILE_H,time);
 
         if (wild && tile.elev>1) {
           c.fillStyle='rgba(251,249,218,'+Math.min(.13,(tile.elev-1)*.016)+')';
@@ -2492,7 +2495,11 @@
         if (dN && nN.elev > tile.elev) { c.fillStyle = 'rgba(9, 11, 13, 0.30)'; c.fillRect(left, top, TILE_W, 7); }
         if (dW && nW.elev > tile.elev) { c.fillStyle = 'rgba(9, 11, 13, 0.22)'; c.fillRect(left, top, 6, TILE_H); }
 
-        if (hasCliffSouth && tile.biome.lip && !tile.terrain) {
+        if (tile.liquid || isLiquid(tile)) TinymistBuckets.draw(c,tile,left,top,TILE_W,TILE_H,time,{
+          n:dN ? nN : null,s:dS ? nS : null,w:dW ? nW : null,e:dE ? nE : null
+        });
+
+        if (hasCliffSouth && tile.biome.lip && !tile.terrain && !tile.liquid) {
           c.fillStyle = tile.biome.lip;
           c.beginPath();
           c.moveTo(left, top + TILE_H - 2); c.lineTo(left + TILE_W, top + TILE_H - 2);
@@ -2503,19 +2510,19 @@
         }
 
         c.strokeStyle = INK; c.lineCap = 'round';
-        if (!dN || nN.elev !== tile.elev || isTileWater(nN) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left + TILE_W, top); c.stroke(); }
-        if (!dS || nS.elev !== tile.elev || isTileWater(nS) !== isTileWater(tile)) { c.lineWidth = 2.1; c.beginPath(); c.moveTo(left, top + TILE_H); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
-        if (!dW || nW.elev !== tile.elev || isTileWater(nW) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left, top + TILE_H); c.stroke(); }
-        if (!dE || nE.elev !== tile.elev || isTileWater(nE) !== isTileWater(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left + TILE_W, top); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
+        if (!dN || nN.elev !== tile.elev || isLiquid(nN) !== isLiquid(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left + TILE_W, top); c.stroke(); }
+        if (!dS || nS.elev !== tile.elev || isLiquid(nS) !== isLiquid(tile)) { c.lineWidth = 2.1; c.beginPath(); c.moveTo(left, top + TILE_H); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
+        if (!dW || nW.elev !== tile.elev || isLiquid(nW) !== isLiquid(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left, top + TILE_H); c.stroke(); }
+        if (!dE || nE.elev !== tile.elev || isLiquid(nE) !== isLiquid(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left + TILE_W, top); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
 
-        if (TinymistVillage.gateRoad(tx, ty) && !isTileWater(tile)) {
+        if (TinymistVillage.gateRoad(tx, ty) && !isLiquid(tile)) {
           c.save();
           c.translate(left + TILE_W / 2, top + TILE_H / 2);
           TinymistVillage.drawRoad(c, tile);
           c.restore();
         }
 
-        if (!floorOf(player.y) && TinymistSupplies.buried(tile, hash2D) && !(tile.slope || delve.cut(tile))) {
+        if (!tile.liquid && !floorOf(player.y) && TinymistSupplies.buried(tile, hash2D) && !(tile.slope || delve.cut(tile))) {
           TinymistSupplies.drawCache(c, left + TILE_W / 2, top + TILE_H / 2, reducedCreatureMotion.matches ? 0 : time);
         }
         if (showSubtleGrid) {
@@ -2897,6 +2904,14 @@
           for (const mob of mobs) advancePeerMotion(mob, dt, (x, y) => getTile(x, y).elev);
         }
         updateCompass();
+        if (selectedTile?.liquid?.readyAt) {
+          const timer=document.getElementById('quarryTimer');
+          if (timer) {
+            const sec=Math.ceil((selectedTile.liquid.readyAt-Date.now())/1000);
+            if (sec<=0) openTileSheet(selectedTile);
+            else if (timer.textContent!=='Cools in '+sec+'s') timer.textContent='Cools in '+sec+'s';
+          }
+        }
         if (selectedTile?.vein) {
           const timer = document.getElementById('veinTimer');
           if (timer) {
@@ -2958,7 +2973,7 @@
             // Walls run from the exposed lip of the column above down to this block.
             const north=lookup(tx,ty-1);
             const lip=frame.holes.get(t)===1 ? lookup(tx,ty-1-delve.stride) : north;
-            if (lip?.discovered && !lip.slope && (!t.caveDepth || frame.caps.has(t) || level<t.caveDepth)) {
+            if (lip?.discovered && !lip.slope && !(t.liquid && isLiquid(lip)) && (!t.caveDepth || frame.caps.has(t) || level<t.caveDepth)) {
               const h=tileOffset(lip)-tileOffset(t);
               if (h>0) {
                 ctx.globalAlpha=alpha*(lip===north ? 1 : Math.max(0,t.caveDepth-level));
@@ -2970,11 +2985,18 @@
           if (t.slope) TinymistCaveView.slope(ctx,t,left,top,motionTime,showSubtleGrid);
           else if (t.caveDepth) {
             TinymistCaveView.ground(ctx,t,left,top,showSubtleGrid);
+            if (t.vent) TinymistBuckets.draw(ctx,t,left,top,TILE_W,TILE_H,motionTime,{});
             if (t.vein) TinymistCaveView.ore(ctx,left,top,motionTime,t.vein,t.prop?.depletedUntil>nowMs);
           } else {
             drawVectorTile(ctx,t,motionTime);
             if (isInSettlement(tx,ty)) TinymistVillage.draw(ctx,t,left,top,time);
-            if (t.prop) drawVectorProp(ctx,t,left,top,motionTime,nowMs);
+            if (t.prop && !(t.liquid && t.prop.type==='ashvent')) drawVectorProp(ctx,t,left,top,motionTime,nowMs);
+            if (south?.discovered && isLiquid(t) && south.liquid?.dy===1 &&
+                south.liquid.kind===TinymistBuckets.kindAt(t) && tileOffset(t)>tileOffset(south)) {
+              const amount=TinymistBuckets.progress(south,motionTime);
+              if (amount) TinymistFluidView.fall(ctx,left,top+TILE_H-1,TILE_W,
+                (tileOffset(t)-tileOffset(south)+2)*amount,motionTime,south.liquid.kind);
+            }
           }
           if (validMoves.has(t)) {
             ctx.fillStyle = t.slope ? '#ffdf91' : 'rgba(244,201,107,.36)';
@@ -3206,7 +3228,7 @@
           if (DIRS_8.some(d => {
             if (d.dx && d.dy) return false;
             const n = getTile(t.x + d.dx, t.y + d.dy);
-            return Math.abs(n.elev-t.elev) <= 1 && !isTileWater(n) && !n.caveDepth &&
+            return Math.abs(n.elev-t.elev) <= 1 && !isLiquid(n) && !n.caveDepth &&
               !TinymistVillage.blocks(n.settlement) && n.prop?.type !== 'barrier' && !getEntityAt(n.x, n.y);
           })) return t;
         }
@@ -3325,6 +3347,89 @@
         }
       }
 
+      function useBucket(tile,action,id) {
+        if (battlePanel.isOpen()) return;
+        const {x,y}=tile;
+        if (online) {
+          if (!online.send(action,{x,y,id})) showToast('Wait for your last action to finish.');
+          return;
+        }
+        if (action==='pour' && (getEntityAt(x,y) || getLootBagAt(x,y))) return;
+        const kind=TinymistBuckets.kindAt(tile);
+        if (!currents.act(tile,action,id,player,getPlayerToolTier(),addResource)) return;
+        rebuildFlooding();
+        revealAround(player.x,player.y,REVEAL_RADIUS);
+        updateTopHUD();
+        saveWorld();
+        afterBucket(action,kind);
+      }
+
+      function afterBucket(action,kind) {
+        closeTileSheet();
+        if (action==='scoop') showToast('Filled · '+(kind==='lava' ? 'Lava Bucket' : 'Water Bucket'));
+        if (action==='quarry') showToast('+1 '+(kind==='obsidian' ? 'Obsidian' : 'Stone'));
+        if (action==='pour') showToast('Scoop the source to drain the flow.');
+      }
+
+      function bucketRecipe() {
+        Object.assign(bench,{tab:'tool',slot:'',selected:'bucket',material:null,ready:false});
+        openDrawer('craft');
+        document.querySelector('[data-recipe="bucket"]')?.scrollIntoView({block:'nearest'});
+      }
+
+      function showFluidActions(tile,distance,actions,lore) {
+        const f=tile.liquid, kind=TinymistBuckets.kindAt(tile);
+        if (!kind) {
+          if (distance!==1 || !TinymistBuckets.canPour(tile)) return;
+          for (const id of ['water_bucket','lava_bucket']) {
+            if (!(player.items[id]>0)) continue;
+            const liquid=TinymistBuckets.icon(id);
+            const btn=addTileAction(actions,'Pour '+liquid,liquid==='water' ? 'btn-mint' : 'btn-amber',
+              ()=>useBucket(tile,'pour',id));
+            btn.insertAdjacentHTML('afterbegin',TinymistFluidView.icon(liquid,18));
+          }
+          return;
+        }
+
+        const title=document.getElementById('sheetTitle');
+        const sub=document.getElementById('sheetSub');
+        const hot=kind==='lava';
+        if (TinymistBuckets.cooled(tile)) {
+          const obsidian=kind==='obsidian';
+          title.textContent=obsidian ? 'Obsidian crust' : 'Cooled stone';
+          lore.textContent=obsidian ? 'Water cooled a lava source. Mine it with an Iron Pickaxe or better.' :
+            'These currents make stone. Keep both flowing to gather more every 45 seconds.';
+          if (distance<=1) {
+            const remaining=Math.ceil((f.readyAt-Date.now())/1000);
+            const mine=addTileAction(actions,'Mine '+RESOURCES[kind].name,'btn-mint',()=>useBucket(tile,'quarry'));
+            if (remaining>0) {
+              mine.disabled=true;
+              mine.id='quarryTimer';
+              mine.textContent='Cools in '+remaining+'s';
+            } else if (getPlayerToolTier()<(obsidian ? 2 : 1)) {
+              mine.disabled=true;
+              mine.textContent=obsidian ? 'Needs Iron Pickaxe' : 'Needs Stone Pickaxe';
+            }
+          }
+        } else if (TinymistBuckets.canScoop(tile)) {
+          const name=hot ? 'Lava' : 'Water';
+          if (!tile.prop || hot) title.textContent=tile.vent ? 'Lava vent' : name+' source';
+          if (tile.vent) sub.textContent=`The Cinderdeep · ${tile.x}, ${localY(tile.y)}`;
+          lore.textContent=f?.poured ? 'Scoop the source to drain this stream. A placed block also stops it.' :
+            hot ? 'Fill an iron bucket here. Water cools a lava source into obsidian.' :
+            'Fill an iron bucket here. Dig a channel down to H0 to let the water in.';
+          if (distance<=1) {
+            if (player.items.bucket>0) addTileAction(actions,'Scoop '+kind,'btn-mint',()=>useBucket(tile,'scoop'));
+            else addTileAction(actions,'Bucket recipe','btn-ghost',bucketRecipe);
+          }
+        } else {
+          title.textContent=hot ? 'Lava flow' : 'Water flow';
+          lore.textContent=hot ? 'Place a block to dam the flow. Water turns flowing lava into stone.' :
+            'Place a block to dam the flow or follow the current upstream to fill a bucket.';
+        }
+        lore.classList.add('show');
+      }
+
       function showTerrainActions(actions, tile, distance) {
         if (TinymistVillage.terrainProtected(tile.x, tile.y)) {
           const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Watch Road' : 'Duskwatch Approach';
@@ -3338,14 +3443,14 @@
         const floorName = geo.materials[layer.id].name;
         const sub = document.getElementById('sheetSub');
         const depth = tile.terrain?.dug || 0;
-        const cache = TinymistSupplies.buried(tile, hash2D);
-        if (distance===1 && !tile.prop && !isTileWater(tile) && !tile.terrain?.placed?.length &&
+        const cache = !tile.liquid && TinymistSupplies.buried(tile, hash2D);
+        if (distance===1 && !tile.liquid && !tile.prop && !isLiquid(tile) && !tile.terrain?.placed?.length &&
             tile.elev>=getTile(player.x,player.y).elev) {
           const goal=getTile(player.x,player.y).elev-1;
           const count=tile.elev-goal;
           sub.textContent += ` · Next step H${goal} · ${count} ${count===1 ? 'dig' : 'digs'}`;
         }
-        if (delve.canTunnel(tile,getTile) && !delve.cut(tile)) {
+        if (!tile.liquid && delve.canTunnel(tile,getTile) && !delve.cut(tile)) {
           sub.textContent += ' · Hollow nearby at H-2';
         }
         if (cache) {
@@ -3354,10 +3459,11 @@
           lore.textContent = 'Dig here to uncover a kit of potions or scrolls.';
           lore.classList.add('show');
         }
-        sub.textContent += ` · Layer ${depth} · ${bottom ? 'Bedrock' : floorName}`;
-        if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
-        if (tile.flooded) sub.textContent += ' · Flooded';
-        else if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
+        if (!tile.liquid && !isLiquid(tile)) {
+          sub.textContent += ` · Layer ${depth} · ${bottom ? 'Bedrock' : floorName}`;
+          if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
+        }
+        if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
           TinymistTerrain.grassGrowth(tile) === 1 ? ' · Grass cover' : ' · Grass growing';
         if (distance > 1) {
           const path = findPath8(player.x, player.y, tile.x, tile.y, true);
@@ -3369,7 +3475,7 @@
           }
           return;
         }
-        if (!bottom || tile.prop) {
+        if ((!bottom || tile.prop) && !tile.liquid?.poured && (!TinymistBuckets.cooled(tile) || tile.prop)) {
           const canMine = !!tile.prop || getPlayerToolTier() >= layer.tier;
           const action = tile.prop ? (tile.prop.playerBuilt ? 'Dismantle' : 'Clear') : cache ? 'Dig up cache' : 'Dig';
           const button = addTileAction(actions, canMine ? action : 'Requires a tier ' + layer.tier + ' tool',
@@ -3392,7 +3498,7 @@
           addTileAction(group, 'Place', 'btn-amber', () => placeBlockOnTile(tile, select.value));
           actions.appendChild(group);
         }
-        if (!isTileWater(tile)) {
+        if (!isLiquid(tile)) {
           if (player.items.bld_lantern > 0) addTileAction(actions, 'Lamp', 'btn-ghost', () => placePropOnTile(tile, 'bld_lantern', 'lanternpost', 'Lamp placed'));
           if (player.items.bld_barrier > 0) addTileAction(actions, 'Barricade', 'btn-ghost', () => placePropOnTile(tile, 'bld_barrier', 'barrier', 'Barricade placed'));
         }
@@ -3512,7 +3618,7 @@
           const village = isInSettlement(tile.x, tile.y);
           document.getElementById('sheetTitle').textContent = village ?
             (TinymistVillage.labels[tile.settlement] || TinymistVillage.name) :
-            (isTileWater(tile) ? 'Water' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
+            (isLiquid(tile) ? 'Water' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
           const location = tile.x === player.x && tile.y === player.y ? 'You are here' :
             (village ? 'Safe zone' : tile.biome.name);
           document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${localY(tile.y)}`;
@@ -3537,8 +3643,9 @@
             });
           }
         }
-        if (!ent && !bag && !tile.caveDepth && !tile.slope && !isInSettlement(tile.x, tile.y)) {
-          showTerrainActions(actions, tile, cheb);
+        if (!ent && !bag && (!tile.caveDepth || tile.vent) && !tile.slope && !isInSettlement(tile.x,tile.y)) {
+          showFluidActions(tile,cheb,actions,lore);
+          if (!tile.caveDepth) showTerrainActions(actions,tile,cheb);
         }
         tileSheet.classList.add('open');
         sideControls.style.transform = 'translateY(-155px)';
@@ -3631,7 +3738,7 @@
 
       function craftItem(recId) {
         const rec = getRecipe(recId);
-        if (!rec || !unlockedRecipes.has(recId) || !canAfford(rec.cost) || player.ownedEquip.includes(recId)) return;
+        if (!rec?.cost || !unlockedRecipes.has(recId) || !canAfford(rec.cost) || player.ownedEquip.includes(recId)) return;
         if (online) {
           if (!online.send('craft', { id: recId })) showToast('Wait for your last action to finish.');
           return;
@@ -3724,6 +3831,7 @@
           const rec = getRecipe(id);
           if (!rec || count <= 0) continue;
           let action;
+          if (id==='bucket') action={name:'Find sources',run:()=>openDrawer('atlas')};
           if (rec.effect?.heal) action = { name: 'Drink', run: () => useBagItem(rec) };
           if (rec.effect?.teleport) action = { name: 'Use scroll', run: () => useBagItem(rec) };
           contents.push({ ...describeItem(id), count, group: 'supplies', action });
@@ -3758,7 +3866,7 @@
         card.append(head);
         card.append(make('p','', d === 1 ?
           'Walk back up the slope to reach daylight. For a deeper route, head east from 12, 12.' :
-          d ? 'Follow the amber rock uphill to the Hollows. Watch for veins of crystal, obsidian and essence.' :
+          d ? 'Follow the amber rock uphill to the Hollows. Fill an iron bucket at a glowing lava vent.' :
           'Walk south past the gate or take the east road and turn north at 12, 0. Each step drops one block. Double-tap a block to walk there.'));
         if (!d) card.append(make('p','', 'Near a hollow, dig a stairway down to H-2. Step sideways into an open tunnel at H-3.'));
         card.append(make('p','hunt-risk', d === 2 ?
@@ -3897,8 +4005,8 @@
             head.innerHTML=`<strong>${area}</strong><span>${player.x}, ${player.y} · H${current.elev}</span>`;
             const key=document.createElement('div');
             key.className='cave-key';
-            key.innerHTML='<span>● You</span><span>≈ Water</span><span style="color:var(--accent-amber)">⌄ Cave</span>';
-            card.append(head,TinymistWild.atlas(player,lookup,isTileWater,t=>delve.cut(t) && delve.openings(t,getTile).length),key);
+            key.innerHTML='<span>● You</span><span>≈ Water</span><span>◆ Lava</span><span style="color:var(--accent-amber)">⌄ Cave</span>';
+            card.append(head,TinymistWild.atlas(player,lookup,isLiquid,t=>delve.cut(t) && delve.openings(t,getTile).length),key);
             body.append(card);
           }
           const guide = document.createElement('p');
@@ -3907,6 +4015,13 @@
             'Open the depth guide to see explored tunnels, veins and paths uphill.' :
             'Double-tap to walk. You can climb or drop one block per step. Head north from Duskwatch for snowy hills or follow the east or south road into the Hollows.';
           body.appendChild(guide);
+          const water=document.createElement('section');
+          water.className='hunt-prize comic-card';
+          water.innerHTML='<div class="hunt-title"><strong>Water and lava</strong></div>'+
+            '<p>Take an iron bucket to the pond at 3, 5 or the lava spring at −11, 1. Pour onto bare ground beyond the gate roads.</p>'+
+            '<p>Water spreads six blocks, lava three. Dig channels and place blocks to steer them. Water turns flowing lava into stone and a lava source into obsidian.</p>';
+          addTileAction(water.firstChild,'Bucket recipe','btn-ghost',bucketRecipe);
+          body.appendChild(water);
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
           for (const b of BIOMES) {
@@ -4112,7 +4227,7 @@
           } : null;
           const snapshot = JSON.stringify({
             version: 1, caveRespawns: [...caveRespawns], player: Object.fromEntries(savedPlayerFields.map(key => [key, player[key]])),
-            discovered: [...discoveredResources], explored, edits, mobs, shadows, lootBags, duel
+            discovered: [...discoveredResources], explored, edits, fluids:currents.save(), mobs, shadows, lootBags, duel
           });
           localStorage.setItem(SAVE_KEY, snapshot);
           previousSave = snapshot;
@@ -4148,11 +4263,13 @@
             tile.isBridge = edit.isBridge;
             tile.prop = edit.prop;
             delve.shape(tile,naturalSurface);
+            TinymistBuckets.spring(tile);
             if (tile.prop) {
               const remaining = Math.max(0, tile.prop.depletedUntil - Date.now());
               tile.prop.depletedUntil = remaining ? performance.now() + remaining : 0;
             }
           }
+          currents.load(data.fluids);
           rebuildFlooding();
           for (const edit of data.edits) {
             const tile = getTile(edit.x, edit.y);
@@ -4220,7 +4337,7 @@
         }
         try {
           const pin = localStorage.getItem(pinKey());
-          if (getRecipe(pin)) pinnedRecipe = pin;
+          if (getRecipe(pin)?.cost) pinnedRecipe = pin;
         } catch { /* Storage is optional. */ }
         checkRecipeUnlocks(true);
         const startTile = getTile(player.x, player.y);
@@ -4245,7 +4362,8 @@
         player.pendingAction = null;
       }
 
-      function applySharedEdits(edits) {
+      let lastFlows='';
+      function applySharedEdits(edits,flows,joining) {
         let changed = false;
         for (const edit of edits) {
           const key = tileKey(edit.x, edit.y);
@@ -4264,10 +4382,13 @@
               performance.now() + edit.prop.depletedUntil - Date.now() : 0
           } : null;
           delve.shape(tile,naturalSurface);
+          TinymistBuckets.spring(tile);
           changed = true;
         }
-        if (changed) {
-          rebuildFlooding();
+        const state=JSON.stringify(flows);
+        if (changed || state!==lastFlows) {
+          currents.apply(flows,!joining);
+          lastFlows=state;
           if (gameReady) revealAround(player.x,player.y,REVEAL_RADIUS);
         }
       }
@@ -4317,7 +4438,7 @@
       function sheetState() {
         if (!selectedTile) return '';
         const {x, y} = selectedTile, entity = getEntityAt(x, y);
-        return JSON.stringify([x, y, passageKind(selectedTile), sharedEdits.get(tileKey(x, y)), entity?.id, entity?.kind, entity?.hp, entity?.murder, entity?.aggro,
+        return JSON.stringify([x, y, passageKind(selectedTile), sharedEdits.get(tileKey(x, y)),selectedTile.liquid,entity?.id, entity?.kind, entity?.hp, entity?.murder, entity?.aggro,
           [...nearbyPlayers.values()].filter(peer => peer.x === x && peer.y === y).map(peer => peer.id),
           getLootBagAt(x, y)?.id, player.x, player.y, player.resources, player.items,
           getPlayerToolTier(), (selectedTile.prop?.depletedUntil || 0) > performance.now()]);
@@ -4328,6 +4449,11 @@
         const own = snapshot.player;
         const inBattle = snapshot.battle && snapshot.battle.id !== dismissedBattle;
         const oldX = player.x, oldY = player.y, oldHp = player.hp;
+        if (action==='scoop' || action==='pour' || action==='quarry') {
+          const hot=(own.items.lava_bucket || 0)>(player.items.lava_bucket || 0);
+          const rare=(own.resources.obsidian || 0)>(player.resources.obsidian || 0);
+          afterBucket(action,action==='scoop' ? (hot ? 'lava' : 'water') : (rare ? 'obsidian' : 'stone'));
+        }
         if (action === 'cave_mine') {
           const id = TinymistCaves.vein(args.x, args.y);
           const gain = own.resources[id] - (player.resources[id] || 0);
@@ -4348,7 +4474,7 @@
           notifyCraft(rec);
         }
         Object.assign(player, own);
-        applySharedEdits(snapshot.edits);
+        applySharedEdits(snapshot.edits,snapshot.fluids || [],action==='join');
         syncNearby(snapshot.players, snapshot.previewPlayers || [], action === 'join');
         syncMobs(snapshot.mobs || [], !!own.murder, action === 'join');
         // Actors across a cut can be seen but aren't within combat/trade range.
