@@ -29,3 +29,17 @@ test('a remote sprite traverses every received tile and keeps its place across i
   receive(0, 0, []);
   assert.deepEqual([actor.renderX, actor.renderY], [0, 0]);
 });
+
+test('a remote traveler crosses the south slope one physical block at a time', () => {
+  const localY = y => y>=2000000 ? y-3000000 : y;
+  const height = (x,y) => y===12 ? -2 : -3;
+  const actor = { x:0, y:12 };
+  js.syncPeerMotion(actor, actor);
+  const trail = [[1000,0,12,0,3000013],[1200,0,3000013,0,12]];
+  js.syncPeerMotion(actor, { x:0,y:12,steps:trail }, false, 200);
+  for (const [y,h] of [[12.5,-2.5],[13,-3],[12.5,-2.5],[12,-2]]) {
+    js.advancePeerMotion(actor,.1,height,localY);
+    assert.equal(localY(actor.renderY),y);
+    assert.equal(actor.renderElev,h);
+  }
+});

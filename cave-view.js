@@ -123,38 +123,88 @@ const TinymistCaveView = (() => {
     }
   }
 
-  function passage(c, up, arch, time) {
-    const hue=up ? '#9ef7c8' : '#f4c96b';
-    if (arch) {
-      shape(c,'#47505b',[-22,11,-19,-6,-10,-16,3,-19,15,-11,21,10,9,15,-13,15],ink,2);
-      shape(c,'#8e9897',[-19,-6,-10,-16,3,-19,15,-11,2,-13,-8,-10,-13,-3]);
-      shape(c,ink,[-14,10,-10,-4,-5,-9,4,-10,11,-4,15,12,1,16]);
-      shape(c,null,[-16,4,-12,7,-14,12],ink,1.5);
-    }
-    oval(c,0,7,18,8,'#20252f'); oval(c,0,7,16,7,ink);
-    for (let i=0;i<4;i++) {
-      const w=12-i*2;
-      shape(c,i%2 ? '#6d7172' : '#939a94',[-w,i*3,w,i*3,w-1,i*3+2,-w+1,i*3+2]);
-    }
-    if (up) {
-      for (const x of [-7,7]) {
-        shape(c,null,[x,-16,x-2,9],ink,4.7);
-        shape(c,null,[x,-16,x-2,9],'#daa36a',2.2);
-      }
-      for (let y=-13;y<9;y+=6) shape(c,null,[-7-y*.08,y,6-y*.08,y],'#ffe19f',2.1);
-    }
-    const sign=up ? -1 : 1;
-    halo(c,14,-10,16,hue);
-    c.translate(14,-10+1.5*Math.sin(time*2.7));
-    const arrow=[-5,-2*sign,0,3*sign,5,-2*sign];
-    shape(c,null,arrow,ink,6);
-    shape(c,null,arrow,hue,3);
+  function ore(c, left, top, time, vein, depleted) {
+    c.save(); c.translate(left+24,top+22); c.lineCap='round'; c.lineJoin='round';
+    if (vein) crystals(c,vein,depleted,time);
+    c.restore();
   }
 
-  function marker(c, left, top, kind, time, vein, depleted) {
-    c.save(); c.translate(left+24,top+22); c.lineCap='round'; c.lineJoin='round';
-    if (kind) passage(c,kind==='up',kind==='mouth',time);
-    else if (vein) crystals(c,vein,depleted,time);
+  // A cut exposes the same stone as the next floor, with a thin cap of soil above it.
+  function face(c, x, y, width, height, depth) {
+    if (width <= 0 || height <= 0) return;
+    const p = depth ? basalt : slate;
+    c.save(); c.translate(x,y);
+    c.fillStyle=p.rock; c.fillRect(-.5,-.5,width+1,height+1);
+    c.beginPath(); c.rect(0,0,width,height); c.clip();
+    c.lineJoin='round'; c.lineCap='round';
+    const rows=Math.max(1,Math.round(height/11));
+    const h=height/rows;
+    for (let row=0; row<rows; row++) {
+      const soil=!depth && row===0;
+      const base=soil ? '#604f42' : p.face;
+      const rim=soil ? '#86705a' : p.ridge;
+      const seam=width*(.23+Math.abs(x*13+y+row*27)%50/100);
+      c.save(); c.translate(0,row*h);
+      shape(c,base,[0,0,width,0,width,h-2,seam+3,h-1,0,h-2]);
+      shape(c,rim,[0,0,width,0,width,1,seam+6,3,seam-6,1,0,2]);
+      shape(c,null,[seam-4,0,seam+1,h*.46,seam-1,h*.64,seam+3,h],p.rock,1.6);
+      shape(c,p.rock,[seam+1,h*.46,seam+11,h*.52,seam+4,h*.58]);
+      c.restore();
+    }
+    c.fillStyle='#090b0d66'; c.fillRect(0,0,width,Math.min(height/3,4));
+    c.strokeStyle=ink; c.lineWidth=1.6; c.strokeRect(0,0,width,height);
+    c.restore();
+  }
+
+  // Each walkable block has one worn tread. The uphill lip catches the light,
+  // while chips at either side expose more of the rock as the path descends.
+  function slope(c, t, left, top, time=0, grid=false) {
+    const {dx,dy,i} = t.slope;
+    const p=t.caveDepth ? basalt : slate;
+    const stone=t.caveDepth ? ['#6c6163','#674c50'] : ['#827b69','#626d69','#485c60'];
+    const s=t.detailSeed ?? .43;
+    c.save(); c.translate(left+24,top+22);
+    c.rotate(Math.atan2(-dx,dy));
+    if (dx) c.scale(44/48,48/44);
+    c.translate(-24,-22); c.lineJoin='round'; c.lineCap='round';
+    if (i%2===0) { c.translate(48,0); c.scale(-1,1); }
+    c.fillStyle=stone[i-1] || p.floor;
+    c.fillRect(-.5,-.5,49,45);
+    const wash=c.createLinearGradient(0,0,0,44);
+    wash.addColorStop(0,'#090b0d77');
+    wash.addColorStop(.3,'#090b0d25');
+    wash.addColorStop(.8,'#090b0d00');
+    wash.addColorStop(1,'#ffe7bc2e');
+    c.fillStyle=wash; c.fillRect(0,0,48,44);
+    const k=14+10*s;
+    shape(c,null,[0,0,12,1,k+3,4,36,1,48,0],ink,2);
+    shape(c,null,[12,1,18,7,16,12,21,17],'#090b0d73',1.2);
+    shape(c,null,[16,12,10,14],'#090b0d73',1);
+    shape(c,'#090b0d55',[27,k+2,37,k-1,38,k+2,32,k+3]);
+    shape(c,'#ffeac35e',[29,k+1,36,k-2,37,k+1]);
+    shape(c,'#090b0d61',[15,30,17,28,22,32,14,33]);
+    shape(c,'#ffeac35e',[15,30,17,28,20,30]);
+    shape(c,null,[3,41,14,40,k+4,42,37,39,45,41],'#f4e3bf77',2);
+    shape(c,p.rock,[0,0,6,0,9,9,6,14,10,k+2,5,33,7,44,0,44],ink,1.5);
+    shape(c,p.ridge,[0,1,5,1,7,9,2,6]);
+    shape(c,p.face,[0,16,6,15,9,k+2,4,31,0,29]);
+    shape(c,p.ridge,[0,16,6,15,7,19,3,18,0,22]);
+    shape(c,p.rock,[48,0,43,0,38,10,43,17,40,k+8,44,32,41,44,48,44],ink,1.5);
+    shape(c,p.ridge,[47,2,43,3,39,10,44,9]);
+    shape(c,p.face,[48,20,43,22,42,k+8,46,31,48,27]);
+    // Small seams of luminous lichen flank the route without resembling mineable veins.
+    const y=18+11*s;
+    halo(c,7,y,10+i+Math.sin(time*2+i),p.glow);
+    shape(c,null,[4,y+1,6,y-2,9,y-1],p.glow,2);
+    oval(c,5,y+5,1.4,1,p.glow);
+    oval(c,10,y+2,1,.85,p.dust);
+    if (i>1) {
+      halo(c,42,12,9,p.glow);
+      oval(c,40,12,2,1.3,p.glow); oval(c,44,10,1,1,p.dust);
+    }
+    if (grid) {
+      c.strokeStyle='#e2e8e41c'; c.lineWidth=1; c.strokeRect(.5,.5,47,43);
+    }
     c.restore();
   }
 
@@ -170,6 +220,7 @@ const TinymistCaveView = (() => {
     c.lineJoin='round'; c.lineCap='round';
     c.fillStyle='#10151a'; c.fillRect(0,0,330,150);
     const cells=[];
+    let here=null;
     for (let dy=-7;dy<=7;dy++) for (let dx=-16;dx<=16;dx++) {
       const t=lookup(player.x+dx, player.y+dy);
       if (!t?.discovered || !t.caveDepth || t.rock) continue;
@@ -180,6 +231,7 @@ const TinymistCaveView = (() => {
     }
     for (const {t,x,y} of cells) {
       const kind=passage(t);
+      if (x===165 && y===75) here=kind;
       c.save(); c.translate(x,y);
       if (bagAt(t.x,t.y)) shape(c,'#f4c96b',[-4,-3,4,-3,4,4,-4,4],ink,1);
       else if (kind) {
@@ -189,9 +241,14 @@ const TinymistCaveView = (() => {
       else if (t.vein && !(t.prop?.depletedUntil>performance.now())) shape(c,minerals[t.vein][2],[0,-3,3,0,0,3,-3,0],ink,1);
       c.restore();
     }
+    // Keep an ascent or descent underfoot visible beneath the player's dot.
     oval(c,165,75,6,6,ink);
-    oval(c,165,75,4,4,'#fff9e0');
+    if (here) {
+      const sign=here==='up' ? -1 : 1;
+      oval(c,165,75,5,5,sign<0 ? '#9ef7c8' : '#f4c96b');
+      shape(c,null,[162.5,75-sign,165,75+1.5*sign,167.5,75-sign],ink,1.8);
+    } else oval(c,165,75,4,4,'#fff9e0');
     return canvas;
   }
-  return { ground, marker, chart };
+  return { ground, slope, face, ore, chart };
 })();

@@ -12,8 +12,8 @@ begin
  if tinymist.mob_level_at(11,3000000)<>3 or tinymist.mob_level_at(11,6000000)<>6
     or tinymist.mob_level_at(0,2999971)<>tinymist.mob_level_at(0,-29)+2
     or tinymist.mob_level_at(-1000000,5000000)<>20 then raise exception 'Wrong level scaling'; end if;
- if exists(select from (values (11,0),(11,3000000),(0,3000010),(13,3000000),(-66,-15),(-66,2999985),
-      (12,3000012),(12,6000012),(14,2999997),(0,4999999)) cell(x,y)
+ if exists(select from (values (11,0),(12,0),(13,0),(14,3000000),(0,3000013),(13,3000000),
+      (12,3000012),(13,3000012),(14,6000012),(14,2999997),(0,4999999)) cell(x,y)
       where tinymist.hunt_spawn_open(x,y) or tinymist.mob_can_roam_to(x,y,1)) then
    raise exception 'Hunter can occupy a landing, vein, wall or invalid floor'; end if;
 
@@ -35,17 +35,17 @@ begin
  if not blocked then raise exception 'Diagonal attack through rock'; end if;
  delete from tinymist.hunts where (x,y)=(11,3000010);
 
- -- A player can break through directly over an existing patrol before
+ -- A player can break through beside an existing patrol before
  -- anyone below gets another movement tick. Entry must still be usable.
  insert into tinymist.hunts(region_x,region_y,x,y,species,level,hp,max_hp)
    values(2,428570,14,2999996,4,3,15,15);
- insert into tinymist.tiles(x,y,base,dug) values(14,-4,6,5);
+ insert into tinymist.tiles(x,y,base,dug) values(13,-4,1,3);
  update tinymist.players set x=13,y=-4 where id=uid returning * into p;
- p:=tinymist.cave_action(p,'cave_down',14,-4);
+ p:=tinymist.walk_step(p,1,0);
  if (p.x,p.y)<>(14,2999996) or tinymist.mob_at(14,2999996)
     or not exists(select from tinymist.hunts where (x,y)=(14,2999996) and respawn_pending)
     then raise exception 'Hunter blocked the new shaft'; end if;
- delete from tinymist.tiles where (x,y)=(14,-4);
+ delete from tinymist.tiles where (x,y)=(13,-4);
 
  -- A bend around rock and a straight deep tunnel both cross a region
  -- boundary. The original hunter must still own the fight and respawn.
@@ -126,7 +126,7 @@ begin
  end loop;
  select * into strict entry from tinymist.players where name='Cave hunt';
  delete from tinymist.encounters where player_id=entry.id;
- update tinymist.players set x=12,y=6000012 where id=entry.id returning * into entry;
+ update tinymist.players set x=14,y=6000012 where id=entry.id returning * into entry;
  perform tinymist.tick_mob_aggro(entry);
  if exists(select from tinymist.hunts where aggro_target=entry.id)
    then raise exception 'No safe landing on stairs'; end if;

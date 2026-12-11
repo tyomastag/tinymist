@@ -26,7 +26,7 @@ function syncPeerMotion(actor, peer, reset = false, stepDuration) {
   actor.motionStamp = latest?.[0] || 0;
 }
 
-function advancePeerMotion(actor, dt, elevationAt) {
+function advancePeerMotion(actor, dt, elevationAt, localY = y => y) {
   const queue = actor.motionQueue;
   if (!queue.length) {
     actor.renderElev = elevationAt(actor.renderX, actor.renderY);
@@ -38,7 +38,8 @@ function advancePeerMotion(actor, dt, elevationAt) {
     const step = queue[0];
     const t = Math.min(1, actor.motionElapsed / step.duration);
     actor.renderX = step.fromX + (step.x - step.fromX) * t;
-    actor.renderY = step.fromY + (step.y - step.fromY) * t;
+    // Change the storage band only after interpolating in physical coordinates.
+    actor.renderY = step.y + (localY(step.fromY) - localY(step.y)) * (1 - t);
     actor.renderElev = elevationAt(step.fromX, step.fromY) * (1 - t) + elevationAt(step.x, step.y) * t;
     if (t < 1) return;
     actor.motionElapsed -= step.duration;

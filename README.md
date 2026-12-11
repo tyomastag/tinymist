@@ -30,13 +30,15 @@ Look for sparkling chests beyond the roads. Choose **Track** on the board to app
 
 For a mining start, open **Craft → Tools** and make a Stone Pickaxe with your starting wood and stone. Choose **Dig** beyond the protected approaches, then select another nearby tile, pick a material and choose **Place**. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
 
-Tap a tile to inspect it. Double-tap it, select **Fly here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
+Open the **Atlas** to see explored terrain, water and cave slopes. The 32 biomes follow the local climate and elevation. Water lies at H0 and the highest natural summits reach H9. Head north from Duskwatch past (0, -9) to climb onto the snowy ridge at (0, -12). You can climb or drop one block per step. Look for a gentler route around a cliff or cut steps into it.
+
+Tap a tile to inspect it. Double-tap it, select **Walk here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
 
 ## Below the mist
 
-Open **Caves** and select **Approach** beside a discovered entrance. The east road leads to (11, 0) and the south road to (0, 10). Choose **Descend** from the edge. More entrances, chambers, winding passages and dead ends appear as you explore the world. The tunnels at a given location are the same for everyone.
+Walk south through (0, 10) or follow the east road to (12, 0) and turn north at the fork. Keep walking downhill from H1 to H0, H-1, H-2 and into the Glowstone Hollows at H-3. The ground above fades as you descend. Turn around to walk back up. Open **Caves** and select **Walk** to follow a discovered route automatically. The same seed shapes the slopes, chambers and winding tunnels for everyone.
 
-To open your own shaft, inspect dry ground marked **Hollow below**. Clear any obstruction and dig five natural layers with a Stone Pickaxe or better. Filling or flooding the shaft closes it. Underground, follow the passages and mine glowing veins. Solid walls cannot be dug through.
+To make your own staircase, inspect dry ground marked **Hollow nearby**. Dig the adjacent block one level below your feet, step onto it and repeat. On untouched ground, start at (0, 8) and dig west to H0, H-1 and H-2. Step west once more to reach the tunnel at (-4, 8). Flooding the cut or covering it with a block closes the opening. Mine the glowing veins underground. Solid cave walls cannot be excavated.
 
 | Floor | Hunter levels above the surface, capped at 20 | Extra loot per kill | Yield per vein |
 | --- | --- | --- | --- |
@@ -45,7 +47,7 @@ To open your own shaft, inspect dry ground marked **Hollow below**. Clear any ob
 
 Tap **Depth 1** or **Depth 2** for a map of explored passages, nearby veins and hunters. Use **Hide roof** to hide the faint outline of the layer above. Veins yield 6 XP and refill after three minutes. In the shared world, all players see the same depleted vein.
 
-Follow amber arrows down and mint arrows up. The first stairs to the Cinderdeep are at (12, 12). Standing on a cave landing keeps hunters from ambushing you. Choose **Climb up** to go back one floor, or **Rope up** outside combat to return to the surface for free. The rope also works if you dig yourself into a pit. If there's no safe landing, you return to Duskwatch. If you fall in combat, the compass shows your bag's floor and coordinates.
+In the Hollows, walk east from (11, 12) to reach the Cinderdeep at H-6. Hunters cannot ambush you on the slope or its landing. If your path is blocked, open the depth guide and choose **Rope up** outside combat. The rope also works in a pit. If there is no safe ledge, you return to Duskwatch. If you fall in combat, the compass shows your bag's floor and coordinates.
 
 ## The shared world
 

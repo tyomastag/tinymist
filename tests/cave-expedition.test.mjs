@@ -5,45 +5,130 @@ import { runInNewContext } from 'node:vm';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const game = read('dark_fantasy_vector_rpg_mmo.html');
-const rules = ['village.js','cave-map.js','cave-expedition.js','mob-pursuit.js','mob-rewards.js','hunt-board.js']
+const rules = ['village.js','cave-map.js','block-slopes.js','cave-expedition.js','terrain-window.js','mob-pursuit.js','mob-rewards.js','hunt-board.js']
   .map(read).join('\n');
-const { delve, pursuit, preview } = runInNewContext(rules +
-  '\n({delve: TinymistDelve, pursuit: TinymistMob.pursuit, preview: TinymistHunts.previewText})');
+const { delve, pursuit, preview, view } = runInNewContext(rules +
+  '\n({delve: TinymistDelve, view:TinymistWindow, pursuit: TinymistMob.pursuit, preview: TinymistHunts.previewText})');
 const { stride } = delve;
 
 function world() {
   const tiles = new Map();
   return function getTile(x,y) {
     const key = x + ',' + y;
-    if (!tiles.has(key)) tiles.set(key, delve.depth(y) ? delve.tile(x,y,.5) :
-      {x,y,elev:1,biome:{},discovered:true});
+    if (!tiles.has(key)) {
+      const t=delve.depth(y) ? delve.tile(x,y,.5) : {x,y,elev:1,biome:{},discovered:true};
+      tiles.set(key,delve.shape(t,()=>({elev:1})));
+    }
     return tiles.get(key);
   };
 }
 
-test('openings require an actual tunnel and a dry, unfilled column. Ladders track the live surface', () => {
-  const get = world();
-  const t = get(11,0), below = get(11,stride);
-  assert.equal(delve.entrance(t), true);
-  assert.equal(delve.landing(below,get), true);
-  const shaft = get(12,0);
-  shaft.elev = -3;
-  shaft.terrain = {baseElev:1, dug:4, placed:[]};
-  assert.equal(delve.entrance(shaft), false);
-  shaft.elev--;
-  shaft.terrain.dug++;
-  assert.equal(delve.landing(get(12,stride),get), true);
-  shaft.terrain.placed.push('earth');
-  assert.equal(delve.landing(get(12,stride),get), false);
-  shaft.terrain.placed.pop();
-  shaft.flooded = true;
-  assert.equal(delve.entrance(shaft), false);
-  shaft.flooded = false;
-  shaft.prop = { type: 'barrier', playerBuilt:true };
-  assert.equal(delve.entrance(shaft), false);
-  assert.equal(delve.entrance({...shaft, prop:null, x:0}), false);
-  assert.equal(delve.entrance({...shaft, prop:null, x:7, y:3}), false);
-  assert.equal(delve.entrance({...shaft, prop:null, x:11, y:2}), false);
+function navigation(getTile) {
+  const sources = ['isWalkable','canStep','walkingStep','findPath8'].map(name => {
+    const index = game.indexOf('function '+name+'(');
+    return game.slice(index,game.indexOf('\n      }',index))+'\n}';
+  });
+  const DIRS_8 = [-1,0,1].flatMap(dx=>[-1,0,1].map(dy=>({dx,dy,cost:Math.hypot(dx,dy)}))).filter(d=>d.cost);
+  return runInNewContext(rules+'\n'+sources.join('\n')+'\n({step:walkingStep,path:findPath8})',
+    {getTile,delve,DIRS_8,localY:delve.localY,isTileWater:t=>t.flooded,getMobAt:()=>null,getShadowAt:()=>null,
+      tileKey:(x,y)=>x+','+y});
+}
+
+test('normal movement and pathfinding traverse each block, reversing without a portal action',()=>{
+  for (const [x,y,dx,dy,heights] of [[10,0,1,0,[1,0,-1,-2,-3]],[0,9,0,1,[1,0,-1,-2,-3]],
+                                   [11,stride+12,1,0,[-3,-4,-5,-6]]]) {
+    const get=world(), {step,path}=navigation(get);
+    const start=get(x,y);
+    start.discovered=true;
+    delve.survey(get(x+dx,y+dy),get,t=>t.discovered=true);
+    let at=start;
+    for (let i=0;i<heights.length;i++) {
+      if (i) at=step(at,dx,dy);
+      assert.equal(at.x,x+i*dx);
+      assert.equal(delve.localY(at.y),delve.localY(y)+i*dy);
+      assert.equal(at.elev,heights[i]);
+    }
+    assert.equal(delve.depth(at.y),delve.depth(y)+1);
+    assert.ok(delve.landing(at,get));
+    assert.deepEqual(Array.from(path(x,y,at.x,at.y),p=>get(p.x,p.y).elev),heights.slice(1));
+    for (let i=1;i<heights.length;i++) at=step(at,-dx,-dy);
+    assert.equal(at,start);
+  }
+});
+
+test('the east road bends around an old trench and preserves its depth',()=>{
+  const get=world(), {path,step}=navigation(get);
+  const trench=get(13,0);
+  Object.assign(trench,{elev:-1,terrain:{baseElev:1,dug:2,placed:[]}});
+  delve.shape(trench,()=>({elev:1}));
+  const start=get(11,0), fork=get(12,0);
+  delve.survey(start,get,t=>t.discovered=true);
+  const bottom=delve.openings(start,get);
+  assert.equal(bottom.length,1);
+  assert.equal(bottom[0],get(12,stride-2));
+  assert.deepEqual(Array.from(path(10,0,12,stride-2),p=>[p.x,p.y]),[[11,0],[12,0],[12,-1],[12,stride-2]]);
+  assert.equal(step(bottom[0],0,1),get(12,-1));
+  assert.equal(step(get(12,-1),0,1),fork);
+  assert.equal(delve.lip(get(12,-1),get),get(10,0));
+  assert.equal(step(fork,1,0),trench);
+  assert.equal(trench.elev,-1);
+});
+
+test('a hand-cut staircase exposes an adjacent tunnel. Sealing the cut removes it from the route',()=>{
+  const get=world(), {step,path}=navigation(get);
+  const stair=[get(0,8),get(-1,8),get(-2,8),get(-3,8)];
+  // Only the road reaches the upper end of this staircase.
+  get(-1,7).elev=get(-1,9).elev=2;
+  stair.slice(1).forEach((t,i)=>{
+    t.elev=-i || 0;
+    t.terrain={baseElev:2,dug:i+2,placed:[]};
+  });
+  const cut=stair[3];
+  delve.survey(cut,get,t=>t.discovered=true);
+  const end=get(-4,stride+8);
+  assert.equal(step(cut,-1,0),end);
+  assert.equal(step(end,1,0),cut);
+  assert.equal(delve.lip(cut,get),stair[0]);
+  assert.deepEqual(Array.from(path(end.x,end.y,0,8),p=>get(p.x,p.y).elev),[-2,-1,0,1]);
+  const frame=view.frame({player:{x:-4,y:stride+8,renderX:-4,renderY:8},lookup:get,roof:true,
+    level:1,x0:-5,x1:2,y0:7,y1:9});
+  for (const t of [...stair,end]) assert.ok(frame.solid.has(t));
+  for (const status of [{flooded:true},{prop:{type:'barrier'}},{terrain:{dug:4,placed:['earth']}}]) {
+    const blocked={...cut,...status};
+    assert.equal(delve.cut(blocked),false);
+    assert.equal(step(blocked,-1,0),null);
+  }
+  assert.equal(delve.cut({...cut,x:0}),false);
+  assert.equal(step({...cut,elev:-1},-1,0),null);
+  const extension=get(-4,8);
+  Object.assign(extension,{elev:-2,terrain:{baseElev:2,dug:4,placed:[]}});
+  assert.equal(step(cut,-1,0),extension);
+  assert.notEqual(step(end,1,0),cut);
+  assert.ok(!delve.exits(end,get).includes(cut));
+});
+
+test('a previously explored deep slope stays below intact ground',()=>{
+  const get=world();
+  delve.survey(get(12,stride+12),get,t=>t.discovered=true);
+  const frame=view.frame({player:{x:12,y:12,renderX:12,renderY:12},lookup:get,roof:true,
+    level:0,x0:10,x1:16,y0:10,y1:14});
+  assert.ok(frame.items.every(({t})=>!t.caveDepth));
+});
+
+test('the automatic cutaway preserves height edits and exposes the lower floor before crossing',()=>{
+  const get=world(),t=get(13,0);
+  delve.survey(t,get,n=>n.discovered=true);
+  const frame=view.frame({player:{x:13,y:0,renderX:13,renderY:0},lookup:get,roof:true,
+    level:view.depthAt(t),x0:10,x1:16,y0:-1,y1:1});
+  assert.ok(frame.solid.has(t));
+  assert.ok(frame.solid.has(get(14,stride)));
+  const upper=frame.items.find(({t})=>t===get(16,0));
+  assert.ok(upper.alpha>0 && upper.alpha<.5);
+  const edited={...t,elev:3,terrain:{baseElev:1,dug:0,placed:['stone','stone']}};
+  delve.shape(edited,()=>({elev:1}));
+  assert.equal(edited.elev,3);
+  assert.equal(edited.slope,null);
+  assert.equal(delve.shape({...get(13,stride),elev:1},()=>({elev:1})).elev,-3);
 });
 
 test('lantern light, hunters, and stepping follow open tiles and stay on one floor', () => {
