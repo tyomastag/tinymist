@@ -39,7 +39,7 @@ const TinymistWindow = (() => {
   function wallAt(walls, x, y) {
     return walls.find(w=>Math.abs(x-w.x)<w.halfWidth && y>=w.top && y<w.bottom)?.t;
   }
-  function frame({player,level,x0,x1,y0,y1,lookup,roof}) {
+  function frame({player,level,x0,x1,y0,y1,lookup,roof,crossRange}) {
     const { stride, localY, length, cut, openings, inPit, stairway } = TinymistDelve;
     const layers=[[],[],[]], rims=[], holes=new Map(), caps=new Map();
     const seen=new Set(), hero=lookup(player.x,player.y);
@@ -84,14 +84,39 @@ const TinymistWindow = (() => {
       }
     }
 
+    // At fixed sum = x + sy, screen x is proportional to sum - 2*sy.
+    // Walk the diagonals back to front, breaking ties by ascending local y
+    // just as a stable sort of the old row scan did. The caller pads both
+    // horizontal edges for tall props and the light around cave entrances.
+    const min=crossRange?.min ?? x0-y1, max=crossRange?.max ?? x1-y0;
     for (let d=0;d<=2;d++) {
       if (d>level+1.01 && d>(hero.caveDepth||0)+1) break;
-      for (let sy=y0;sy<=y1;sy++) for (let x=x0;x<=x1;x++) {
-        const t=lookup(x,sy+stride*d);
-        if (!t?.discovered) continue;
-        layers[d].push(t);
-        if (t.slope || cut(t)) expose(t);
+      const entrances=[];
+      let edgePit=false;
+      for (let sum=x0+y0;sum<=x1+y1;sum++) {
+        const from=Math.max(y0,sum-x1,Math.ceil((sum-max)/2));
+        const to=Math.min(y1,sum-x0,Math.floor((sum-min)/2));
+        for (let sy=from;sy<=to;sy++) {
+          const x=sum-sy, t=lookup(x,sy+stride*d);
+          if (!t) continue;
+          if (!d && crossRange && (x-sy===min || x-sy===max) && inPit(t)) edgePit=true;
+          if (!t.discovered) continue;
+          layers[d].push(t);
+          if (t.slope || cut(t)) entrances.push(t);
+        }
       }
+      // Hand-dug stairs can be longer than the padding. If a trench crosses
+      // the edge, find its lower end without drawing the offscreen columns.
+      if (edgePit) {
+        for (let sy=y0;sy<=y1;sy++) for (let x=x0;x<=x1;x++) {
+          if (x-sy>=min && x-sy<=max) continue;
+          const t=lookup(x,sy);
+          if (t?.discovered && cut(t)) entrances.push(t);
+        }
+      }
+      // The first tread encountered controls a slope's fade during descent.
+      entrances.sort((a,b)=>a.y-b.y || a.x-b.x);
+      for (const t of entrances) expose(t);
     }
     const items=[], solid=new Set(), pickable=new Set();
     function add(t,alpha) {
@@ -105,7 +130,6 @@ const TinymistWindow = (() => {
     for (let d=0;d<layers.length;d++) {
       const fade=ease(level-d);
       const fill=1-fade*(roof ? .85 : 1);
-      layers[d].sort((a,b)=>(a.x+a.y)-(b.x+b.y));
       for (const t of layers[d]) {
         const cap=caps.get(t);
         // Raised foreground columns must not hide a dug step or intercept

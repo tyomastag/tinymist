@@ -39,7 +39,7 @@
   box-shadow: 0 2px 0 var(--ink);
   color: var(--text-main);
 }
-.item-art { display: grid; place-items: center; filter: saturate(.62); }
+.item-art { display: grid; place-items: center; filter: saturate(.17); }
 .item-art svg { display: block; max-width: 100%; }
 .item-icon-box.item-empty { box-shadow: inset 0 0 0 1px var(--border); }
 button.item-icon-box { cursor: pointer; transition: transform .1s ease; }
@@ -108,3 +108,5 @@ button.item-icon-box:focus-visible { outline: 2px solid var(--accent-blue); outl
 @media (prefers-reduced-motion: reduce) {
   button.item-icon-box { transition: none; }
 }
+.tinymist-portrait { filter: saturate(.15); }
+.cave-chart, .cave-key { filter: saturate(.4); }

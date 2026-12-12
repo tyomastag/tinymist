@@ -1,11 +1,9 @@
 // Hand-drawn terrain, projected in tile-local pixels. The two strata use different stone and light.
 const TinymistCaveView = (() => {
   const ink = '#090b0d';
-  const slate = { floor:'#4b4b50', light:'#69686c', crack:'#43414c', rock:'#26212f',
-    face:'#43404e', ridge:'#5e5e6b', edge:'#91909a', moss:'#99a747', glow:'#69dbca', dust:'#d7fff0' };
-  const basalt = { floor:'#513838', light:'#795344', crack:'#4a2d32', rock:'#301e27',
-    face:'#57383a', ridge:'#80524b', edge:'#b88264', moss:'#cd762e', glow:'#ff9843', dust:'#ffedab' };
-  const pen='#241d24';
+  const slate={floor:'#505559',rock:'#1e2326',face:'#313537',ridge:'#606568',edge:'#969b99',moss:'#7d8b63',glow:'#9bc1bb'};
+  const basalt={floor:'#494444',rock:'#201d20',face:'#312e31',ridge:'#605857',edge:'#a19a91',moss:'#856957',glow:'#d6a674'};
+  const pen='#101214';
   const paths=new Map();
   function paint(c,d,fill,edge,width=1) {
     let path=paths.get(d);
@@ -74,87 +72,28 @@ const TinymistCaveView = (() => {
     c.restore();
   }
 
-  // Let neighboring outcrops overlap. Only the accessible side of a wall
-  // has a defined lower edge, so the backs fall away into the dark.
+  // One split slab per wall tile. The flat passages stay clear for ore.
   function outcrop(c,t,p,s) {
-    if (s*17%1<.5) { c.translate(48,0); c.scale(-1,1); }
-    paint(c,'M-1 9L6 0L15 1L26-2L38 2L46 0L49 7L52 29L45 40L28 45L17 43L3 45L-2 37Z',p.rock,pen,1.1);
-    if (s<.37) {
-      paint(c,'M-2 11L7 1L18 3L25 1L33 8L33 25L21 33L5 30L0 22Z',p.face,pen,1.1);
-      paint(c,'M-2 11L7 1L18 3L25 1L33 8L22 14L18 13L16 16L4 17Z',p.ridge,pen,.8);
-      paint(c,'M0 10L8 2L15 4L8 5L5 10L4 8ZM18 13L25 11L31 8L22 13Z',p.edge);
-      paint(c,'M5 17L9 21L11 29L5 29L1 23L0 14ZM20 16L25 14L25 19L28 20L26 28L21 31Z',p.rock);
-      paint(c,'M17 3L14 10L17 13L16 16L19 24L16 29M14 10L8 11M5 13L7 12M21 7L24 6',null,pen,.75);
-      paint(c,'M27 21L37 10L46 9L50 16L49 30L43 38L29 37L24 30Z',p.face,pen);
-      paint(c,'M27 21L37 10L46 9L50 16L43 20L39 18L36 22Z',p.ridge,pen,.8);
-      paint(c,'M32 17L38 11L45 10L38 13ZM29 23L35 24L30 26Z',p.edge);
-      paint(c,'M38 20L42 25L40 33M43 24L47 22M22 37L28 36',null,pen,.85);
-    } else if (s<.68) {
-      paint(c,'M1 22L16 14L48 15L50 31L38 37L24 34L14 39L-2 32Z',p.face,pen);
-      paint(c,'M0 26L12 31L24 24L42 26L49 21L48 31L39 36L25 33L14 37L1 32Z',p.rock);
-      paint(c,'M-1 6L14 3L17 4L35 0L45 4L49 13L47 21L37 25L21 24L17 27L4 24L-1 18Z',p.face,pen);
-      paint(c,'M-1 6L14 3L17 4L35 0L45 4L49 13L35 15L32 14L21 16L10 12L4 13Z',p.ridge,pen,.9);
-      paint(c,'M0 7L15 4L11 7L2 8ZM18 14L26 13L37 11L39 13L28 14L21 15Z',p.edge);
-      paint(c,'M11 13L15 20L13 24L6 24L1 19L12 21ZM31 15L37 18L47 15L46 21L36 21L35 24Z',p.rock);
-      paint(c,'M31 2L25 9L28 11L22 16L21 23L16 26L14 33M25 9L18 8M35 14L34 18M6 17L8 18M42 8L43 10',null,pen,.8);
+    c.fillStyle=p.rock; c.fillRect(-1,-1,50,46);
+    if (s<.5) { c.translate(48,0); c.scale(-1,1); }
+    paint(c,'M-1 14L9 2L22 4L32 0L45 4L50 17L45 34L34 40L14 38L0 33Z',p.face,pen);
+    if (s*5%1<.52) {
+      paint(c,'M-1 14L9 2L22 4L32 0L45 4L50 17L37 19L32 23L13 19L4 22Z',p.ridge,pen);
+      paint(c,'M2 14L10 3L22 5L12 6ZM23 4L32 1L41 4L32 3Z',p.edge);
+      paint(c,'M21 4L28 12L24 15L27 22L26 27M27 12L35 11',null,pen,1.1);
     } else {
-      paint(c,'M1 13L13 1L26 5L34 0L46 4L51 18L44 33L28 35L16 40L4 37L-2 24Z',p.face,pen);
-      paint(c,'M1 13L13 1L26 5L30 12L24 22L10 18L5 19Z',p.ridge,pen);
-      paint(c,'M27 6L34 0L46 4L50 15L40 16L38 15L33 19L30 12Z',p.ridge,pen);
-      paint(c,'M4 13L13 2L23 5L13 6L14 8ZM29 6L35 2L42 4L34 4ZM12 17L21 18L28 14L24 21Z',p.edge);
-      paint(c,'M24 23L30 13L32 19L29 26L33 33L24 35L21 38L22 30ZM1 27L6 25L10 29L18 31L17 38L6 36Z',p.rock);
-      paint(c,'M12 18L15 23L13 27L17 34M14 23L9 22M41 6L37 8L39 14L37 24L44 28M37 24L34 27M17 10L20 9',null,pen,.85);
+      paint(c,'M-1 14L9 2L22 4L32 0L45 4L50 17L40 14L22 19L12 16L4 18Z',p.ridge,pen);
+      paint(c,'M0 26L21 23L30 26L39 23L48 25L40 27L30 30L22 25Z',p.rock);
+      paint(c,'M1 14L9 2L19 5L10 5Z',p.edge);
     }
-
-    if (s*41%1<.45) rubble(c,p,8+(s*77%21),37,1+s*.45);
-    if (t.vent) return;
-    if (s*53%1<.27) moss(c,p,10+(s*44%24),s<.37 ? 14 : 16,s<.6);
-    else if (s*73%1<.22) {
-      halo(c,18,23,17,p.glow);
-      paint(c,'M12 30L11 24M16 28L19 20M23 32L25 26',null,pen,2.4);
-      paint(c,'M12 30L11 24M16 28L19 20M23 32L25 26',null,p.dust,1.1);
-      paint(c,'M6 25Q9 17 15 23Q12 26 6 25ZM13 20Q19 11 25 21Q18 22 13 20ZM21 25Q26 20 29 27Q25 28 21 25Z',p.glow,pen,.9);
-      paint(c,'M8 23L11 21M16 18L19 16L21 18M24 25L26 24',null,p.dust,1);
-    } else if (s*47%1<.13) {
-      halo(c,26,22,18,p.glow);
-      paint(c,'M9 34L21 27L20 24L30 18L34 8M20 24L14 20L10 20',null,pen,2.2);
-      paint(c,'M11 33L21 27L20 24L30 18L33 11M20 24L15 21',null,p.glow,1);
-    }
+    if (!t.vent && s<.14) moss(c,p,16,18,s<.06);
   }
 
   function floor(c,t,p,s) {
     c.fillStyle=p.floor; c.fillRect(-1,-1,50,46);
-    const k=7+22*s;
-    if (s<.31) {
-      shape(c,'#ede1b91f',[0,k,9,k+1,19,k-5,34,k-5,42,k+1,39,k+6,30,k+5,28,k+7,20,k+6,12,k+9]);
-      shape(c,null,[2,k,10,k+2,20,k-4,33,k-5],p.crack,.8);
-      shape(c,null,[10,k+2,13,k+8,19,k+9],p.crack,.65);
-      shape(c,null,[14,k+6,20,k+8,27,k+6],p.light,.85);
-    } else if (s>.88) {
-      paint(c,'M4 23Q12 22 15 18L29 16L41 20L38 26L29 28L13 27Z',p.crack);
-      paint(c,'M8 24L16 20L23 20L29 17L40 20L37 25L27 27L12 26Z',p.face);
-      paint(c,'M9 25L16 26L20 25M27 22L34 22M24 28L30 27',null,p.edge,.85);
-      paint(c,'M34 22L36 21M22 24L26 24',null,p.glow,.75);
-    } else if (s>.63) {
-      paint(c,'M6 25L15 19L18 21L34 21L39 25L30 30L25 29L20 31L9 30Z','#2e20241c');
-      paint(c,'M10 28L17 24L27 24L34 22L37 25L31 27L21 28L20 30Z','#dec4a92e');
-    }
-    if (!t.vein && s*43%1<.44) rubble(c,p,8+s*119%31,8+s*281%27,.48+s*.28);
-    for (let i=0;i<2;i++) {
-      const x=5+s*(197+i*31)%36,y=4+s*(227+i*157)%33;
-      shape(c,null,[x+1,y,x+3,y+1,x+5,y],p.crack,.95);
-      shape(c,null,[x,y-1,x+3,y-1],p.light,.85);
-    }
-    for (const [dx,dy,angle,w] of [[0,-1,0,48],[1,0,1,44],[0,1,2,48],[-1,0,3,44]]) {
-      if (TinymistCaves.open(t.x+dx,t.y+dy)) continue;
-      c.save(); c.translate(24,22); c.rotate(angle*Math.PI/2); c.translate(-w/2,w/2-46);
-      const n=9+s*(71+angle*17)%23;
-      shape(c,'#271d254f',[0,0,w,0,w,7,n+10,7,n,angle===0?13:8,n-3,8,2,6]);
-      shape(c,p.rock,[-.5,-2,w+.5,-2,w,2,n+9,4,n+6,3,n+1,6,n-3,6,6,3,0,4],pen,1);
-      shape(c,p.face,[0,-2,n+5,-1,n+3,2,n,4,0,1]);
-      if (n>24) rubble(c,p,n-8,5,.53);
-      c.restore();
-    }
+    if (s<.1 && !t.vein) paint(c,'M12 19L19 18L25 20L30 16L24 22L19 19Z',p.face);
+    if (!TinymistCaves.open(t.x,t.y-1)) paint(c,'M0 0H48V4L30 6L20 4L15 7L0 5Z','#1316185e');
+    if (!TinymistCaves.open(t.x-1,t.y)) paint(c,'M0 0H6L4 26L7 36L5 44H0Z','#1316185e');
   }
 
   function ground(c,t,left,top,grid) {
@@ -213,90 +152,34 @@ const TinymistCaveView = (() => {
     c.restore();
   }
 
-  // Wider strata emerge farther down. The overhanging soil stays at the lip.
   function face(c,x,y,width,height,depth) {
-    if (width<=0 || height<=0) return;
     const p=depth ? basalt : slate;
-    c.save(); c.translate(x,y); c.scale(width/48,1);
-    c.fillStyle=p.rock; c.fillRect(-.5,-.5,49,height+1);
-    c.beginPath(); c.rect(0,0,48,height); c.clip();
-    c.lineJoin='round'; c.lineCap='round';
-    const rows=Math.max(1,Math.round(height/17)), h=height/rows;
-    for (let i=0;i<rows;i++) {
-      const s=Math.abs(Math.sin(x*3+y+i*17)), seam=8+29*s;
-      const soil=!depth && !i && height>15;
-      const base=soil?'#735544':p.face, rim=soil?'#a38463':p.ridge;
-      c.save(); c.translate(0,i*h);
-      if (s>.5) { c.translate(48,0); c.scale(-1,1); }
-      shape(c,base,[0,0,48,0,48,h-2,41,h-1,seam+3,h-2,seam-1,h,4,h-1,0,h-2]);
-      shape(c,rim,[0,0,48,0,48,2,seam+7,2,seam+1,4,8,2,0,3]);
-      shape(c,p.rock,[seam-3,0,seam+1,h*.5,seam+9,h*.53,seam+3,h*.61,seam+4,h-1,seam+1,h,seam+2,h*.75,seam-2,h*.46]);
-      shape(c,'#26171f55',[0,h-4,seam-2,h*.7,seam+2,h,33,h-4,48,h-7,48,h,0,h]);
-      shape(c,null,[4,h*.58,8,h*.58,11,h*.46],rim,.85);
-      if (s<.85 && h>9) {
-        shape(c,null,[39,1,35,h*.36,37,h*.67,34,h-1],pen,.8);
-        shape(c,null,[37,h*.67,42,h*.55],pen,.75);
-      }
-      if (soil && h>10 && s<.5) moss(c,p,seam,1,true);
-      c.restore();
-    }
-    c.fillStyle='#22171b55'; c.fillRect(0,0,48,Math.min(height/3,3));
-    c.strokeStyle=pen; c.lineWidth=1.2; c.strokeRect(0,0,48,height);
-    c.restore();
+    c.fillStyle=p.rock; c.fillRect(x-.5,y-.5,width+1,height+1);
+    c.fillStyle=p.face; c.fillRect(x,y+1,width,height-1);
+    c.fillStyle=pen; c.fillRect(x,y+height-1,width,1);
   }
 
-  // All treads face local south. Rotate the whole flight, including its
-  // chipped rails, so the worn front edges lead downhill through bends.
-  function slope(c,t,left,top,time=0,grid=false) {
+  function slope(c,t,left,top,time,grid) {
     const {dx,dy,i}=t.slope;
     const p=t.caveDepth ? basalt : slate;
-    const stone=t.caveDepth ? ['#a57662','#905f50'] : ['#c5ad8d','#a19480','#857d71'];
-    const s=t.detailSeed ?? .43;
     c.save(); c.translate(left+24,top+22); c.rotate(Math.atan2(-dx,dy));
     if (dx) c.scale(44/48,48/44);
     c.translate(-24,-22); c.lineJoin='round'; c.lineCap='round';
-    c.fillStyle=p.rock; c.fillRect(-.5,-.5,49,45);
+    c.fillStyle=p.rock; c.fillRect(-1,-1,50,46);
+    const topColor=(!t.caveDepth ? ['#a09f95','#898a83','#797a77'] : ['#82776b','#736b61'])[i-1] || p.ridge;
     for (let j=0;j<3;j++) {
-      const k=9+(s*71+j*19)%22;
       c.save(); c.translate(0,j*15);
-      shape(c,p.face,[4,1,43,0,43,13,39,14,k+6,15,k+3,14,11,15,4,13],pen,.75);
-      shape(c,stone[i-1]||p.floor,[5,0,17,-1,29,0,42,-1,41,9,38,12,k+4,11,k+3,9,k+1,11,9,12,4,11],pen,.9);
-      shape(c,'#ffffff51',[9,10,k-2,9,k+1,10,k,11,9,11]);
-      shape(c,'#33202726',[6,0,43,0,41,8,34,10,36,6,26,4,18,5,6,7]);
-      shape(c,null,[k-2,0,k+1,4,k-1,7,k+3,10,k+2,14],'#37272793',.8);
-      shape(c,null,[k+1,4,k+6,4],'#46323b92',.6);
-      if (j===0) shape(c,null,[11,7,14,6,16,6],'#f4e3bf9e',1);
+      paint(c,'M2 0H46V14H2Z',p.face,pen);
+      paint(c,'M2 0H46L45 10L32 11L29 9L25 11L2 10Z',topColor,pen);
+      paint(c,'M2 10H20',null,'#ffffff68',1);
+      if (j===1) paint(c,'M14 0L16 4L12 6L15 10',null,p.face,.86);
       c.restore();
-    }
-    for (const flip of [false,true]) {
-      c.save();
-      if (flip) { c.translate(48,0); c.scale(-1,1); }
-      paint(c,'M0 0L6 0L9 8L6 14L7 21L5 27L8 31L6 40L8 44L0 44Z',p.face,pen);
-      paint(c,'M0 0L6 0L8 8L6 11L0 9ZM0 17L6 14L7 21L3 25L0 25ZM0 29L5 28L8 32L6 37L1 35Z',p.ridge,pen,.75);
-      paint(c,'M1 1L5 1L5 3L2 5ZM1 18L5 16L4 19L1 21ZM1 30L5 29L6 31L2 32Z',p.edge);
-      if (i===1 && !t.caveDepth) {
-        paint(c,'M-1 0L6 0L10 3L9 11L5 14L-1 12Z','#736758',pen,1.1);
-        paint(c,'M-1 0L6 0L10 3L6 7L-1 6Z','#c2b49c',pen,.8);
-        paint(c,'M0 1L5 1L7 3L3 2L1 4Z','#e2ccb3');
-        c.save(); c.translate(4,8); c.scale(.75,.75); moss(c,p,0,0,flip); c.restore();
-      }
-      if (flip===(s<.5)) {
-        const y=20+s*13;
-        halo(c,6,y,10+Math.sin(time*1.6+i),p.glow);
-        shape(c,null,[4,y+1,6,y-2,8,y-1],p.glow,1.5);
-        oval(c,5,y+5,1.2,1,p.glow); oval(c,10,y+2,1,.85,p.dust);
-      }
-      c.restore();
-    }
-    if (!t.caveDepth && i<3) {
-      c.save(); c.translate(s<.5 ? 43 : 4,25); c.scale(.72,.72); moss(c,p,0,0,s<.5); c.restore();
     }
     if (i===1) {
-      // An ochre trail mark on the first tread points down the flight.
-      paint(c,'M19 4L24 7L29 4',null,'#463429',3.3);
-      paint(c,'M19 4L24 7L29 4',null,'#ffe394',1.8);
+      paint(c,'M19 3L24 7L29 3',null,pen,3.8);
+      paint(c,'M19 3L24 7L29 3',null,'#f1e8ca',1.8);
+      moss(c,p,4,10,true);
     }
-    rubble(c,p,s<.5?11:35,37,.58);
     if (grid) {
       c.strokeStyle='#e2e8e41c'; c.lineWidth=1; c.strokeRect(.5,.5,47,43);
     }

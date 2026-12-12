@@ -28,17 +28,17 @@ const TinymistCharacter = (() => {
     const sway=Math.sin(time*2.7)*1.5;
     paint('M-6-3Q-7 4-11 8Q-4 7-2 10L1 7Q5 10 10 9Q6 4 6-4Z','#a2afa7');
     paint('M-2 1L-3 6 1 4 4 7 3 2Z','#d4d7c6',null);
-    paint('M-4-1Q-12 0-15 '+(4+sway)+'L-10 4-11 7Q-8 3-3 3Z','#af6241');
-    paint('M-10-5Q-11-16-2-20L4-23 4-19Q13-13 10-4C8 3-6 4-10-5Z','#e7e5cf');
-    paint('M-9-5Q-10-14 1-19Q-7-11-3-7L5 0Q-7 2-9-5Z','#b0bcaf',null);
+    paint('M-4-1Q-12 0-15 '+(4+sway)+'L-10 4-11 7Q-8 3-3 3Z','#787956');
+    paint('M-10-5Q-11-16-2-20L4-23 4-19Q13-13 10-4C8 3-6 4-10-5Z','#efeee4');
+    paint('M-9-5Q-10-14 1-19Q-7-11-3-7L5 0Q-7 2-9-5Z','#b6bab5',null);
     c.save(); c.translate(lookX*2,lookY*.94);
     paint('M-7-6Q-6-13 1-14Q8-13 8-6Q7 0 0-1Q-7-1-7-6Z','#20262b','#333c3e',.9);
     const eye=(time+.6)%4.8<.12 ? .22 : 2;
     for (const x of [-2.5,3.5]) {
-      c.fillStyle='#ffedb9'; c.beginPath(); c.ellipse(x,-7+lookY*.6,1.15,eye,0,0,Math.PI*2); c.fill();
+      c.fillStyle='#fff3d4'; c.beginPath(); c.ellipse(x,-7+lookY*.6,1.15,eye,0,0,Math.PI*2); c.fill();
     }
     c.restore();
-    paint('M-7-1Q1 2 7-1L6 2Q2 5-7 2Z','#bc6947');
+    paint('M-7-1Q1 2 7-1L6 2Q2 5-7 2Z','#95986b');
     c.restore();
   }
 

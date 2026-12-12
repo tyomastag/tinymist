@@ -67,12 +67,23 @@
     .connection-card p { margin: 8px 0 0; line-height: 1.5; color: var(--text-muted); }
     .connection-card button { margin-top: 14px; }
     .telegram-link { display: inline-block; margin-bottom: 10px; padding: 6px 0; color: var(--accent-blue); }
-    #worldCanvas {
-      display: block;
+    #landscape, #worldCanvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      touch-action: none;
-      cursor: grab;
+      display: block;
+    }
+    #landscape { pointer-events:none; filter:saturate(.55); }
+    #worldCanvas { touch-action:none; cursor:grab; filter:saturate(.15); }
+    #game::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(#0b0d10f5, transparent 14%, transparent 85%, #0b0d10d9),
+        radial-gradient(ellipse 74% 58% at 50% 50%, transparent 27%, #10121443 61%, #0c0e10eb 109%);
     }
     #worldCanvas.dragging { cursor: grabbing; }
 
@@ -96,44 +107,34 @@
     /* Top HUD */
     .top-hud {
       position: fixed;
-      top: max(12px, env(safe-area-inset-top));
+      top: max(4px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
       width: calc(100% - 20px);
-      max-width: 440px;
+      max-width: 760px;
       pointer-events: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .hud-bar, .bottom-dock.glass {
-      background: #14191dfc;
-      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px #eeeae31c inset;
-    }
     .hud-bar {
       display: flex;
       align-items: center;
-      align-self: center;
-      max-width: 100%;
-      border-radius: 20px;
-      pointer-events: auto;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 3px;
     }
-    .hud-bar::before {
-      content: '';
-      order: 1;
-      height: 15px;
-      border-left: 1px solid var(--border-strong);
-    }
+    .hud-bar button { pointer-events: auto; text-shadow: 0 1px 5px #090b0d; }
     .hud-left, .hud-right {
-      height: 36px;
+      height: 44px;
       display: flex;
       align-items: center;
       gap: 7px;
       padding: 0 13px;
       border: 0;
-      border-radius: inherit;
+      border-radius: 12px;
       background: transparent;
       color: var(--text-main);
       cursor: pointer;
@@ -213,20 +214,24 @@
       transform: translateX(-50%);
       bottom: max(12px, env(safe-area-inset-bottom));
       z-index: 25;
-      width: min(328px, 100% - 20px);
+      width: min(256px, 100% - 20px);
       border-radius: 20px;
-      padding: 4px;
+      padding: 1px 5px;
+      background: #141719fa;
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px #e6e5de16 inset;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
     }
-    .bottom-dock:has(.interaction-inbox:not([hidden])) { width: min(390px, 100% - 20px); }
+    .bottom-dock:has(.interaction-inbox:not([hidden])) { width: min(302px, 100% - 20px); }
     .dock-btn {
       position: relative;
       background: transparent;
       border: 0;
       border-radius: 14px;
-      color: #b7c0bc;
+      color: #a7aaaa;
       padding: 4px 1px;
       display: flex;
       flex-direction: column;
@@ -243,19 +248,42 @@
       height: 22px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 1.65;
+      stroke-width: 1.6;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .hud-right { position:relative; }
-    #heroBadge { top:-6px; right:-4px; }
+    #heroBadge { top:0; right:0; }
     .dock-btn { min-height:46px; }
+    .dock-btn > span:not(.dock-badge) {
+      position:absolute;
+      width:1px;
+      height:1px;
+      clip-path:inset(50%);
+      overflow:hidden;
+    }
+    .dock-btn[aria-pressed=true]::after {
+      content:'';
+      position:absolute;
+      bottom:4px;
+      width:11px;
+      height:2px;
+      border-radius:1px;
+      background:currentColor;
+    }
+    #craftBadge {
+      min-width:7px;
+      width:7px;
+      height:7px;
+      padding:0;
+      top:8px;
+      right:8px;
+      background:#ded9bd;
+    }
     .dock-btn.active { color: var(--text-main); }
     @media (hover:hover) { .dock-btn:hover { background:#ffffff0b; color:var(--text-main); } }
     .dock-btn[aria-pressed=true] {
-      color: #e0eadf;
-      background: #303b38;
-      box-shadow: inset 0 0 0 1px #b1c7b270;
+      color: #faf6ea;
     }
     .dock-btn:focus-visible, .hud-bar button:focus-visible { outline: 2px solid var(--accent-blue); }
     .field-tools {
@@ -417,8 +445,8 @@
     }
     .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
     .btn:disabled { opacity: 0.36; cursor: not-allowed; }
-    .btn-primary { background: #e8e0cf; color: var(--ink); }
-    .btn-amber { background: #d3cdba; color: var(--ink); }
+    .btn-primary { background: #e2dfd5; color: var(--ink); }
+    .btn-amber { background: #d6d3c9; color: var(--ink); }
     .btn-danger { background: var(--accent-red); color: #fff; }
     .btn-mint { background: #42564c; color: #e9f1e8; }
     .btn-ghost { background: #23292f; color: var(--text-main); }
@@ -467,7 +495,7 @@
       justify-content: space-between;
     }
     .drawer-title { font-size: 14.5px; font-weight: 800; color: var(--text-main); letter-spacing: 0.02em; }
-    .drawer-sub { font-size: 12px; color: #b1bdb7; margin-top: 3px; }
+    .drawer-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
 
     .drawer-body {
       padding: 13px 14px 20px;
@@ -500,10 +528,7 @@
       grid-auto-columns: minmax(0, 1fr);
       grid-auto-flow:column;
       gap: 5px;
-      background: #0d1014;
-      padding: 4px;
-      border-radius: 11px;
-      border: 2px solid var(--ink);
+      padding: 0;
     }
     .tab-btn {
       min-height:34px;
@@ -526,12 +551,12 @@
     .recipe-desc { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
     .recipe-costs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
     .cost-chip {
-      font-size: 9.5px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 500;
       font-family: ui-monospace, monospace;
       padding: 1px 5px 1px 0;
     }
-    .cost-chip.ok { color: #bdcbbb; }
+    .cost-chip.ok { color: #c7cbc7; }
     .cost-chip.no { color: #d3a499; }
 
     .recipe-card > .btn {
@@ -589,7 +614,7 @@
     .toast {
       background: #171c22;
       border: 2px solid var(--ink);
-      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px rgba(244, 201, 107, 0.35) inset;
+      box-shadow: 0 3px 0 var(--ink);
       color: var(--text-main);
       padding: 7px 13px;
       border-radius: 10px;
@@ -602,7 +627,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-  <link rel="stylesheet" href="game-ui.css?v=iso-1">
+  <link rel="stylesheet" href="game-ui.css?v=inkstone-1">
   <link rel="stylesheet" href="interaction-panels.css?v=ink-1">
   <link rel="stylesheet" href="character-view.css?v=iso-1">
   <link rel="stylesheet" href="combat-panel.css?v=hunt-1">
@@ -610,10 +635,11 @@
 </head>
 <body>
   <main id="game" inert>
+  <canvas id="landscape" aria-hidden="true"></canvas>
   <canvas id="worldCanvas" aria-label="World map. Tap to walk or gather. Hold to inspect. Use arrow keys to move."></canvas>
 
   <header class="top-hud">
-    <div class="hud-bar glass">
+    <div class="hud-bar">
       <button type="button" class="hud-left" id="locationButton" title="Atlas (M)">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
@@ -625,8 +651,8 @@
       </button>
       <button id="hudLvlBtn" class="hud-right" title="Character profile" aria-label="Hero">
         <span id="heroBadge" class="dock-badge"></span>
-        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M10 18L2 10Q-1 5 4 2Q7 1 10 5Q15 -1 19 5Q21 10 10 18" fill="#c48171"/>
+        <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 18L2 10Q-1 5 4 2Q7 1 10 5Q15 -1 19 5Q21 10 10 18" fill="currentColor"/>
         </svg>
         <span id="hudHpText" aria-label="HP">12/12</span>
       </button>
@@ -694,7 +720,7 @@
       <span>Build</span>
     </button>
     <button class="dock-btn" data-drawer="craft" title="Craft (R)">
-      <span id="craftBadge" class="dock-badge">!</span>
+      <span id="craftBadge" class="dock-badge" role="img" aria-label="New blueprints"></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10 3 7V5h9v2h9l-3 4-4 1v3l3 2v2H6v-2l3-2v-5ZM6 19h11"/></svg>
       <span>Craft</span>
     </button>
@@ -751,29 +777,30 @@
   <script src="interaction-panels.js?v=ink-1"></script>
   <script src="terrain.js?v=seams-1"></script>
   <script src="fluid-world.js?v=1"></script>
-  <script src="fluid-view.js?v=iso-1"></script>
+  <script src="fluid-view.js?v=inkstone-1"></script>
   <script src="buckets.js?v=1"></script>
   <script src="field-creature-data.js?v=3"></script>
   <script src="field-creatures.js?v=2"></script>
   <script src="./actors.js?v=iso-1"></script>
-  <script src="village.js?v=iso-1"></script>
+  <script src="village.js?v=inkstone-1"></script>
   <script src="highlands.js?v=iso-1"></script>
-  <script src="wild-view.js?v=iso-1"></script>
-  <script src="grove.js?v=iso-1"></script>
-  <script src="landmarks.js?v=iso-1"></script>
+  <script src="wild-view.js?v=inkstone-1"></script>
+  <script src="grove.js?v=inkstone-1"></script>
+  <script src="landmarks.js?v=inkstone-1"></script>
   <script src="cave-map.js?v=1"></script>
   <script src="block-slopes.js?v=iso-1"></script>
   <script src="cave-expedition.js?v=walls-1"></script>
+  <script src="scene.js?v=1"></script>
   <script src="isometric.js?v=1"></script>
-  <script src="terrain-window.js?v=iso-2"></script>
-  <script src="cave-view.js?v=iso-1"></script>
-  <script src="character-view.js?v=iso-1"></script>
+  <script src="terrain-window.js?v=inkstone-1"></script>
+  <script src="cave-view.js?v=inkstone-1"></script>
+  <script src="character-view.js?v=inkstone-1"></script>
   <script src="field-catalog.js?v=1"></script>
   <script src="field-supplies.js?v=ink-1"></script>
   <script src="item-art.js?v=iso-1"></script>
   <script src="mob-rewards.js?v=hunt-1"></script>
   <script src="hunt-board.js?v=caves-1"></script>
-  <script src="workbench.js?v=iso-1"></script>
+  <script src="workbench.js?v=inkstone-1"></script>
   <script src="combat-panel.js?v=iso-1"></script>
   <script>
     (() => {
@@ -788,7 +815,6 @@
       const INITIAL_RADIUS = 14.5;
       const REVEAL_RADIUS = 9.2;
       const INK = '#090b0d';
-      const VOID_BG = '#0c1015';
 
       const DIRS_8 = [
         { dx:  0, dy: -1, cost: 1 }, { dx:  1, dy: -1, cost: Math.SQRT2 },
@@ -837,38 +863,38 @@
 
       // =========================================================================
       const BIOMES = [
-        { id: 0,  name: 'Stillwater',     top: '#32656a', cliff: '#363733', lip: null,      water: true,  props: ['reeds'] },
-        { id: 1,  name: 'Wispfen',      top: '#395d5f', cliff: '#363733', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
-        { id: 2,  name: 'Mistdeep',     top: '#334e57', cliff: '#363733', lip: null,      water: true,  props: [] },
-        { id: 3,  name: 'Mossgrown Ruins',      top: '#485746', cliff: '#363733', lip: '#59654a', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
-        { id: 4,  name: 'Mistfen',      top: '#3d524a', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
-        { id: 5,  name: 'Sporeglow',     top: '#374f4c', cliff: '#363733', lip: '#59654a', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
-        { id: 6,  name: 'Amberwood',       top: '#655b42', cliff: '#363733', lip: '#59654a', water: false, props: ['pine', 'pine', 'spire', 'pine', 'lanternpost'] },
-        { id: 7,  name: 'Silverpines',     top: '#3c504b', cliff: '#363733', lip: '#59654a', water: false, props: ['pine', 'runestone', 'pine', 'mushrooms_cyan', 'pine'] },
-        { id: 8,  name: 'Duskgrove',     top: '#394e42', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'pine', 'pine', 'arch', 'pine'] },
-        { id: 9,  name: 'Black Orchard',         top: '#514d40', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'deadtree', 'cross', 'altar', 'deadtree'] },
-        { id: 10, name: 'Rotgully',       top: '#4a5340', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
-        { id: 11, name: 'Crimson Bogs',      top: '#564943', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'reeds', 'altar'] },
-        { id: 12, name: 'Bloodheather',    top: '#5b4843', cliff: '#363733', lip: '#59654a', water: false, props: ['altar', 'cross', 'runestone'] },
-        { id: 13, name: 'Ghostlow',  top: '#3c5151', cliff: '#363733', lip: '#59654a', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
-        { id: 14, name: 'Ash Wastes',  top: '#514c4a', cliff: '#323034', lip: '#625747', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
-        { id: 15, name: 'Basalt Cliffs',  top: '#4c5051', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
-        { id: 16, name: 'Crystal Rift', top: '#454f57', cliff: '#323034', lip: '#625747', water: false, props: ['crystals', 'obelisk', 'crystals', 'arch'] },
-        { id: 17, name: 'Bone Barrow',    top: '#685848', cliff: '#323034', lip: '#625747', water: false, props: ['ribcage', 'cross', 'altar'] },
-        { id: 18, name: 'Salt Flats',     top: '#756952', cliff: '#323034', lip: '#625747', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
-        { id: 19, name: 'Obsidian Shore', top: '#3a3941', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
-        { id: 20, name: 'Moonlit Terraces',     top: '#55554c', cliff: '#323034', lip: '#625747', water: false, props: ['citadel', 'arch', 'runestone'] },
-        { id: 21, name: 'Rustfallen Ruins',       top: '#645043', cliff: '#323034', lip: '#625747', water: false, props: ['citadel', 'spire', 'deadtree'] },
-        { id: 22, name: 'Old Road',      top: '#4f5144', cliff: '#323034', lip: '#625747', water: false, props: ['lanternpost', 'cross', 'runestone'] },
-        { id: 23, name: 'Forgotten Citadel',   top: '#565251', cliff: '#323034', lip: '#625747', water: false, props: ['citadel', 'spire', 'arch'] },
-        { id: 24, name: 'Sulfur Crater',      top: '#5c493e', cliff: '#323034', lip: '#625747', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
-        { id: 25, name: 'Petrified Wood',       top: '#494e41', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'pine', 'runestone'] },
-        { id: 26, name: 'Starfall Plateau',     top: '#4b4c53', cliff: '#323034', lip: '#625747', water: false, props: ['crystals', 'spire', 'runestone'] },
-        { id: 27, name: 'Coal Bluffs',       top: '#454443', cliff: '#323034', lip: '#625747', water: false, props: ['cavemouth', 'mushrooms_cyan', 'cavemouth', 'obelisk'] },
-        { id: 28, name: 'Black Obelisk',     top: '#404247', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'altar', 'spire'] },
-        { id: 29, name: 'Snowbound Graveyard',     top: '#728189', cliff: '#42494e', lip: '#92a2a3', water: false, props: ['snowpine', 'cross', 'runestone'] },
-        { id: 30, name: 'Icepeak',        top: '#839197', cliff: '#42494e', lip: '#92a2a3', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
-        { id: 31, name: 'Frostpass',   top: '#637780', cliff: '#42494e', lip: '#92a2a3', water: false, props: ['snowpine', 'arch', 'snowpine', 'lanternpost', 'snowpine'] }
+        { id: 0,  name: 'Stillwater',     top: '#36464b', cliff: '#292d2e', lip: null,      water: true,  props: ['reeds'] },
+        { id: 1,  name: 'Wispfen',      top: '#364347', cliff: '#292d2e', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
+        { id: 2,  name: 'Mistdeep',     top: '#2e393f', cliff: '#292d2e', lip: null,      water: true,  props: [] },
+        { id: 3,  name: 'Mossgrown Ruins',      top: '#464c48', cliff: '#292d2e', lip: '#707362', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
+        { id: 4,  name: 'Mistfen',      top: '#3d4744', cliff: '#292d2e', lip: '#707362', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
+        { id: 5,  name: 'Sporeglow',     top: '#3c4546', cliff: '#292d2e', lip: '#707362', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
+        { id: 6,  name: 'Amberwood',       top: '#504e45', cliff: '#292d2e', lip: '#707362', water: false, props: ['pine', 'pine', 'spire', 'pine', 'lanternpost'] },
+        { id: 7,  name: 'Silverpines',     top: '#404949', cliff: '#292d2e', lip: '#707362', water: false, props: ['pine', 'runestone', 'pine', 'mushrooms_cyan', 'pine'] },
+        { id: 8,  name: 'Duskgrove',     top: '#3a4440', cliff: '#292d2e', lip: '#707362', water: false, props: ['deadtree', 'pine', 'pine', 'arch', 'pine'] },
+        { id: 9,  name: 'Black Orchard',         top: '#41403e', cliff: '#292d2e', lip: '#707362', water: false, props: ['deadtree', 'deadtree', 'cross', 'altar', 'deadtree'] },
+        { id: 10, name: 'Rotgully',       top: '#42443f', cliff: '#292d2e', lip: '#707362', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
+        { id: 11, name: 'Crimson Bogs',      top: '#4a4241', cliff: '#292d2e', lip: '#707362', water: false, props: ['deadtree', 'reeds', 'altar'] },
+        { id: 12, name: 'Bloodheather',    top: '#4b4442', cliff: '#292d2e', lip: '#707362', water: false, props: ['altar', 'cross', 'runestone'] },
+        { id: 13, name: 'Ghostlow',  top: '#424949', cliff: '#292d2e', lip: '#707362', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
+        { id: 14, name: 'Ash Wastes',  top: '#504e4c', cliff: '#303133', lip: '#696968', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
+        { id: 15, name: 'Basalt Cliffs',  top: '#515456', cliff: '#303133', lip: '#696968', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
+        { id: 16, name: 'Crystal Rift', top: '#464e53', cliff: '#303133', lip: '#696968', water: false, props: ['crystals', 'obelisk', 'crystals', 'arch'] },
+        { id: 17, name: 'Bone Barrow',    top: '#56524c', cliff: '#303133', lip: '#696968', water: false, props: ['ribcage', 'cross', 'altar'] },
+        { id: 18, name: 'Salt Flats',     top: '#67645d', cliff: '#303133', lip: '#696968', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
+        { id: 19, name: 'Obsidian Shore', top: '#333439', cliff: '#303133', lip: '#696968', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
+        { id: 20, name: 'Moonlit Terraces',     top: '#50514c', cliff: '#303133', lip: '#696968', water: false, props: ['citadel', 'arch', 'runestone'] },
+        { id: 21, name: 'Rustfallen Ruins',       top: '#55504a', cliff: '#303133', lip: '#696968', water: false, props: ['citadel', 'spire', 'deadtree'] },
+        { id: 22, name: 'Old Road',      top: '#4f514d', cliff: '#303133', lip: '#696968', water: false, props: ['lanternpost', 'cross', 'runestone'] },
+        { id: 23, name: 'Forgotten Citadel',   top: '#4c4e50', cliff: '#303133', lip: '#696968', water: false, props: ['citadel', 'spire', 'arch'] },
+        { id: 24, name: 'Sulfur Crater',      top: '#504947', cliff: '#303133', lip: '#696968', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
+        { id: 25, name: 'Petrified Wood',       top: '#444847', cliff: '#303133', lip: '#696968', water: false, props: ['obelisk', 'pine', 'runestone'] },
+        { id: 26, name: 'Starfall Plateau',     top: '#505058', cliff: '#303133', lip: '#696968', water: false, props: ['crystals', 'spire', 'runestone'] },
+        { id: 27, name: 'Coal Bluffs',       top: '#3d3f41', cliff: '#303133', lip: '#696968', water: false, props: ['cavemouth', 'mushrooms_cyan', 'cavemouth', 'obelisk'] },
+        { id: 28, name: 'Black Obelisk',     top: '#383b3c', cliff: '#303133', lip: '#696968', water: false, props: ['obelisk', 'altar', 'spire'] },
+        { id: 29, name: 'Snowbound Graveyard',     top: '#696e70', cliff: '#3a4144', lip: '#939a9b', water: false, props: ['snowpine', 'cross', 'runestone'] },
+        { id: 30, name: 'Icepeak',        top: '#7a8084', cliff: '#3a4144', lip: '#939a9b', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
+        { id: 31, name: 'Frostpass',   top: '#5e6467', cliff: '#3a4144', lip: '#939a9b', water: false, props: ['snowpine', 'arch', 'snowpine', 'lanternpost', 'snowpine'] }
       ];
 
       const RESOURCES = {
@@ -1012,7 +1038,7 @@
         }
         if (found.length && !silent) {
           hasNewBlueprint = true;
-          showToast(found.length === 1 ? 'New blueprint · ' + found[0].name : found.length + ' new blueprints at the workbench');
+          if (found.length===1) showToast('Unlocked · ' + found[0].name);
           updateTopHUD();
         }
       }
@@ -2163,7 +2189,7 @@
             c.fillRect(-.65,-1,49.3,depth+1.6);
             TinymistWild.face(c,t,0,0,48,depth,hash2D);
             if (sign===1) {
-              c.fillStyle='#422f3040';
+              c.fillStyle='#10111344';
               c.fillRect(0,0,48,depth);
             }
             if (u?.liquid && isLiquid(t) && u.liquid.kind===TinymistBuckets.kindAt(t)) {
@@ -2190,21 +2216,18 @@
         c.fillStyle=terrainSurface(t).top;
         c.fillRect(-1,-1,50,46);
         if (grass>0) {
-          c.fillStyle='rgba(74, 94, 65, '+grass+')';
+          c.fillStyle='rgba(74, 82, 72, '+grass+')';
           c.fillRect(0,0,TILE_W,TILE_H);
         }
         if (t.terrain && !wet && grass<.65) TinymistWild.block(c,t,0,0,TinymistTerrain.layerAt(t,0,hash2D).id);
         if (t.liquid || wet) {
-          TinymistBuckets.draw(c,t,0,0,TILE_W,TILE_H,time,{
-            ...near, nw:lookup(x-1,y-1),ne:lookup(x+1,y-1),sw:lookup(x-1,y+1),se:lookup(x+1,y+1)
-          });
+          TinymistBuckets.draw(c,t,0,0,TILE_W,TILE_H,time,near);
         } else {
-          if (!t.terrain) TinymistWild.wash(c,t);
-          TinymistWild.rim(c,t,0,0,near);
+          TinymistWild.rim(c,t,near);
           if (t.road) {
             c.translate(24,22);
             TinymistVillage.drawRoad(c,t);
-          } else if (!cache && !TinymistVillage.terrainProtected(x,y)) {
+          } else if (fieldMode==='mine' && !cache && !TinymistVillage.terrainProtected(x,y)) {
             const trace=TinymistTerrain.trace(t,hash2D);
             if (trace) TinymistWild.trace(c,t,trace);
           }
@@ -2214,14 +2237,14 @@
       const reducedCreatureMotion = matchMedia('(prefers-reduced-motion: reduce)');
       function drawWorldActor(c, ent, time) {
 
-        const tile = tileCache.get(tileKey(ent.x, ent.y));
+        const tile = lookup(ent.x,ent.y);
         if (!visibleBlocks.has(tile)) return;
         const { x, y } = tileToWorldCenter(ent.renderX, ent.renderY, ent.renderElev);
         const isTraveler = ent.kind === 'shadow' || ent.kind === 'player';
         const grounded = AtlasActors.groundedKind(ent);
         const airborne = !grounded && !isTraveler && ['herb', 'essence', 'coal'].includes(ent.drop);
         const bob = Math.sin(time * (airborne ? 2.4 : 3.2) + ent.renderX * 0.6 + ent.renderY) * (airborne ? 1.8 : 0.75);
-        const size = ent.caveDepth ? 42 + ent.caveDepth * 3 : ent.drop === 'crystal' ? 42 : 38;
+        const size = ent.caveDepth ? 40 + ent.caveDepth * 3 : ent.drop === 'crystal' ? 39 : 34;
         const feet = y + 12 + (grounded ? -1 : bob - (airborne ? 2 : 0));
         c.save();
         if (ent.kind === 'player') {
@@ -2287,7 +2310,7 @@
         c.save();
         const {vx,vy}=player;
         const lookX=(player.lookX-player.lookY)*.71, lookY=(player.lookX+player.lookY)*.71;
-        const size=delve.inPit(getTile(player.x,player.y)) ? 1 : 1.18;
+        const size=delve.inPit(getTile(player.x,player.y)) ? 1 : 1.24;
         TinymistCharacter.drawGhost(c,pc.x,pc.y,time,{vx,vy,lookX,lookY,size});
         c.restore();
       }
@@ -2296,17 +2319,11 @@
 
       // =========================================================================
       const canvas = document.getElementById('worldCanvas');
-      const ctx = canvas.getContext('2d');
-      const zoom = Math.min(1.65, Math.max(1.04, window.innerWidth / 735));
+      const scene = TinymistScene.create(document.getElementById('landscape'), canvas);
+      const zoom = Math.min(1.85, Math.max(1.26, window.innerWidth / 630));
       const camera = { x: 0, y: 0, vx: 0, vy: 0, zoom, targetZoom: zoom, followPlayer: true };
       let showSubtleGrid = false;
       let selectedTile = null;
-
-      const spores = Array.from({ length: 36 }, () => ({
-        x: Math.random(), y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.005, vy: -0.003 - Math.random() * 0.005,
-        size: 1.1 + Math.random() * 1.1, phase: Math.random() * Math.PI * 2
-      }));
 
       function tileToWorldCenter(tx, ty, elev) {
         return iso.project(tx,localY(ty),elev);
@@ -2516,7 +2533,7 @@
         player.vy += (instVy - player.vy) * Math.min(1, dt * 12);
 
         const speed = Math.hypot(player.vx, player.vy);
-        player.trailEmitAcc += dt * (speed > 18 ? 18 : 0);
+        player.trailEmitAcc += dt * (!reducedCreatureMotion.matches && speed > 18 ? 7 : 0);
         const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
         while (player.trailEmitAcc >= 1) {
           player.trailEmitAcc -= 1;
@@ -2618,27 +2635,14 @@
         }
       }
 
-      function render(time, nowMs) {
-        const dpr = window.devicePixelRatio || 1;
-        const width = canvas.clientWidth, height = canvas.clientHeight;
-        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
-          canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
-        }
-
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = floorOf(player.y) ? '#26262a' : VOID_BG; ctx.fillRect(0, 0, width, height);
-
-        ctx.save();
-        ctx.translate(width * 0.5, height * 0.5);
-        ctx.scale(camera.zoom, camera.zoom);
-        ctx.translate(-camera.x, -camera.y);
-
-        const halfW = (width * 0.5) / camera.zoom, halfH = (height * 0.5) / camera.zoom;
-        const motionTime = reducedCreatureMotion.matches ? 0 : time;
-        const curPlayerTile = getTile(player.x, player.y);
-        const level = reducedCreatureMotion.matches ? TinymistWindow.depthAt(curPlayerTile) : player.viewDepth;
+      function drawLandscape(ctx, width, height, curPlayerTile, level, motionTime, nowMs) {
+        const halfW = width * .5 / camera.zoom, halfH = height * .5 / camera.zoom;
         const frame = TinymistWindow.frame({
-          player,level,lookup,roof:roofVisible,...iso.bounds(camera,halfW,halfH)
+          player,level,lookup,roof:roofVisible,...iso.bounds(camera,halfW,halfH),
+          crossRange: {
+            min:Math.floor((camera.x-halfW)/iso.w)-7,
+            max:Math.ceil((camera.x+halfW)/iso.w)+7
+          }
         });
         visibleBlocks = frame.solid;
         pickableBlocks = frame.pickable;
@@ -2673,27 +2677,28 @@
           ctx.restore();
           if (showSubtleGrid) {
             iso.outline(ctx,center.x,center.y);
-            ctx.strokeStyle=t.caveDepth ? '#fff7dc66' : '#41372966'; ctx.lineWidth=.85; ctx.stroke();
+            ctx.strokeStyle=t.caveDepth ? '#fff7dc66' : '#17191b88'; ctx.lineWidth=.85; ctx.stroke();
           }
           if (validMoves.has(t) || trail.has(t)) {
-            ctx.fillStyle=trail.has(t) ? '#fff9da' : '#644d35aa';
+            ctx.fillStyle=trail.has(t) ? '#e9e9df' : '#292c2ccc';
             ctx.beginPath(); ctx.arc(center.x,center.y,trail.has(t)?3.2:1.9,0,Math.PI*2); ctx.fill();
-            if (trail.has(t)) { ctx.strokeStyle='#413729'; ctx.lineWidth=1; ctx.stroke(); }
+            if (trail.has(t)) { ctx.strokeStyle='#16181a'; ctx.lineWidth=1; ctx.stroke(); }
           }
           if (fieldMode!=='walk' && !t.caveDepth && !t.slope && !TinymistVillage.terrainProtected(x,y) &&
               withinReach(t) && (fieldMode==='mine' || (!t.prop && t!==curPlayerTile))) {
             iso.outline(ctx,center.x,center.y,.94);
-            ctx.strokeStyle='#e6e5d479'; ctx.lineWidth=1; ctx.stroke();
+            ctx.strokeStyle='#e8e8dc60'; ctx.lineWidth=1; ctx.stroke();
           }
           if (selectedTile===t || (fieldMode==='mine' && mineTarget===t && withinReach(t))) {
             iso.outline(ctx,center.x,center.y,.94);
-            ctx.strokeStyle='#483c2b'; ctx.lineWidth=3.8; ctx.stroke();
-            ctx.strokeStyle='#fff9d6'; ctx.lineWidth=2; ctx.stroke();
+            ctx.strokeStyle='#141619'; ctx.lineWidth=3.8; ctx.stroke();
+            ctx.strokeStyle='#f1eee0'; ctx.lineWidth=2; ctx.stroke();
           }
         }
         for (const {t,alpha,center,cache,shift} of drawnBlocks) {
           const {x,y}=center;
           ctx.globalAlpha=alpha;
+          if (t.liquid && TinymistBuckets.progress(t,motionTime)<1) scene.invalidate();
           if (t.slope || alpha<.48) continue;
           const over=Math.abs(x-hero.x)<25 && y>hero.y+10 && y<hero.y+76;
           if (t.x===3 && t.y===5 && t.biome.water && t.elev<=0) {
@@ -2709,37 +2714,45 @@
             if (over) ctx.globalAlpha*=.48;
             TinymistLandmarks.draw(ctx,t,x+shift,y,motionTime,t.prop.depletedUntil>nowMs);
           } else if (!t.road && !t.terrain && !isLiquid(t) && !t.liquid) {
-            TinymistWild.ground(ctx,t,x-24,y-22,48,44,motionTime);
+            TinymistWild.ground(ctx,t,x-24,y-22);
           }
         }
         for (const {t,alpha,center} of drawnBlocks) {
-          if (alpha<.65 || (!t.slope && !delve.inPit(t)) || t.flooded ||
+          if (t===mineTarget || (!showSubtleGrid && t.slope) || alpha<.65 || (!t.slope && !delve.inPit(t)) || t.flooded ||
               Math.hypot(t.x-player.x,localY(t.y)-localY(player.y))>(showSubtleGrid ? 4.5 : 1.05)) continue;
           const x=center.x, y=center.y+11, label='H'+t.elev;
           ctx.save(); ctx.globalAlpha=1;
           ctx.font='bold 9px ui-monospace, monospace'; ctx.textAlign='center';
           const w=ctx.measureText(label).width+8;
-          ctx.fillStyle='#23231fe8'; ctx.beginPath(); ctx.roundRect(x-w/2,y-6,w,12,4); ctx.fill();
-          ctx.fillStyle='#fff9e0';
+          ctx.fillStyle='#181b1ee8'; ctx.beginPath(); ctx.roundRect(x-w/2,y-6,w,12,4); ctx.fill();
+          ctx.fillStyle='#eeeade';
           ctx.fillText(label,x,y+3);
           ctx.restore();
         }
         ctx.globalAlpha=1;
         if (level>.55) {
-          const light=ctx.createRadialGradient(hero.x,hero.y,0,hero.x,hero.y,300);
-          light.addColorStop(0,level>1.5 ? '#dc83581e' : '#85dacc10');
-          light.addColorStop(1,'#090d18aa');
-          ctx.fillStyle=light;
-          ctx.fillRect(camera.x-halfW,camera.y-halfH,halfW*2,halfH*2);
-        } else {
-          const dusk=ctx.createRadialGradient(hero.x,hero.y,38,hero.x,hero.y,410);
-          dusk.addColorStop(0,'#1a223000');
-          dusk.addColorStop(.52,'#0e172541');
-          dusk.addColorStop(1,'#08101ca1');
-          ctx.fillStyle=dusk;
+          const fog=ctx.createRadialGradient(hero.x,hero.y,50,hero.x,hero.y,285);
+          fog.addColorStop(0,'#10121500');
+          fog.addColorStop(1,'#0c0e11bf');
+          ctx.fillStyle=fog;
           ctx.fillRect(camera.x-halfW,camera.y-halfH,halfW*2,halfH*2);
         }
+      }
 
+      function render(time, nowMs) {
+        const width=canvas.clientWidth, height=canvas.clientHeight;
+        const motionTime=reducedCreatureMotion.matches ? 0 : time;
+        const curPlayerTile=getTile(player.x,player.y);
+        const level=reducedCreatureMotion.matches ? TinymistWindow.depthAt(curPlayerTile) : player.viewDepth;
+        const redraw=scene.frame({
+          width,height,dpr:window.devicePixelRatio || 1,level,
+          x:camera.x,y:camera.y,zoom:camera.zoom,tile:curPlayerTile,
+          mode:fieldMode,selection:selectedTile || mineTarget,grid:showSubtleGrid,
+          path:player.pathQueue,steps:player.pathQueue.length,roof:roofVisible
+        },nowMs);
+        if (redraw) drawLandscape(scene.back,width,height,curPlayerTile,level,motionTime,nowMs);
+
+        const ctx=scene.front;
         for (const bag of lootBags) if (visibleBlocks.has(lookup(bag.x,bag.y))) drawLootBagOnMap(ctx, bag, time);
 
         for (const p of smokeTrail) {
@@ -2768,15 +2781,6 @@
           ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.wx, ft.wy);
           ctx.restore();
         }
-
-        ctx.restore();
-
-        {
-          const shade=ctx.createRadialGradient(width/2,height/2,Math.min(width,height)*.32,width/2,height/2,Math.hypot(width,height)*.51);
-          shade.addColorStop(0,'#080e1900'); shade.addColorStop(1,'#070d19a3');
-          ctx.fillStyle=shade; ctx.fillRect(0,0,width,height);
-        }
-        if (!reducedCreatureMotion.matches) TinymistWild.drift(ctx,spores,curPlayerTile,width,height,time);
 
       }
 
@@ -2858,6 +2862,8 @@
       }
 
       function updateTopHUD() {
+        // Terrain edits and incoming world snapshots can change a tile in place.
+        scene.invalidate();
         refreshGoals();
         refreshFieldTools();
         const t = getTile(player.x, player.y);
@@ -2872,15 +2878,15 @@
         document.getElementById('ropeButton').hidden = !needsRope(t);
         document.getElementById('murderBadge').hidden = !player.murder;
         const hp = document.getElementById('hudHpText');
-        hp.textContent = `${player.hp}/${st.maxHp}`;
-        document.getElementById('hudLvlBtn').setAttribute('aria-label','Hero · '+hp.textContent+' HP');
+        hp.textContent = player.hp===st.maxHp ? String(player.hp) : `${player.hp}/${st.maxHp}`;
+        document.getElementById('hudLvlBtn').setAttribute('aria-label','Hero · '+player.hp+' of '+st.maxHp+' HP');
         hp.style.color = player.hp*4 <= st.maxHp ? '#ff8b79' : '';
 
         const hBadge = document.getElementById('heroBadge');
         hBadge.textContent = String(player.statPoints);
         hBadge.classList.toggle('show', player.statPoints > 0);
 
-        document.getElementById('craftBadge').classList.toggle('show', hasNewBlueprint);
+        document.getElementById('craftBadge').classList.toggle('show',hasNewBlueprint);
       }
 
       function withinReach(t) {
@@ -3748,8 +3754,9 @@
           guide.className='map-hint';
           guide.textContent='Tap to walk or gather. Hold to inspect. North is up on this map and upper right in the world.';
           const mining=document.createElement('details');
-          mining.innerHTML='<summary>Mining and building</summary><p>Craft a Stone Pickaxe in Tools. Follow the road out of the lower left gate. Gather wood from the fir. At (0, 8), look for dark coal and rusty iron flecks beside the road.</p>'+
-            '<p>Choose Mine and tap the seam. Tap Dig to go deeper. Smelt the ore with coal in Tools. Choose Build, select a block and tap to place it. Hold a tile for more actions.</p>'+
+          mining.innerHTML='<summary>Controls and mining</summary><p>From left to right, the icons are Walk, Mine, Build, Craft and Bag. Tap your HP to see your character.</p>'+
+            '<p>Choose Craft → Tools to make a Stone Pickaxe. Follow the road out of the lower left gate. Gather wood from the fir. At (0, 8), choose Mine. Black chips mark coal and pale bars mark iron.</p>'+
+            '<p>Tap a seam to dig. Tap Dig to go deeper. Smelt the ore with coal in Tools. Choose Build, select a block and tap to place it. Hold a tile for more actions.</p>'+
             '<p>Carry 3 Herbs to draw nearby Mosslings, Cloverhorns and Bamboo Pandas closer.</p>';
           body.append(guide,mining);
           const biomes = document.createElement('details');

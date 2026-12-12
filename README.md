@@ -6,7 +6,7 @@ Venture beyond Duskwatch. Explore a shared world, gather materials, carve into t
 
 1. Open **Craft → Tools** and make a Stone Pickaxe with your starting Wood and Stone. Crafting equips it.
 2. In **Walk**, tap the road through the lower left gate. Tap the fir at (−2, 5) to approach it and gather wood. Walk to (0, 8).
-3. Choose **Mine**. Look for dark coal flecks and rusty orange iron flecks. On untouched ground, tap (−1, 8) and choose **Dig** five more times for two Coal and two Iron Ore. Seams extend into neighboring blocks. **Find seam** walks you up to a nearby deposit on explored ground.
+3. Choose **Mine**. Black chips mark coal and pale bars mark iron. On untouched ground, tap (−1, 8) and choose **Dig** five more times for two Coal and two Iron Ore. Seams extend into neighboring blocks. **Find seam** walks you up to a nearby deposit on explored ground.
 4. In **Craft → Tools**, use **Smelt Iron** to turn two Iron Ore and one Coal into three Iron. Use the other Coal, the Iron and two Wood to make an Iron Pickaxe. **Charcoal** turns two Wood into one Coal if you need more fuel.
 5. For a bridge or wall, select **Build**, pick a material and tap a tile. The same material stays selected until you run out. Try turning one Wood into three blocks of Wooden Decking. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
 
@@ -36,7 +36,7 @@ Look for sparkling chests beyond the roads. Choose **Track** on the board to app
 
 ## Explore and build
 
-In **Walk**, tap open ground to travel or a resource to gather it. Hold a tile or right-click to inspect it. Drag to pan and pinch or scroll to zoom. Tap your HP to see your character. The location compass opens the atlas. Use **Show grid** to mark individual tiles. The centering button appears when you pan away.
+The five icons along the bottom open **Walk**, **Mine**, **Build**, **Craft** and **Bag**, from left to right. In **Walk**, tap open ground to travel or a resource to gather it. Hold a tile or right-click to inspect it. Drag to pan and pinch or scroll to zoom. Tap your HP to see your character. The location compass opens the atlas. Use **Show grid** to mark individual tiles. The centering button appears when you pan away.
 
 Use **1**, **2** and **3** for Walk, Mine and Build. **R** opens Craft, **B** opens the bag and **M** opens the atlas. The arrow keys and WASD follow the world axes. North is up on the atlas and upper right in the world. The gate roads and the four tiles nearest Duskwatch’s walls are protected from digging and building. You can still gather there.
 

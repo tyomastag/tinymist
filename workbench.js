@@ -7,7 +7,7 @@ const TinymistBench = (() => {
     stone: 'Gather at runestones or dig below the soil.',
     herb: 'Pick mushrooms or reeds, or hunt Mosslings.',
     bone: 'Search ribcages and altars or hunt Briarbones.',
-    raw_iron: 'Mine rusty seams near (1,\u00a08) with a Stone Pickaxe.',
+    raw_iron: 'Mine pale seams near (1,\u00a08) with a Stone Pickaxe.',
     iron: 'Smelt Iron Ore or mine veins in the Hollows.',
     coal: 'Burn wood or mine dark seams near (−1,\u00a08).',
     crystal: 'Mine from layer 8 or explore the Hollows.',
@@ -66,7 +66,7 @@ const TinymistBench = (() => {
         select.onchange = () => update({ slot: select.value });
         tools.append(select);
       } else {
-        tools.append(element('span', '', 'Tap a recipe for details'));
+        tools.append(element('span', '', 'Select a recipe'));
       }
     }
     const owned = r => !!r.slot && player.ownedEquip.includes(r.id);
