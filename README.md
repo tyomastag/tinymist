@@ -2,9 +2,17 @@
 
 Venture beyond Duskwatch. Explore a shared world, gather materials, carve into the terrain, and build what the wilds won't give you. Open [@tinymist_bot](https://t.me/tinymist_bot) in Telegram, send `/start`, and choose **Play**. The [browser version](https://tinymist.vercel.app) runs a solo world with a local save.
 
-## Your first expedition
+## From the first tree to iron
 
-1. Open **Atlas → Hunts** and choose **Hunt** beside a Mossling. You'll fly to it and start a fight. Watch its stance. Paper beats its lunge and Scissors beats its guard.
+1. Open **Craft → Tools** and make a Stone Pickaxe with your starting Wood and Stone. Crafting equips it.
+2. In **Walk**, tap the road through the lower left gate. Tap the fir at (−2, 5) to approach it and gather wood. Walk to (0, 8).
+3. Choose **Mine**. Look for dark coal flecks and rusty orange iron flecks. On untouched ground, tap (−1, 8) and choose **Dig** five more times for two Coal and two Iron Ore. Seams extend into neighboring blocks. **Find seam** walks you up to a nearby deposit on explored ground.
+4. In **Craft → Tools**, use **Smelt Iron** to turn two Iron Ore and one Coal into three Iron. Use the other Coal, the Iron and two Wood to make an Iron Pickaxe. **Charcoal** turns two Wood into one Coal if you need more fuel.
+5. For a bridge or wall, select **Build**, pick a material and tap a tile. The same material stays selected until you run out. Try turning one Wood into three blocks of Wooden Decking. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
+
+## Hunting
+
+1. Tap the location compass to open **Atlas → Hunts** and choose **Hunt** beside a Mossling. You'll fly to it and start a fight. Watch its stance. Paper beats its lunge and Scissors beats its guard.
 2. Win or tie a round to gain 1 Focus. Spend 2 on **Burst** for a guaranteed hit or **Mend** to restore HP. Neither gives the creature a chance to strike back. Focus lasts for one fight.
 3. Open **Dawnbloom recipes** on the victory screen. A Bloom Charm gives you a head start of 1 Focus in each hunt. A Rootspade lets you mine deeper and brings in extra materials when gathering.
 4. Choose **Claim** to collect your streak reward or keep hunting. You can claim later from the board. Fleeing a creature or falling in battle wipes your unclaimed reward. Claiming starts a new streak.
@@ -22,17 +30,19 @@ Four wins fill the meter. Use a Mistheart to craft the Echo Crown, Eclipse Fang,
 
 Each of the 13 regular creatures drops a trophy alongside its usual loot. Shadows, duels and Horned Arch summons don't count toward the streak. For a **Flawless hunt**, start with an unwounded creature of level 2 or higher, at most three levels below you. Finish without taking damage to guarantee its rare find. A ward can save the challenge. Healing won't restore it.
 
-Open **Craft** to see all 50 blueprints. Select one to compare gear, find missing materials or **Pin recipe** to follow your progress on this device. Choose a material in the bag to browse recipes that use it. Trophy kits in **Alchemy** unpack into potions and scrolls immediately.
+Open **Craft** to see all 53 blueprints. Select one to compare gear, find missing materials or **Pin recipe** to follow your progress on this device. Choose a material in the bag to browse recipes that use it. Trophy kits in **Alchemy** unpack into potions and scrolls immediately.
 
 Look for sparkling chests beyond the roads. Choose **Track** on the board to approach a buried cache, then **Dig up cache** for a random kit. In the shared world, the first person to dig it up gets the supplies. Replacing the soil won't refill it.
 
 ## Explore and build
 
-For a mining start, open **Craft → Tools** and make a Stone Pickaxe with your starting wood and stone. Choose **Dig** beyond the protected approaches, then select another nearby tile, choose **Build**, pick a material and choose **Place**. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
+In **Walk**, tap open ground to travel or a resource to gather it. Hold a tile or right-click to inspect it. Drag to pan and pinch or scroll to zoom. Tap your HP to see your character. The location compass opens the atlas. Use **Show grid** to mark individual tiles. The centering button appears when you pan away.
 
-Tap the location compass or **Atlas** to see explored terrain, water and cave slopes. Use **Show grid** to mark individual tiles. The centering button appears when you pan away from your character. The 32 biomes follow the local climate and elevation. Water lies at H0 and the highest natural summits reach H9. Head north from Duskwatch past (0, -9) to climb onto the snowy ridge at (0, -12). You can climb or drop one block per step. Look for a gentler route around a cliff or cut steps into it.
+Use **1**, **2** and **3** for Walk, Mine and Build. **R** opens Craft, **B** opens the bag and **M** opens the atlas. The arrow keys and WASD follow the world axes. North is up on the atlas and upper right in the world. The gate roads and the four tiles nearest Duskwatch’s walls are protected from digging and building. You can still gather there.
 
-Tap a tile to inspect it. Double-tap it, select **Walk here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
+The 32 biomes follow the local climate and elevation. Look for stands of timber in Duskgrove, clusters of mushrooms in Sporeglow and exposed coal in the bluffs. Root Golems favor forests, Blueshades haunt marshes and Emberwings patrol volcanic ground. Carry three Herbs to draw nearby Mosslings, Cloverhorns and Bamboo Pandas closer.
+
+Water lies at H0 and the highest natural summits reach H9. Head north from Duskwatch past (0, −9) to climb onto the snowy ridge at (0, −12). You can climb or drop one block per step. Look for a gentler route around a cliff or cut steps into it.
 
 ## Water and lava
 
@@ -55,7 +65,7 @@ To climb out of a pit, tap a pickaxe beside your character. **Clear** any obstac
 | 1 · Glowstone Hollows | +2 | 1 Crystal | 2 + tool tier |
 | 2 · The Cinderdeep | +5 | 2 Obsidian | 3 + tool tier |
 
-Tap **Depth 1** or **Depth 2** for a map of explored passages, nearby veins and hunters. Use **Hide roof** to hide the faint outline of the layer above. Veins yield 6 XP and refill after three minutes. In the shared world, all players see the same depleted vein.
+Tap the location compass underground for a map of explored passages, nearby veins and hunters. Use **Hide roof** to hide the faint outline of the layer above. Veins yield 6 XP and refill after three minutes. In the shared world, all players see the same depleted vein.
 
 In the Hollows, walk east from (11, 12) to reach the Cinderdeep at H-6. Hunters cannot ambush you on the slope or its landing. If your path is blocked, open the depth guide and choose **Rope up** outside combat. The rope also works in a pit. If there is no safe ledge, you return to Duskwatch. If you fall in combat, the compass shows your bag's floor and coordinates.
 

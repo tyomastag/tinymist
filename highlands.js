@@ -52,5 +52,38 @@ const TinymistHighlands = (() => {
     if (m > .52) return 8;
     return e === 1 ? 22 : 20;
   }
-  return { elevation, biome };
+  // One smooth, six-block field sets the edge of a stand, reed bed or
+  // outcrop. The individual tile roll leaves gaps inside the dense patches.
+  // Keep the volcanic rim intact so existing lava springs never move.
+  function resource(x, y, biome, roll, noise, hash) {
+    if (roll >= .47 || !biome.props.length) return null;
+    const b = biome.id;
+    const usual = () => biome.props[Math.floor(hash(x, y, 919) * biome.props.length)];
+    if (biome.water) return roll < .07 ? usual() : null;
+    if ([14,19,24].includes(b)) return roll < .20 ? usual() : null;
+
+    const cover = Math.max(0, Math.min(1, (noise(x*.17, y*.17, 943) - .30) * 2.5));
+    if ([6,7,8,9,31].includes(b)) {
+      if (roll >= .08 + .39*cover) return null;
+      if (cover < .15) return 'mushrooms_cyan';
+      if (cover > .55) return b === 31 ? 'snowpine' : b === 9 ? 'deadtree' : 'pine';
+    } else if ([4,5,10,11,13].includes(b)) {
+      if (roll >= .07 + .24*cover) return null;
+      if (cover > .65) return b === 5 || b === 13 ? 'mushrooms_cyan' : 'reeds';
+    } else if ([15,16,25,26,27,28,30].includes(b)) {
+      if (roll >= .025 + .29*cover) return null;
+      if (cover > .65) {
+        if (b === 27 || b === 15) return 'cavemouth';
+        return b === 25 || b === 28 ? 'obelisk' : 'crystals';
+      }
+    } else if ([17,18,21].includes(b)) {
+      if (roll >= .02 + .11*cover) return null;
+    } else {
+      if (roll >= .04 + .15*cover) return null;
+      if (cover < .32) return b === 29 ? 'snowpine' : 'pine';
+      if (cover < .54) return 'runestone';
+    }
+    return usual();
+  }
+  return { elevation, biome, resource };
 })();

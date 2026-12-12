@@ -26,7 +26,7 @@ const TinymistWild = (() => {
   function tuft(c,t,time,s) {
     const id=t.biome.id, wind=Math.sin(time*1.9+t.x*.8+t.y*.35);
     const stem=1.6*wind;
-    const leaf=id===6 || id===12 ? '#dbab57' : marsh.has(id) ? '#80bf9b' : '#a9ce71';
+    const leaf=id===6 || id===12 ? '#907b4f' : marsh.has(id) ? '#63846a' : '#899456';
     const bloom=s<.075 || (id===12 && s>.24);
     patch(c,shadow,[-7,1,-1,-1,8,1,3,3,-4,2]);
     patch(c,'#172728ab',[-3,1,-7+stem,-5,-3,-4,-1,-2,stem-1,-9,2,-3,7+stem,-5,3,1]);
@@ -78,43 +78,34 @@ const TinymistWild = (() => {
     }
   }
 
-  // The paint is anchored to the map. Broad bands of light continue
-  // across tile boundaries and remain still under a moving camera.
-  let washes;
-  function wash(c,x,y) {
-    if (!washes) {
-      const canvas=document.createElement('canvas');
-      canvas.width=48*11; canvas.height=44*11;
-      const p=canvas.getContext('2d');
-      for (let i=0;i<36;i++) {
-        const u=(i*163.7)%528, v=(i*83.3)%484, r=28+(i*31.7)%67;
-        const tint=i%3 ? '#0c1027' : '#f0d483';
-        for(const dx of [-528,0,528]) for(const dy of [-484,0,484]) {
-          const a=u+dx,b=v+dy;
-          if(a<-r || b<-r || a>528+r || b>484+r) continue;
-          const g=p.createRadialGradient(a,b,0,a,b,r);
-          g.addColorStop(0,tint+(i%3 ? '39' : '21'));
-          g.addColorStop(1,tint+'00');
-          p.fillStyle=g;
-          p.fillRect(a-r,b-r,r*2,r*2);
-        }
-      }
-      // Glancing strokes follow the contours between the larger washes.
-      for (let i=0;i<110;i++) {
-        const x=12+(i*673.3)%502, y=8+(i*397.23)%466;
-        const w=2+i%8;
-        patch(p, i%3 ? '#14142b26' : '#f6d79d1c',[x-w,y+1,x,y-2,x+w,y-2,x+1,y+1]);
-      }
-      washes=c.createPattern(canvas,'repeat');
+  // Scattered, flat patches of sun and shade leave room for silhouettes.
+  function wash(c,t) {
+    const s=t.detailSeed;
+    if (s>.38) return;
+    if (s<.18) patch(c,'#171b251c',[1,28,12,25,9,23,21,24,37,14,32,20,45,19,30,30,17,29,8,35]);
+    else patch(c,'#c1cc9520',[2,10,19,7,30,14,24,14,39,22,22,18,16,19,14,16]);
+  }
+
+  function trace(c,t,id) {
+    const ore=veins[id], s=t.detailSeed;
+    c.save();
+    c.translate(21+(s*177)%9,18+(s*109)%11);
+    c.rotate((s-.5)*1.6);
+    patch(c,'#58483866',[-14,3,-7,-1,-5,0,6,-6,13,-5,10,-3,6,-4,0,2,-5,2,-9,5]);
+    for (const [x,y,a] of [[-8,1,.75],[1,-3,1],[9,1,.53]]) {
+      c.save(); c.translate(x,y); c.scale(a,a);
+      patch(c,ore,[-4,1,-1,-4,4,-3,5,1,1,4,-4,3]);
+      c.strokeStyle='#19181b'; c.lineWidth=1.35; c.stroke();
+      patch(c,'#fff3d56b',[-4,1,-1,-4,4,-3,1,0]);
+      c.restore();
     }
-    c.fillStyle=washes;
-    c.fillRect(x-.5,y-.5,49,45);
+    c.restore();
   }
 
   // Every material keeps the same square footprint and northwest bevel.
-  const veins={ iron:'#eca566', crystal:'#87faf0', coal:'#23232c', obsidian:'#b49af5' };
+  const veins={ raw_iron:'#c88357', iron:'#eca566', crystal:'#87faf0', coal:'#23232c', obsidian:'#b49af5' };
   function block(c,t,x,y,id) {
-    const s=t.detailSeed, shadow='#161625a8', glint='#fff1cf4a';
+    const s=t.detailSeed, shadow='#3b312f99', glint='#fff1cf4a';
     c.save(); c.translate(x,y);
     c.lineJoin='round';
     patch(c,'#21152d26',[0,0,48,0,48,44,0,44]);
@@ -163,7 +154,7 @@ const TinymistWild = (() => {
     const id=t.biome.id, s=t.detailSeed;
     // Keep silhouettes and loot legible. Leave most of the ground quiet,
     // with broad patches of lichen and a few clustered details.
-    if (t.prop || s>.54 || (s<.07 && (s*157)%1>.6)) return;
+    if (t.prop || s>.22 || (s<.07 && (s*157)%1>.6)) return;
     c.save(); c.translate(left,top); c.scale(width/48,height/44);
     const x=12+s*379%24, y=19+s*173%17;
     if (s*31%1<.5) { c.translate(48,0); c.scale(-1,1); }
@@ -227,9 +218,9 @@ const TinymistWild = (() => {
       }
       patch(c,'#bdbbd32c',[0,1,x,0,48,2,48,h*.53,x+4,h*.3,x-12,h*.52,0,h*.36]);
       if (!material?.startsWith('bld_')) {
-        patch(c,'#090b0d7a',[x-4,0,x+1,h*.46,x+9,h*.31,x+2,h*.6,x+4,h,x,h,x-1,h*.6]);
+        patch(c,'#342b2847',[x-4,0,x+1,h*.46,x+9,h*.31,x+2,h*.6,x+4,h,x,h,x-1,h*.6]);
       }
-      c.fillStyle='#090b0da8'; c.fillRect(0,h-1.6,48,1.6);
+      c.fillStyle='#372a2788'; c.fillRect(0,h-1,48,1);
       if (!i && !material && id>=29) patch(c,'#acc7d7a5',[0,1,48,1,48,4,x+6,3,x+4,h*.83,x+2,4,12,3,9,h*.6,5,3,0,4]);
       if (!i && !material && meadow.has(id)) patch(c,t.biome.lip,[x-9,1,x+8,1,x+7,4,x+3,3,x+1,h*.75,x-1,4,x-6,5]);
       c.translate(0,h);
@@ -253,31 +244,16 @@ const TinymistWild = (() => {
       c.restore();
     }
     bank(w,true); bank(n,false);
-    if (dry(n) && n.elev<t.elev && !t.terrain && !n.terrain && !n.slope) {
-      patch(c,'#1a172040',[0,0,15,1,25,4,36,2,48,1,48,3,33,5,21,8,12,4,0,2]);
-    }
     if (dry(n) && n.elev>t.elev) {
-      patch(c,'#100e224d',[0,0,48,0,48,6,33,9,23,6,18,11,0,8]);
+      patch(c,'#663f302d',[0,0,48,0,48,4,36,5,28,9,17,5,14,8,0,6]);
     }
-    if (dry(e) && e.elev>t.elev) {
-      patch(c,'#10142548',[48,0,40,1,39,12,33,20,37,20,34,37,39,44,48,44]);
+    if (dry(w) && w.elev>t.elev) {
+      patch(c,'#56392227',[0,0,7,0,4,12,9,18,5,22,4,41,0,44]);
     }
-    if (dry(e) && e.elev<t.elev) {
-      patch(c,'#4e322e4d',[48,0,44,3,45,17,43,22,45,24,44,40,47,44,48,44]);
-    }
-    if (dry(w) && w.elev<t.elev) {
-      patch(c,'#c0c6b74a',[0,0,4,4,3,14,5,23,3,21,2,38,0,44]);
-    } else if (dry(w) && w.elev>t.elev) {
-      patch(c,'#3c262546',[0,0,7,0,4,10,7,17,2,29,6,34,4,44,0,44]);
-    }
-    const ink='#191824';
-    c.lineWidth=1.05; c.strokeStyle=ink;
-    if (dry(w) && w.elev!==t.elev) {
-      c.beginPath(); c.moveTo(0,0); c.lineTo(1,11); c.lineTo(-.5,17+a*6);
-      c.lineTo(1.5,33+b*5); c.lineTo(0,44); c.stroke();
-    }
-    if (dry(e) && e.elev!==t.elev) {
-      c.beginPath(); c.moveTo(48,0); c.lineTo(47.5,17); c.lineTo(48,44); c.stroke();
+    const ink='#222224';
+    c.lineWidth=1.1; c.strokeStyle=ink;
+    if (e && e.elev<t.elev) {
+      c.beginPath(); c.moveTo(48,0); c.lineTo(47,15); c.lineTo(48,21); c.lineTo(48,44); c.stroke();
     }
     if (s && s.elev<t.elev && t.biome.lip && !s.slope && !s.terrain && !t.terrain) {
       const k=10+b*28;
@@ -380,5 +356,5 @@ const TinymistWild = (() => {
     return map;
   }
 
-  return { wash, block, ground, face, rim, drift, atlas };
+  return { wash, trace, block, ground, face, rim, drift, atlas };
 })();

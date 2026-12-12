@@ -3,13 +3,13 @@ const AtlasActors = (() => {
   const ink = '#11131a';
   const cache = new Map();
   const wanderers = {
-    Vex:   { hood: '#813d4b', light: '#d48483', metal: '#e8b895', eye: '#ffc080', crest: 'ram' },
-    Kael:  { hood: '#4d6249', light: '#96ab76', metal: '#e8dbc1', eye: '#b7eee0', crest: 'stag' },
-    Nyx:   { hood: '#493b66', light: '#a18bbd', metal: '#e5cdaa', eye: '#efb9f4', crest: 'hare' },
-    Mora:  { hood: '#783934', light: '#d77f54', metal: '#f5d490', eye: '#ffcb68', crest: 'sun' },
-    Sable: { hood: '#324f62', light: '#83a2ad', metal: '#bed5d7', eye: '#99edff', crest: 'rook' },
-    Dusk:  { hood: '#4a4257', light: '#9c8197', metal: '#e7dce0', eye: '#fdafc8', crest: 'fox' },
-    Orin:  { hood: '#80603b', light: '#ceb274', metal: '#afa9a4', eye: '#e2ffae', crest: 'helm' }
+    Vex:   { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'ram' },
+    Kael:  { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'stag' },
+    Nyx:   { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'hare' },
+    Mora:  { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'sun' },
+    Sable: { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'rook' },
+    Dusk:  { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'fox' },
+    Orin:  { hood: '#323941', light: '#737b7c', metal: '#b5b39a', eye: '#d3dcbb', crest: 'helm' }
   };
 
   function drawArt(c, ent) {

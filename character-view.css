@@ -22,7 +22,7 @@
   border-radius: 8px;
   box-shadow: 0 2px 0 var(--ink);
   background: var(--parchment-card);
-  color: var(--accent-amber);
+  color: var(--text-main);
   font: 800 10px ui-monospace, monospace;
   text-transform: uppercase;
   white-space: nowrap;
@@ -64,7 +64,7 @@
   text-transform: uppercase;
 }
 .character-stat strong { font: 800 22px ui-monospace, monospace; }
-.character-stat small { color: var(--accent-mint); font: 10px ui-monospace, monospace; }
+.character-stat small { color: var(--text-muted); font: 10px ui-monospace, monospace; }
 .character-stat:has(.stat-plus) { grid-template-rows: auto auto auto 1fr auto; }
 .character-stat .stat-plus { grid-row: 5; min-height: 28px; }
 
@@ -88,6 +88,17 @@
 .kit-hero-slot .item-icon-box { width: min(100%, 60px); }
 .inventory-view .tab-btn { min-height: 36px; overflow-wrap: anywhere; padding-inline: 2px; }
 .kit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 7px; }
+.kit-entry { align-content:start; }
+.kit-entry .kit-label {
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  white-space:normal;
+  text-align:center;
+  font-weight:550;
+  font-size:10px;
+  overflow-wrap:anywhere;
+}
 .kit-grid .item-icon-box { width: 100%; }
 .inventory-hint { margin: 3px 0 0; color: var(--text-muted); font-size: 11px; }
 @media (max-width: 360px) {

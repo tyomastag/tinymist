@@ -1,9 +1,9 @@
 // Hand-drawn terrain, projected in tile-local pixels. The two strata use different stone and light.
 const TinymistCaveView = (() => {
   const ink = '#090b0d';
-  const slate = { floor:'#5e5c61', light:'#7b787a', crack:'#43414c', rock:'#26212f',
+  const slate = { floor:'#4b4b50', light:'#69686c', crack:'#43414c', rock:'#26212f',
     face:'#43404e', ridge:'#5e5e6b', edge:'#91909a', moss:'#99a747', glow:'#69dbca', dust:'#d7fff0' };
-  const basalt = { floor:'#6a4846', light:'#915f4f', crack:'#4a2d32', rock:'#301e27',
+  const basalt = { floor:'#513838', light:'#795344', crack:'#4a2d32', rock:'#301e27',
     face:'#57383a', ridge:'#80524b', edge:'#b88264', moss:'#cd762e', glow:'#ff9843', dust:'#ffedab' };
   const pen='#241d24';
   const paths=new Map();
@@ -15,7 +15,7 @@ const TinymistCaveView = (() => {
   }
   const minerals = {
     iron:['#c8714b','#ffbb81','#ffe8cb'], coal:['#21232e','#647187','#b9ceea'],
-    obsidian:['#403358','#9770e3','#e6bcff'], crystal:['#226496','#57d9fa','#ebffff'],
+    obsidian:['#363342','#7d7494','#cfbedb'], crystal:['#395c65','#78acb3','#c1dcda'],
     essence:['#186962','#55e4b7','#e7ffc7']
   };
 
@@ -123,7 +123,7 @@ const TinymistCaveView = (() => {
   }
 
   function floor(c,t,p,s) {
-    c.fillStyle=p.floor; c.fillRect(-.65,-.65,49.3,45.3);
+    c.fillStyle=p.floor; c.fillRect(-1,-1,50,46);
     const k=7+22*s;
     if (s<.31) {
       shape(c,'#ede1b91f',[0,k,9,k+1,19,k-5,34,k-5,42,k+1,39,k+6,30,k+5,28,k+7,20,k+6,12,k+9]);

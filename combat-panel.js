@@ -1,9 +1,9 @@
 /* One arena renders local fights and authoritative online encounters. */
 function createCombatPanel({ onMove, onClose, onClaim, onRecipes, itemData, createPortrait }) {
   const signs = {
-    rock: ['Rock', 'Beats Scissors', '<path d="M5 22 3 13l7-7 11 1 7 8-4 9-11 3Z" fill="#849294" stroke="#1b2022" stroke-width="2"/><path d="m3 13 10 5 8-11m-8 11 0 9m0-9 15-3" stroke="#c1c6b6" stroke-width="1.25" fill="none"/>'],
-    scissors: ['Scissors', 'Beats Paper', '<path d="M11 19 25 6 22 17l-8 5m0-8L7 6l12 6 6 11" fill="none" stroke="#d4d7cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/><circle cx="10" cy="23" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/><circle cx="25" cy="24" r="4" fill="none" stroke="#b89960" stroke-width="2.5"/>'],
-    paper: ['Paper', 'Beats Rock', '<path d="M7 4h13l6 6v17H7Z" fill="#d9c596" stroke="#3b3426" stroke-width="2"/><path d="M20 4v7h6M11 15h11m-11 5h8" stroke="#706246" stroke-width="1.3" fill="none"/>']
+    rock: ['Rock', 'Beats Scissors', '<path d="M4 20 6 11 14 5 23 8 29 18 23 26 11 27Z M6 11 15 15 23 8 M15 15 11 27 M15 15 29 18"/>'],
+    scissors: ['Scissors', 'Beats Paper', '<path d="M11 20 25 5M21 20 7 5"/><circle cx="8" cy="23" r="4.5"/><circle cx="24" cy="23" r="4.5"/>'],
+    paper: ['Paper', 'Beats Rock', '<path d="M7 4h12l6 6v18H7Z M19 4v7h6M12 16h8m-8 5h6"/>']
   };
   const counters = { rock: 'paper', scissors: 'rock', paper: 'scissors' };
   const outcomes = {
@@ -94,7 +94,7 @@ function createCombatPanel({ onMove, onClose, onClaim, onRecipes, itemData, crea
     const action = button('btn btn-ghost battle-choice', '', () => onMove(id));
     const icon = element('span', 'battle-choice-icon');
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = '<svg viewBox="0 0 32 32" width="32" height="32">' + svg + '</svg>';
+    icon.innerHTML = '<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + svg + '</svg>';
     action.append(icon, element('strong', '', label), element('span', 'battle-counter', hint));
     action.setAttribute('aria-label', label);
     action.setAttribute('aria-description', hint);

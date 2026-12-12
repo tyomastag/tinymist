@@ -74,7 +74,9 @@ const TinymistSlopes = (() => {
         let dry = surface(lx,ly-stride).elev > 0;
         for (let s=-1; s<=1 && dry; s++) {
           const u = cx + s*dx, v = cy + s*dy, t = surface(u,v);
-          dry = !t.prop && t.elev > 0 && surface(u-dy,v+dx).elev > 0 && surface(u+dy,v-dx).elev > 0;
+          // Keep the original cave cuts when the forest grows or recedes.
+          dry = !(t.slopeObstacle ?? t.prop) && t.elev > 0 &&
+            surface(u-dy,v+dx).elev > 0 && surface(u+dy,v-dx).elev > 0;
         }
         if (!dry) continue;
       }

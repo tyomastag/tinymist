@@ -62,7 +62,7 @@ const TinymistFluidView = (() => {
     if (n && e && south && w && corners.every(u=>liquid(u)===kind)) return;
     // The front bank can cover part of the water in this projection.
     const rise=u=>Math.min(20,Math.max(0,((u?.elev ?? 0)-(t.biome.water ? 0 : t.elev))*12));
-    const bottom=44-(south ? 0 : rise(neighbors.s));
+    const bottom=44;
     const outer=[[-1,-1],[49,-1],[49,45],[-1,45]];
     const k=7+s*4;
     const rim=[
@@ -100,14 +100,14 @@ const TinymistFluidView = (() => {
       c.quadraticCurveTo(...a,...m); c.lineTo(...b); c.lineTo(bx,by);
       c.strokeStyle=hot ? '#391d22' : '#278fad'; c.lineWidth=i===0 ? 10 : 5; c.stroke();
       if (!hot) {
-        c.strokeStyle=i===0 || f<.42 ? '#39bbcc' : '#cbfff1';
+        c.strokeStyle=i===0 || f<.42 ? '#548888' : '#9cc7b7';
         c.lineWidth=i===0 ? 8 : 3.8; c.stroke();
       }
-      const earth=i===0 && rise(around[i]) ? '#836254' : land(around[i]);
+      const earth=i===0 && rise(around[i]) ? '#49443a' : land(around[i]);
       c.lineTo(x1,y1); c.lineTo(x0,y0); c.closePath();
       c.fillStyle=earth; c.fill(); c.strokeStyle=earth; c.lineWidth=1; c.stroke();
       c.save(); c.translate(dy*1.25,-dx*1.25);
-      line(c,hot ? '#73473e' : '#cda581',2.4,[ax,ay,...a,...m,...b,bx,by]);
+      line(c,hot ? '#73473e' : '#807053',2.4,[ax,ay,...a,...m,...b,bx,by]);
       c.restore();
       c.beginPath(); c.moveTo(ax,ay);
       c.quadraticCurveTo(...a,...m); c.lineTo(...b); c.lineTo(bx,by);
@@ -131,7 +131,7 @@ const TinymistFluidView = (() => {
     // Broad ribbons repeat in world space so they continue across a channel.
     const u=((t.x%3)+3)%3*48, v=((t.y%3)+3)%3*44;
     c.save(); c.translate(-u,-v);
-    shard(c,'#90ffe57a',[4,40,59,23,71,26,118,15,108,32,89,34,41,49,26,44]);
+    shard(c,'#67bab960',[4,40,59,23,71,26,118,15,108,32,89,34,41,49,26,44]);
     shard(c,'#118ec637',[23,107,51,95,64,100,78,94,113,97,139,92,114,108,72,109,66,106,38,116]);
     shard(c,'#148fba29',[1,66,16,63,29,69,55,64,37,77,21,76]);
     c.restore();
@@ -279,14 +279,14 @@ const TinymistFluidView = (() => {
     else if (t.rock) magma(c,t,neighbors,s,time);
     else {
       const hot=kind==='lava';
-      c.fillStyle=hot ? '#623834' : '#51d6da';
+      c.fillStyle=hot ? '#623834' : '#39767b';
       c.fillRect(-2,-2,52,48);
       if (hot) magma(c,t,neighbors,s,time);
       else water(c,t,neighbors,s,time);
       shore(c,t,neighbors,hot,s);
     }
     c.restore();
-    if (kind==='water' && t.x===3 && t.y===5 && t.biome.water && neighbors.n?.elev===1) spring(c,time);
+
     c.restore();
   }
 
@@ -346,5 +346,5 @@ const TinymistFluidView = (() => {
     ).join('');
     return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" stroke-linejoin="round">${body}</svg>`;
   }
-  return {draw,fall,bucket,icon};
+  return {draw,fall,spring,bucket,icon};
 })();

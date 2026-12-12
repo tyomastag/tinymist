@@ -19,16 +19,16 @@
       --border: rgba(220, 230, 226, 0.14);
       --border-strong: rgba(220, 230, 226, 0.25);
       --text-main: #ede9df;
-      --text-muted: #8e9a95;
+      --text-muted: #a6b0ab;
       --accent-amber: #f4c96b;
       --accent-mint: #9ef7c8;
       --accent-red: #dc5c5c;
       --accent-blue: #7ab8e8;
       --accent-violet: #c084fc;
-      --rank-c: #7f8c8d;
-      --rank-b: #5c9ce6;
-      --rank-a: #a4c639;
-      --rank-s: #f4b942;
+      --rank-c: #596465;
+      --rank-b: #496583;
+      --rank-a: #a9b980;
+      --rank-s: #d4b377;
     }
 
     * {
@@ -109,8 +109,8 @@
     }
 
     .hud-bar, .bottom-dock.glass {
-      background: #161a20f7;
-      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px #cba56557 inset;
+      background: #14191dfc;
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px #eeeae31c inset;
     }
     .hud-bar {
       display: flex;
@@ -213,20 +213,20 @@
       transform: translateX(-50%);
       bottom: max(12px, env(safe-area-inset-bottom));
       z-index: 25;
-      width: min(282px, 100% - 24px);
+      width: min(328px, 100% - 20px);
       border-radius: 20px;
-      padding: 2px 6px;
+      padding: 4px;
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
     }
-    .bottom-dock:has(.interaction-inbox:not([hidden])) { width: min(340px, 100% - 24px); }
+    .bottom-dock:has(.interaction-inbox:not([hidden])) { width: min(390px, 100% - 20px); }
     .dock-btn {
       position: relative;
       background: transparent;
       border: 0;
       border-radius: 14px;
-      color: #e6e3d6;
+      color: #b7c0bc;
       padding: 4px 1px;
       display: flex;
       flex-direction: column;
@@ -242,12 +242,42 @@
       width: 22px;
       height: 22px;
       fill: none;
-      stroke: #dfc590;
+      stroke: currentColor;
       stroke-width: 1.65;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .dock-btn.active { color: var(--accent-amber); }
+    .hud-right { position:relative; }
+    #heroBadge { top:-6px; right:-4px; }
+    .dock-btn { min-height:46px; }
+    .dock-btn.active { color: var(--text-main); }
+    @media (hover:hover) { .dock-btn:hover { background:#ffffff0b; color:var(--text-main); } }
+    .dock-btn[aria-pressed=true] {
+      color: #e0eadf;
+      background: #303b38;
+      box-shadow: inset 0 0 0 1px #b1c7b270;
+    }
+    .dock-btn:focus-visible, .hud-bar button:focus-visible { outline: 2px solid var(--accent-blue); }
+    .field-tools {
+      position:fixed;
+      display:flex;
+      max-width: min(390px, 100% - 20px);
+      bottom:calc(max(12px,env(safe-area-inset-bottom)) + 68px);
+      left:50%;
+      transform:translateX(-50%);
+      border-radius:15px;
+      padding:4px;
+      gap:4px;
+      z-index:24;
+    }
+    .field-tools[hidden], .tile-sheet.open ~ .field-tools { display:none; }
+    .field-tools .btn { flex:none; white-space:nowrap; min-height:40px; font-size:12px; }
+    .field-tools .materials { display:flex; gap:5px; overflow-x:auto; padding:6px; scrollbar-width:thin; }
+    .field-tools .materials:empty { display:none; }
+    .material-hint { display:flex; align-items:center; white-space:nowrap; padding:0 12px; color:var(--text-muted); }
+    .field-tools .rank-badge { display:none; }
+    .toast-wrap:has(~ .field-tools:not([hidden])) { bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px); }
+    .side-controls:has(~ .field-tools:not([hidden])) { bottom:calc(max(12px,env(safe-area-inset-bottom)) + 148px); }
     .dock-btn.active svg, .dock-btn.has-unread svg { stroke: currentColor; }
     .dock-badge {
       position: absolute;
@@ -274,7 +304,7 @@
       position: fixed;
       left: 50%;
       transform: translateX(-50%) translateY(135%);
-      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px);
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 67px);
       z-index: 30;
       width: calc(100% - 20px);
       max-width: 420px;
@@ -330,13 +360,10 @@
     }
     .sheet-lore {
       margin: 7px 0 0;
-      font-size: 11px;
-      font-style: italic;
+      font-size: 12px;
+      line-height: 1.4;
       color: #d4dfd7;
-      background: rgba(0,0,0,0.28);
-      border-left: 2.5px solid var(--accent-amber);
-      padding: 5px 8px;
-      border-radius: 0 6px 6px 0;
+
       display: none;
     }
     .sheet-lore.show { display: block; }
@@ -391,9 +418,9 @@
     .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
     .btn:disabled { opacity: 0.36; cursor: not-allowed; }
     .btn-primary { background: #e8e0cf; color: var(--ink); }
-    .btn-amber { background: var(--accent-amber); color: var(--ink); }
+    .btn-amber { background: #d3cdba; color: var(--ink); }
     .btn-danger { background: var(--accent-red); color: #fff; }
-    .btn-mint { background: #2f664d; color: #e8fff3; }
+    .btn-mint { background: #42564c; color: #e9f1e8; }
     .btn-ghost { background: #23292f; color: var(--text-main); }
 
     /* Drawer Modals */
@@ -490,9 +517,9 @@
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--parchment-warm);
+      background: var(--parchment-card);
       border-color: var(--ink);
-      color: var(--accent-amber);
+      color: var(--text-main);
     }
 
     .recipe-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
@@ -502,12 +529,10 @@
       font-size: 9.5px;
       font-weight: 700;
       font-family: ui-monospace, monospace;
-      padding: 2px 5px;
-      border-radius: 5px;
-      border: 1px solid var(--ink);
+      padding: 1px 5px 1px 0;
     }
-    .cost-chip.ok { color: var(--accent-mint); background: rgba(158, 247, 200, 0.12); }
-    .cost-chip.no { color: #f08a8a; background: rgba(220, 92, 92, 0.14); }
+    .cost-chip.ok { color: #bdcbbb; }
+    .cost-chip.no { color: #d3a499; }
 
     .recipe-card > .btn {
       flex: 0 0 auto;
@@ -515,7 +540,7 @@
       font-size: 11px;
       font-weight: 800;
     }
-    .recipe-card > .btn:disabled { background: #2c3338; color: var(--text-muted); }
+    .recipe-card > .btn:disabled { background: transparent; opacity:1; border-color: transparent; box-shadow:none; color: #9da69f; }
 
     .atlas-grid {
       display: grid;
@@ -577,30 +602,31 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-  <link rel="stylesheet" href="game-ui.css">
+  <link rel="stylesheet" href="game-ui.css?v=iso-1">
   <link rel="stylesheet" href="interaction-panels.css?v=ink-1">
-  <link rel="stylesheet" href="character-view.css">
+  <link rel="stylesheet" href="character-view.css?v=iso-1">
   <link rel="stylesheet" href="combat-panel.css?v=hunt-1">
-  <link rel="stylesheet" href="expeditions.css?v=ink-1">
+  <link rel="stylesheet" href="expeditions.css?v=iso-1">
 </head>
 <body>
   <main id="game" inert>
-  <canvas id="worldCanvas"></canvas>
+  <canvas id="worldCanvas" aria-label="World map. Tap to walk or gather. Hold to inspect. Use arrow keys to move."></canvas>
 
   <header class="top-hud">
     <div class="hud-bar glass">
-      <button type="button" class="hud-left" id="locationButton" title="Open the atlas">
+      <button type="button" class="hud-left" id="locationButton" title="Atlas (M)">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="#e0c58e" stroke-width="1.5" fill="none"/>
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
           <path d="M18 5L14 14 6 19 10 10Z" fill="#ede9df"/>
-          <path d="M18 5L14 14 10 10Z" fill="#f3b34d"/>
+          <path d="M18 5L14 14 10 10Z" fill="#93998c"/>
         </svg>
         <span id="hudBiomeName" class="hud-biome-name">Duskwatch</span>
         <span id="hudHeight" class="hud-height" hidden></span>
       </button>
-      <button id="hudLvlBtn" class="hud-right" title="Character profile">
+      <button id="hudLvlBtn" class="hud-right" title="Character profile" aria-label="Hero">
+        <span id="heroBadge" class="dock-badge"></span>
         <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M10 18L2 10Q-1 5 4 2Q7 1 10 5Q15 -1 19 5Q21 10 10 18" fill="#e47b6f"/>
+          <path d="M10 18L2 10Q-1 5 4 2Q7 1 10 5Q15 -1 19 5Q21 10 10 18" fill="#c48171"/>
         </svg>
         <span id="hudHpText" aria-label="HP">12/12</span>
       </button>
@@ -621,7 +647,7 @@
     </button>
   </header>
 
-  <div id="toastWrap" class="toast-wrap"></div>
+  <div id="toastWrap" class="toast-wrap" role="status"></div>
 
   <div id="sideControls" class="side-controls">
     <button id="btnRecenter" class="icon-btn" title="Center on your character (Space)">
@@ -653,24 +679,28 @@
     <div id="sheetActions" class="sheet-actions"></div>
   </section>
 
-  <nav class="bottom-dock glass">
-    <button class="dock-btn" data-drawer="hero">
-      <span id="heroBadge" class="dock-badge">5</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20Q6 16 5 12C4 0 20 0 19 12Q18 16 21 20L16 18L12 21L8 18Z M9.5 10v2m5-2v2"/></svg>
-      <span>Hero</span>
+  <div id="fieldTools" class="field-tools glass" hidden></div>
+  <nav class="bottom-dock glass" aria-label="Map controls">
+    <button class="dock-btn" data-mode="walk" aria-pressed="true" title="Walk or gather (1) · Hold to inspect">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c0-4 1-7 3-7s3 3 2 7l-.6 2H5.5ZM6 15h3v1a1.5 1.5 0 0 1-3 0ZM19 15c0-4-1-7-3-7s-3 3-2 7l.6 2h3.9ZM15 20h3v.5a1.5 1.5 0 0 1-3 0Z"/></svg>
+      <span>Walk</span>
     </button>
-    <button class="dock-btn" data-drawer="craft">
+    <button class="dock-btn" data-mode="mine" aria-pressed="false" title="Mine (2)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8 3.5 18.5a1.5 1.5 0 0 0 2 2L16 10M5 3.5Q19 3 20.5 19 17 10 5 3.5ZM15 6l2-2 3 3-2 2"/></svg>
+      <span>Mine</span>
+    </button>
+    <button class="dock-btn" data-mode="build" aria-pressed="false" title="Build (3)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg>
+      <span>Build</span>
+    </button>
+    <button class="dock-btn" data-drawer="craft" title="Craft (R)">
       <span id="craftBadge" class="dock-badge">!</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11L3 20L5 22L15 12M4 7Q10 0 15 5L21 11L17 15L10 8L4 7ZM16 14L20 10"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10 3 7V5h9v2h9l-3 4-4 1v3l3 2v2H6v-2l3-2v-5ZM6 19h11"/></svg>
       <span>Craft</span>
     </button>
-    <button class="dock-btn" data-drawer="bag">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5Q9 1 12 2Q15 1 15 5M5 6Q12 4 19 6L21 19Q20 22 4 20Q2 19 5 6ZM4 11Q12 14 20 11M12 11v4"/></svg>
+    <button class="dock-btn" data-drawer="bag" title="Bag (B)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0M5 10q0-5 5-5h4q5 0 5 5l1 9q0 2-2 2H6q-2 0-2-2ZM5 11q7 3 14 0m-7 2v3"/></svg>
       <span>Bag</span>
-    </button>
-    <button class="dock-btn" data-drawer="atlas">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5L9 2.5L15 5L22 2.5V19L15 21.5L9 19L2 21.5ZM9 3V19M15 5V21"/></svg>
-      <span>Atlas</span>
     </button>
   </nav>
 
@@ -701,35 +731,37 @@
   <script src="legacy-copy.js?v=en-1"></script>
   <script src="telegram-auth.js?v=en-1"></script>
   <script src="online-world.js?v=hunt-1"></script>
-  <script src="mob-pursuit.js?v=caves-1"></script>
+  <script src="mob-pursuit.js?v=iso-1"></script>
   <script src="peer-motion.js?v=blocks-1"></script>
+  <script src="field-actions.js?v=1"></script>
   <script src="game-ui.js?v=en-1"></script>
   <script src="interaction-panels.js?v=ink-1"></script>
-  <script src="terrain.js?v=currents-1"></script>
+  <script src="terrain.js?v=seams-1"></script>
   <script src="fluid-world.js?v=1"></script>
-  <script src="fluid-view.js?v=ink-1"></script>
+  <script src="fluid-view.js?v=iso-1"></script>
   <script src="buckets.js?v=1"></script>
   <script src="field-creature-data.js?v=3"></script>
   <script src="field-creatures.js?v=2"></script>
-  <script src="./actors.js?v=en-1"></script>
-  <script src="village.js?v=ink-1"></script>
-  <script src="highlands.js?v=1"></script>
-  <script src="wild-view.js?v=ink-1"></script>
-  <script src="grove.js?v=ink-1"></script>
-  <script src="landmarks.js?v=ink-1"></script>
+  <script src="./actors.js?v=iso-1"></script>
+  <script src="village.js?v=iso-1"></script>
+  <script src="highlands.js?v=iso-1"></script>
+  <script src="wild-view.js?v=iso-1"></script>
+  <script src="grove.js?v=iso-1"></script>
+  <script src="landmarks.js?v=iso-1"></script>
   <script src="cave-map.js?v=1"></script>
-  <script src="block-slopes.js?v=1"></script>
+  <script src="block-slopes.js?v=iso-1"></script>
   <script src="cave-expedition.js?v=walls-1"></script>
-  <script src="terrain-window.js?v=walls-1"></script>
-  <script src="cave-view.js?v=ink-1"></script>
-  <script src="character-view.js?v=en-1"></script>
+  <script src="isometric.js?v=1"></script>
+  <script src="terrain-window.js?v=iso-1"></script>
+  <script src="cave-view.js?v=iso-1"></script>
+  <script src="character-view.js?v=iso-1"></script>
   <script src="field-catalog.js?v=1"></script>
   <script src="field-supplies.js?v=ink-1"></script>
-  <script src="item-art.js?v=ink-1"></script>
+  <script src="item-art.js?v=iso-1"></script>
   <script src="mob-rewards.js?v=hunt-1"></script>
   <script src="hunt-board.js?v=caves-1"></script>
-  <script src="workbench.js?v=ink-1"></script>
-  <script src="combat-panel.js?v=hunt-1"></script>
+  <script src="workbench.js?v=iso-1"></script>
+  <script src="combat-panel.js?v=iso-1"></script>
   <script>
     (() => {
       'use strict';
@@ -741,11 +773,11 @@
       const { depth: floorOf, localY } = delve;
       const TILE_W = 48;
       const TILE_H = 44;
-      const ELEV_STEP = 12;
+      const iso = TinymistIso;
       const INITIAL_RADIUS = 14.5;
       const REVEAL_RADIUS = 9.2;
       const INK = '#090b0d';
-      const VOID_BG = '#090b0d';
+      const VOID_BG = '#0c1015';
 
       const DIRS_8 = [
         { dx:  0, dy: -1, cost: 1 }, { dx:  1, dy: -1, cost: Math.SQRT2 },
@@ -794,38 +826,38 @@
 
       // =========================================================================
       const BIOMES = [
-        { id: 0,  name: 'Stillwater',     top: '#229ea9', cliff: '#42545b', lip: null,      water: true,  props: ['reeds'] },
-        { id: 1,  name: 'Wispfen',      top: '#338e84', cliff: '#435354', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
-        { id: 2,  name: 'Mistdeep',     top: '#267889', cliff: '#3a4751', lip: null,      water: true,  props: [] },
-        { id: 3,  name: 'Mossgrown Ruins',      top: '#536849', cliff: '#464038', lip: '#75864b', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
-        { id: 4,  name: 'Mistfen',      top: '#426051', cliff: '#3e3a39', lip: '#60795a', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
-        { id: 5,  name: 'Sporeglow',     top: '#3a5251', cliff: '#423940', lip: '#56745e', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
-        { id: 6,  name: 'Amberwood',       top: '#90603c', cliff: '#503937', lip: '#ac7445', water: false, props: ['pine', 'pine', 'spire', 'pine', 'lanternpost'] },
-        { id: 7,  name: 'Silverpines',     top: '#415d54', cliff: '#303334', lip: '#5e7355', water: false, props: ['pine', 'runestone', 'pine', 'mushrooms_cyan', 'pine'] },
-        { id: 8,  name: 'Duskgrove',     top: '#425943', cliff: '#3a3337', lip: '#647347', water: false, props: ['deadtree', 'pine', 'pine', 'arch', 'pine'] },
-        { id: 9,  name: 'Black Orchard',         top: '#5d4840', cliff: '#433238', lip: '#825645', water: false, props: ['deadtree', 'deadtree', 'cross', 'altar', 'deadtree'] },
-        { id: 10, name: 'Rotgully',       top: '#536445', cliff: '#403738', lip: '#6b794c', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
-        { id: 11, name: 'Crimson Bogs',      top: '#754246', cliff: '#443037', lip: '#925245', water: false, props: ['deadtree', 'reeds', 'altar'] },
-        { id: 12, name: 'Bloodheather',    top: '#814140', cliff: '#4c3230', lip: '#a95342', water: false, props: ['altar', 'cross', 'runestone'] },
-        { id: 13, name: 'Ghostlow',  top: '#386363', cliff: '#33343d', lip: '#517869', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
-        { id: 14, name: 'Ash Wastes',  top: '#655955', cliff: '#45343a', lip: '#897367', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
-        { id: 15, name: 'Basalt Cliffs',  top: '#555659', cliff: '#39313a', lip: '#727274', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
-        { id: 16, name: 'Crystal Rift', top: '#455461', cliff: '#3e323d', lip: '#657685', water: false, props: ['crystals', 'obelisk', 'crystals', 'arch'] },
-        { id: 17, name: 'Bone Barrow',    top: '#8f6c4a', cliff: '#503736', lip: '#b48a59', water: false, props: ['ribcage', 'cross', 'altar'] },
-        { id: 18, name: 'Salt Flats',     top: '#a39375', cliff: '#534537', lip: '#c9b98b', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
-        { id: 19, name: 'Obsidian Shore', top: '#4c3b4e', cliff: '#352935', lip: '#6c536a', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
-        { id: 20, name: 'Moonlit Terraces',     top: '#6b6864', cliff: '#40383f', lip: '#88867b', water: false, props: ['citadel', 'arch', 'runestone'] },
-        { id: 21, name: 'Rustfallen Ruins',       top: '#895441', cliff: '#554039', lip: '#ae6c4d', water: false, props: ['citadel', 'spire', 'deadtree'] },
-        { id: 22, name: 'Old Road',      top: '#66604e', cliff: '#4b3837', lip: '#79735b', water: false, props: ['lanternpost', 'cross', 'runestone'] },
-        { id: 23, name: 'Forgotten Citadel',   top: '#63595b', cliff: '#45363a', lip: '#847674', water: false, props: ['citadel', 'spire', 'arch'] },
-        { id: 24, name: 'Sulfur Crater',      top: '#815b34', cliff: '#503833', lip: '#9b7342', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
-        { id: 25, name: 'Petrified Wood',       top: '#545247', cliff: '#36303b', lip: '#706f59', water: false, props: ['obelisk', 'pine', 'runestone'] },
-        { id: 26, name: 'Starfall Plateau',     top: '#585168', cliff: '#423243', lip: '#807188', water: false, props: ['crystals', 'spire', 'runestone'] },
-        { id: 27, name: 'Coal Bluffs',       top: '#524f48', cliff: '#37313a', lip: '#6e665b', water: false, props: ['cavemouth', 'mushrooms_cyan', 'cavemouth', 'obelisk'] },
-        { id: 28, name: 'Black Obelisk',     top: '#42434a', cliff: '#302932', lip: '#5f5f64', water: false, props: ['obelisk', 'altar', 'spire'] },
-        { id: 29, name: 'Snowbound Graveyard',     top: '#9aadb1', cliff: '#51454c', lip: '#cadbdb', water: false, props: ['snowpine', 'cross', 'runestone'] },
-        { id: 30, name: 'Icepeak',        top: '#93acb6', cliff: '#4c4249', lip: '#c3d8e4', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
-        { id: 31, name: 'Frostpass',   top: '#728a96', cliff: '#433c45', lip: '#9cb8bc', water: false, props: ['snowpine', 'arch', 'snowpine', 'lanternpost', 'snowpine'] }
+        { id: 0,  name: 'Stillwater',     top: '#32656a', cliff: '#363733', lip: null,      water: true,  props: ['reeds'] },
+        { id: 1,  name: 'Wispfen',      top: '#395d5f', cliff: '#363733', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
+        { id: 2,  name: 'Mistdeep',     top: '#334e57', cliff: '#363733', lip: null,      water: true,  props: [] },
+        { id: 3,  name: 'Mossgrown Ruins',      top: '#485746', cliff: '#363733', lip: '#59654a', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
+        { id: 4,  name: 'Mistfen',      top: '#3d524a', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
+        { id: 5,  name: 'Sporeglow',     top: '#374f4c', cliff: '#363733', lip: '#59654a', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
+        { id: 6,  name: 'Amberwood',       top: '#655b42', cliff: '#363733', lip: '#59654a', water: false, props: ['pine', 'pine', 'spire', 'pine', 'lanternpost'] },
+        { id: 7,  name: 'Silverpines',     top: '#3c504b', cliff: '#363733', lip: '#59654a', water: false, props: ['pine', 'runestone', 'pine', 'mushrooms_cyan', 'pine'] },
+        { id: 8,  name: 'Duskgrove',     top: '#394e42', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'pine', 'pine', 'arch', 'pine'] },
+        { id: 9,  name: 'Black Orchard',         top: '#514d40', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'deadtree', 'cross', 'altar', 'deadtree'] },
+        { id: 10, name: 'Rotgully',       top: '#4a5340', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
+        { id: 11, name: 'Crimson Bogs',      top: '#564943', cliff: '#363733', lip: '#59654a', water: false, props: ['deadtree', 'reeds', 'altar'] },
+        { id: 12, name: 'Bloodheather',    top: '#5b4843', cliff: '#363733', lip: '#59654a', water: false, props: ['altar', 'cross', 'runestone'] },
+        { id: 13, name: 'Ghostlow',  top: '#3c5151', cliff: '#363733', lip: '#59654a', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
+        { id: 14, name: 'Ash Wastes',  top: '#514c4a', cliff: '#323034', lip: '#625747', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
+        { id: 15, name: 'Basalt Cliffs',  top: '#4c5051', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
+        { id: 16, name: 'Crystal Rift', top: '#454f57', cliff: '#323034', lip: '#625747', water: false, props: ['crystals', 'obelisk', 'crystals', 'arch'] },
+        { id: 17, name: 'Bone Barrow',    top: '#685848', cliff: '#323034', lip: '#625747', water: false, props: ['ribcage', 'cross', 'altar'] },
+        { id: 18, name: 'Salt Flats',     top: '#756952', cliff: '#323034', lip: '#625747', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
+        { id: 19, name: 'Obsidian Shore', top: '#3a3941', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
+        { id: 20, name: 'Moonlit Terraces',     top: '#55554c', cliff: '#323034', lip: '#625747', water: false, props: ['citadel', 'arch', 'runestone'] },
+        { id: 21, name: 'Rustfallen Ruins',       top: '#645043', cliff: '#323034', lip: '#625747', water: false, props: ['citadel', 'spire', 'deadtree'] },
+        { id: 22, name: 'Old Road',      top: '#4f5144', cliff: '#323034', lip: '#625747', water: false, props: ['lanternpost', 'cross', 'runestone'] },
+        { id: 23, name: 'Forgotten Citadel',   top: '#565251', cliff: '#323034', lip: '#625747', water: false, props: ['citadel', 'spire', 'arch'] },
+        { id: 24, name: 'Sulfur Crater',      top: '#5c493e', cliff: '#323034', lip: '#625747', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
+        { id: 25, name: 'Petrified Wood',       top: '#494e41', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'pine', 'runestone'] },
+        { id: 26, name: 'Starfall Plateau',     top: '#4b4c53', cliff: '#323034', lip: '#625747', water: false, props: ['crystals', 'spire', 'runestone'] },
+        { id: 27, name: 'Coal Bluffs',       top: '#454443', cliff: '#323034', lip: '#625747', water: false, props: ['cavemouth', 'mushrooms_cyan', 'cavemouth', 'obelisk'] },
+        { id: 28, name: 'Black Obelisk',     top: '#404247', cliff: '#323034', lip: '#625747', water: false, props: ['obelisk', 'altar', 'spire'] },
+        { id: 29, name: 'Snowbound Graveyard',     top: '#728189', cliff: '#42494e', lip: '#92a2a3', water: false, props: ['snowpine', 'cross', 'runestone'] },
+        { id: 30, name: 'Icepeak',        top: '#839197', cliff: '#42494e', lip: '#92a2a3', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
+        { id: 31, name: 'Frostpass',   top: '#637780', cliff: '#42494e', lip: '#92a2a3', water: false, props: ['snowpine', 'arch', 'snowpine', 'lanternpost', 'snowpine'] }
       ];
 
       const RESOURCES = {
@@ -837,6 +869,7 @@
         stone:   { name: 'Stone',   color: '#a2aeb3' },
         herb:    { name: 'Herbs',    color: '#7fd17b' },
         bone:    { name: 'Bone',    color: '#e6dec8' },
+        raw_iron:{ name: 'Iron Ore', color: '#cb8f62' },
         iron:    { name: 'Iron',   color: '#b8c4cf' },
         coal:    { name: 'Coal',    color: '#e86f3a' },
         crystal: { name: 'Crystal', color: '#63c5eb' },
@@ -871,6 +904,11 @@
         { id: 'pick_stone',   cat: 'tool', slot: 'tool', rank: 'C', stars: 1, icon: 'pick_stone',   name: 'Stone Pickaxe',    desc: '+1 to harvests · layers 2–7',       cost: { wood: 2, stone: 2 },             unlock: [],              toolTier: 1, bonus: { str: 1 } },
         { id: 'pick_iron',    cat: 'tool', slot: 'tool', rank: 'B', stars: 2, icon: 'pick_iron',    name: 'Iron Pickaxe',    desc: '+2 to harvests · down to layer 17',       cost: { wood: 2, iron: 3, coal: 1 },     unlock: ['iron'],        toolTier: 2, bonus: { str: 2 } },
         { id: 'hammer_break', cat: 'tool', slot: 'tool', rank: 'A', stars: 3, icon: 'hammer_break', name: 'Ruinhammer',  desc: '+3 to harvests · any depth',  cost: { iron: 4, coal: 2, crystal: 2 },  unlock: ['crystal'],     toolTier: 3, bonus: { str: 4 } },
+
+        { id: 'charcoal',     cat: 'tool', rank: 'C', stars: 1, icon: 'charcoal', name: 'Charcoal',
+          desc: 'Burn 2 Wood for 1 Coal.', cost: { wood: 2 }, unlock: [], output: 'coal', yield: 1 },
+        { id: 'smelt_iron',   cat: 'tool', rank: 'B', stars: 2, icon: 'smelt_iron', name: 'Smelt Iron',
+          desc: 'Smelt 2 Iron Ore with 1 Coal for 3 Iron.', cost: { raw_iron: 2, coal: 1 }, unlock: ['raw_iron'], output: 'iron', yield: 3 },
 
         { id: 'wep_bone',     cat: 'equip', slot: 'weapon', rank: 'C', stars: 1, icon: 'wep_bone',    name: 'Bone Dagger',  desc: '+2 Strength (+2 max HP)',            cost: { wood: 2, bone: 2 },              unlock: ['bone'],        bonus: { str: 2 } },
         { id: 'wep_iron',     cat: 'equip', slot: 'weapon', rank: 'B', stars: 2, icon: 'wep_iron',    name: 'Iron Cleaver',   desc: '+4 Strength (+4 max HP)',            cost: { iron: 3, coal: 2 },              unlock: ['iron'],        bonus: { str: 4 } },
@@ -1105,6 +1143,7 @@
         const t = floorOf(y) ? delve.tile(x,y,hash2D(x,y,777)) : naturalSurface(x,y);
         tileCache.set(key,t);
         delve.shape(t, naturalSurface);
+        if (t.slope) t.prop = null;
         if (t.rock && t.caveDepth===2 && hash2D(x,y,942)<.2) t.vent=true;
         TinymistBuckets.spring(t);
         return t;
@@ -1121,26 +1160,18 @@
             fbm2D(x * 0.056 - 11.4, y * 0.056 + 37.8, 303),
             fbm2D(x * 0.062 + 63.2, y * 0.062 + 9.7, 404))];
         const rProp = hash2D(x, y, 909);
-        const propChance = biome.water ? 0.07 : 0.20;
-        let prop = null;
-        if (biome.props.length > 0 && !(x === 0 && y === 0) && rProp < propChance) {
-          const idx = Math.floor(hash2D(x, y, 919) * biome.props.length);
-          prop = { type: biome.props[idx], seed: hash2D(x, y, 929), depletedUntil: 0 };
-        }
-
-        if (safe || approach) {
-          prop = approach && !['pond', 'bank'].includes(approach)
-            ? { type: approach, seed: rProp, depletedUntil: 0 } : null;
-        }
+        const type = safe || approach
+          ? (approach && !['pond', 'bank'].includes(approach) ? approach : null)
+          : TinymistHighlands.resource(x, y, biome, rProp, valueNoise2D, hash2D);
+        const prop = type ? { type, seed: approach ? rProp : hash2D(x, y, 929), depletedUntil: 0 } : null;
 
         const tile = {
           settlement: TinymistVillage.landmark(x, y),
           road: TinymistVillage.gateRoad(x, y),
           x, y, elev, biome, prop,
+          slopeObstacle: rProp < .20,
           isBridge: false,
           detailSeed: hash2D(x, y, 777),
-          stalSeed1: 9 + hash2D(x, y, 31) * 14,
-          stalSeed2: 13 + hash2D(x, y, 37) * 17,
           discovered: false
         };
         return tile;
@@ -1302,7 +1333,7 @@
         else floatingTexts.push(label);
         for (let i = 0; i < 6; i++) emitSmokePuff(pos.x, pos.y - 4, (Math.random() - 0.5) * 55, (Math.random() - 0.5) * 55, false);
         updateTopHUD();
-        openTileSheet(tile);
+        if (selectedTile===tile) openTileSheet(tile);
       }
 
       function breakBlock(tile) {
@@ -1353,7 +1384,7 @@
       function placeBlockOnTile(tile, id) {
         if (online) return online.send('build', { x: tile.x, y: tile.y, id });
         if (!mayEditTerrain(tile) || tile.elev >= TinymistTerrain.maxElevation ||
-            tile.prop || !TinymistTerrain.materials[id] || !(materialBag(id)[id] > 0)) return;
+            tile.prop || !TinymistTerrain.blocks.includes(id) || !(materialBag(id)[id] > 0)) return;
         const col = editColumn(tile);
         currents.dam(tile);
         col.placed.push(id);
@@ -1370,7 +1401,8 @@
         tile.prop = { type: propType, seed: Math.random(), depletedUntil: 0, playerBuilt: true };
         TinymistTerrain.restartGrass(tile);
         showToast(msg);
-        openTileSheet(tile);
+        refreshFieldTools();
+        if (selectedTile===tile) openTileSheet(tile);
       }
 
       // =========================================================================
@@ -1427,7 +1459,7 @@
         if(rocky && p(635)<.30) return FLINT;
         if(forest && p(633)<.50) return BAMBOO_PANDA;
         if(marsh && p(636)<.42) return MARSH_FLY;
-        return MOB_TEMPLATES[Math.floor(Math.random()*MOB_TEMPLATES.length)];
+        return MOB_TEMPLATES[TinymistMob.resident(t.biome.id, p(627))];
       }
 
       function spawnSingleMob(cx, cy, maxDist, minDist, defeated = null, region = null) {
@@ -2060,16 +2092,6 @@
         });
       }
 
-      function drawVectorProp(c, tile, left, top, time, nowMs) {
-        const x=left+TILE_W/2,y=top+TILE_H*.58;
-        const hero=tileToWorldCenter(player.renderX,player.renderY,player.renderElev);
-        c.save();
-        const tree=tile.prop.type==='pine' || tile.prop.type==='snowpine';
-        if (Math.abs(x-hero.x)<23 && y>hero.y+10 && y<hero.y+(tree?68:40)) c.globalAlpha*=.45;
-        TinymistLandmarks.draw(c,tile,x,y,time,tile.prop.depletedUntil>nowMs);
-        c.restore();
-      }
-
       function drawLootBagOnMap(c, bag, time) {
         const t = tileCache.get(tileKey(bag.x, bag.y));
         if (!t || !t.discovered) return;
@@ -2102,15 +2124,8 @@
         c.restore();
       }
 
-      function heightOffset(elev) {
-        // Keep deep shafts and towers inside reach of a tap on this 3/4 map.
-        if (elev < -6) return -6 * ELEV_STEP - 18 * (1 - Math.exp((elev+6) / 5));
-        if (elev > 9) return 9 * ELEV_STEP + 17 * (1 - Math.exp((9 - elev) / 5));
-        return elev * ELEV_STEP;
-      }
-
       function tileOffset(tile) {
-        return heightOffset(tile.biome.water && tile.elev<=0 ? 0 : tile.elev);
+        return iso.lift(tile.biome.water && tile.elev<=0 ? 0 : tile.elev);
       }
 
       function terrainSurface(tile) {
@@ -2122,84 +2137,66 @@
         return tile.biome;
       }
 
-      function drawVectorTile(c, tile, time) {
-        const tx = tile.x, ty = tile.y;
-        const left = tx * TILE_W, top = ty * TILE_H - tileOffset(tile);
-        const surface = terrainSurface(tile);
-        const grass = TinymistTerrain.grassGrowth(tile);
-        const wild = !tile.terrain && !tile.road && !isInSettlement(tx,ty);
-
-        const nN = tileCache.get(tileKey(tx, ty - 1));
-        const nS = tileCache.get(tileKey(tx, ty + 1));
-        const nW = tileCache.get(tileKey(tx - 1, ty));
-        const nE = tileCache.get(tileKey(tx + 1, ty));
-
-        const dN = !!(nN && nN.discovered), dS = !!(nS && nS.discovered);
-        const dW = !!(nW && nW.discovered), dE = !!(nE && nE.discovered);
-
-        const southOffset = dS ? tileOffset(nS) : tileOffset(tile) - 18;
-        const hasCliffSouth = tileOffset(tile) > southOffset;
-
-        if (hasCliffSouth && !nS?.slope && !nS?.terrain?.dug && !tile.terrain?.dug) {
-          const cliffH = tileOffset(tile) - southOffset;
-          c.fillStyle = surface.side || tile.biome.cliff;
-          c.fillRect(left - 0.5, top + TILE_H - 1, TILE_W + 1, cliffH + 1.5);
-          c.fillStyle = 'rgba(9, 11, 13, 0.55)';
-          c.fillRect(left - 0.5, top + TILE_H, TILE_W + 1, Math.min(5, cliffH * 0.35));
-
-          if (!dS) {
-            const by = top + TILE_H + cliffH;
-            c.fillStyle = '#111519'; c.strokeStyle = INK; c.lineWidth = 1.8;
-            c.beginPath();
-            c.moveTo(left, by - 1); c.lineTo(left + TILE_W * 0.24, by + tile.stalSeed1);
-            c.lineTo(left + TILE_W * 0.46, by + 3); c.lineTo(left + TILE_W * 0.72, by + tile.stalSeed2);
-            c.lineTo(left + TILE_W, by - 1); c.closePath(); c.fill(); c.stroke();
-          }
-          if ((wild || tile.terrain) && !isLiquid(tile)) TinymistWild.face(c,tile,left,top+TILE_H,TILE_W,cliffH,hash2D);
-        }
-
-        c.fillStyle = surface.top;
-        c.fillRect(left - 0.5, top - 0.5, TILE_W + 1, TILE_H + 1);
-
-        if (grass > 0) {
-          c.fillStyle = `rgba(86, 128, 69, ${grass * 0.94})`;
-          c.fillRect(left, top, TILE_W, TILE_H);
-          c.strokeStyle = `rgba(185, 210, 135, ${grass * 0.52})`;
-          c.lineWidth = 1;
-          c.beginPath();
-          for (let i=0; i<7; i++) {
-            const x = left + 5 + hash2D(tx, ty, 810+i) * (TILE_W-10);
-            const y = top + 7 + hash2D(tx, ty, 827+i) * (TILE_H-12);
-            c.moveTo(x, y); c.lineTo(x-1.6, y-2.7); c.moveTo(x, y); c.lineTo(x+2.2, y-3.1);
-          }
-          c.stroke();
-        }
-
-        const wet = isLiquid(tile);
-        const cache = !tile.liquid && !floorOf(player.y) && TinymistSupplies.buried(tile,hash2D) && !tile.slope && !delve.cut(tile);
-        if (tile.terrain && !wet && grass < 0.65) {
-          TinymistWild.block(c,tile,left,top,TinymistTerrain.layerAt(tile,0,hash2D).id);
-        }
-        const near = {n:dN ? nN : null,s:dS ? nS : null,w:dW ? nW : null,e:dE ? nE : null};
-        if (tile.liquid || wet) {
-          TinymistBuckets.draw(c,tile,left,top,TILE_W,TILE_H,time,{
-            ...near, nw:lookup(tx-1,ty-1),ne:lookup(tx+1,ty-1),sw:lookup(tx-1,ty+1),se:lookup(tx+1,ty+1)
-          });
-        } else if (!isInSettlement(tx,ty)) {
-          if (!tile.terrain) TinymistWild.wash(c,left,top);
-          TinymistWild.rim(c,tile,left,top,near);
-          if (wild && !cache) TinymistWild.ground(c,tile,left,top,TILE_W,TILE_H,time);
-        }
-
-        if (TinymistVillage.gateRoad(tx, ty) && !isLiquid(tile)) {
+      function paintColumn(c,t,center,near,time) {
+        // Each visible face drops vertically to the adjacent surface.
+        for (const sign of [-1,1]) {
+          const u=sign===1 ? near.e : near.s;
+          const depth=u ? tileOffset(t)-tileOffset(u) : 18;
+          if (depth<=0) continue;
           c.save();
-          c.translate(left + TILE_W / 2, top + TILE_H / 2);
-          TinymistVillage.drawRoad(c, tile);
+          c.translate(center.x,center.y);
+          c.transform(-sign*iso.w/48,iso.h/48,0,1,sign*iso.w,0);
+          if (t.caveDepth || t.slope) TinymistCaveView.face(c,0,0,48,depth+1,t.caveDepth||0);
+          else {
+            c.fillStyle=terrainSurface(t).side || t.biome.cliff;
+            c.fillRect(-.65,-1,49.3,depth+1.6);
+            TinymistWild.face(c,t,0,0,48,depth,hash2D);
+            if (sign===1) {
+              c.fillStyle='#422f3040';
+              c.fillRect(0,0,48,depth);
+            }
+            if (u?.liquid && isLiquid(t) && u.liquid.kind===TinymistBuckets.kindAt(t)) {
+              const amount=TinymistBuckets.progress(u,time);
+              if (amount) TinymistFluidView.fall(c,0,-1,48,(depth+2)*amount,time,u.liquid.kind);
+            }
+          }
           c.restore();
         }
+      }
 
-        if (cache) {
-          TinymistSupplies.drawCache(c, left + TILE_W / 2, top + TILE_H / 2, reducedCreatureMotion.matches ? 0 : time);
+      function drawVectorTile(c,t,time,near,cache) {
+        const {x,y}=t;
+        const grass=TinymistTerrain.grassGrowth(t);
+        const wet=isLiquid(t);
+
+        if (isInSettlement(x,y)) return TinymistVillage.ground(c,t);
+        if (t.slope) return TinymistCaveView.slope(c,t,0,0,time,showSubtleGrid);
+        if (t.caveDepth) {
+          TinymistCaveView.ground(c,t,0,0,showSubtleGrid);
+          if (t.vent) TinymistBuckets.draw(c,t,0,0,TILE_W,TILE_H,time,{});
+          return;
+        }
+        c.fillStyle=terrainSurface(t).top;
+        c.fillRect(-1,-1,50,46);
+        if (grass>0) {
+          c.fillStyle='rgba(74, 94, 65, '+grass+')';
+          c.fillRect(0,0,TILE_W,TILE_H);
+        }
+        if (t.terrain && !wet && grass<.65) TinymistWild.block(c,t,0,0,TinymistTerrain.layerAt(t,0,hash2D).id);
+        if (t.liquid || wet) {
+          TinymistBuckets.draw(c,t,0,0,TILE_W,TILE_H,time,{
+            ...near, nw:lookup(x-1,y-1),ne:lookup(x+1,y-1),sw:lookup(x-1,y+1),se:lookup(x+1,y+1)
+          });
+        } else {
+          if (!t.terrain) TinymistWild.wash(c,t);
+          TinymistWild.rim(c,t,0,0,near);
+          if (t.road) {
+            c.translate(24,22);
+            TinymistVillage.drawRoad(c,t);
+          } else if (!cache && !TinymistVillage.terrainProtected(x,y)) {
+            const trace=TinymistTerrain.trace(t,hash2D);
+            if (trace) TinymistWild.trace(c,t,trace);
+          }
         }
       }
 
@@ -2228,8 +2225,11 @@
             const dy=step ? step.y-step.fromY : ent.y-ent.renderY;
             const moving=Math.hypot(dx,dy)>.035;
             const near=Math.hypot(ent.x-player.x,ent.y-player.y)<1.9;
-            if(moving) ent.facing=AtlasActors.msharikDirection(dx,dy,ent.facing);
-            else if(near) ent.facing=AtlasActors.msharikDirection(player.x-ent.x,player.y-ent.y,ent.facing);
+            if(moving) ent.facing=AtlasActors.msharikDirection(dx-dy,dx+dy,ent.facing);
+            else if(near) {
+              const a=player.x-ent.x,b=player.y-ent.y;
+              ent.facing=AtlasActors.msharikDirection(a-b,a+b,ent.facing);
+            }
             const state=moving ? 'crawl' : (ent.alerted || (near && !ent.aggro)) ? 'alert' : 'idle';
             const p=reducedCreatureMotion.matches ? 0 :
               moving ? (step ? ent.motionElapsed/step.duration : time*2.7)%1 : (time/(near?1.05:1.75))%1;
@@ -2249,7 +2249,7 @@
         const label = isTraveler ? (ent.murder ? 'Murder · ' : '') + ent.name + ' ' + ent.level : String(ent.level);
         const labelX = isTraveler ? x : x + size * 0.39;
         const labelY = isTraveler ? feet - size + 1 : y - 3;
-        const identified = isTraveler || ent.alerted || selectedTile===tile || ent.carryingLoot || ent.hp<ent.maxHp;
+        const identified = ent.kind==='player' || ent.alerted || selectedTile===tile || ent.carryingLoot || ent.hp<ent.maxHp;
         if (identified) c.strokeText(label, labelX, labelY);
         c.fillStyle = ent.murder ? '#ff8989' : ent.kind === 'player' ? '#9aebdb' : ent.carryingLoot ? '#ffda80' : ent.aggro ? '#f6aba0' : '#dbdfd6';
         if (identified) c.fillText(label, labelX, labelY);
@@ -2274,12 +2274,9 @@
       function drawGhostPlayer(c, time) {
         const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
         c.save();
-        const {vx,vy,lookX,lookY}=player;
+        const {vx,vy}=player;
+        const lookX=(player.lookX-player.lookY)*.71, lookY=(player.lookX+player.lookY)*.71;
         const size=delve.inPit(getTile(player.x,player.y)) ? 1 : 1.18;
-        const glow=c.createRadialGradient(pc.x,pc.y-6,6,pc.x,pc.y-6,32);
-        glow.addColorStop(0,'#83fff86a'); glow.addColorStop(1,'#68ffef00');
-        c.fillStyle=glow;
-        c.fillRect(pc.x-32,pc.y-38,64,64);
         TinymistCharacter.drawGhost(c,pc.x,pc.y,time,{vx,vy,lookX,lookY,size});
         c.restore();
       }
@@ -2289,7 +2286,8 @@
       // =========================================================================
       const canvas = document.getElementById('worldCanvas');
       const ctx = canvas.getContext('2d');
-      const camera = { x: 0, y: 0, vx: 0, vy: 0, zoom: 1.05, targetZoom: 1.05, followPlayer: true };
+      const zoom = Math.min(1.65, Math.max(1.04, window.innerWidth / 735));
+      const camera = { x: 0, y: 0, vx: 0, vy: 0, zoom, targetZoom: zoom, followPlayer: true };
       let showSubtleGrid = false;
       let selectedTile = null;
 
@@ -2300,7 +2298,7 @@
       }));
 
       function tileToWorldCenter(tx, ty, elev) {
-        return { x: tx * TILE_W + TILE_W * 0.5, y: localY(ty) * TILE_H + TILE_H * 0.5 - heightOffset(elev) };
+        return iso.project(tx,localY(ty),elev);
       }
       function screenToWorld(sx, sy) {
         return { x: (sx - canvas.clientWidth * 0.5) / camera.zoom + camera.x, y: (sy - canvas.clientHeight * 0.5) / camera.zoom + camera.y };
@@ -2309,20 +2307,31 @@
       let visibleBlocks = new Set(), pickableBlocks = new Set(), drawnBlocks = [], pitWalls = [];
       function pickTileAtScreen(sx, sy) {
         const w = screenToWorld(sx, sy);
-        const wall=TinymistWindow.wallAt(pitWalls,w.x,w.y);
-        if (wall) return wall;
+        const wall=pitWalls.find(p=>Math.hypot(w.x-p.x,w.y-p.y)<=16);
+        if (wall) return wall.t;
+        for (const actor of [...mobs,...shadows]) {
+          const t=lookup(actor.x,actor.y);
+          if (!visibleBlocks.has(t)) continue;
+          const pos=tileToWorldCenter(actor.renderX,actor.renderY,actor.renderElev);
+          if (Math.hypot(w.x-pos.x,w.y-pos.y+7)<15) return t;
+        }
+        // A trunk can stand over the next row. Keep the road and the
+        // working area around the miner selectable through the canopy.
         for (let i=drawnBlocks.length-1;i>=0;i--) {
-          const {t}=drawnBlocks[i];
-          if (!pickableBlocks.has(t)) continue;
-          const x=w.x-t.x*TILE_W, y=w.y-localY(t.y)*TILE_H+tileOffset(t);
-          if (t.settlement && TinymistVillage.roofHit(t.settlement,x-TILE_W/2,y-TILE_H/2)) return t;
-          if (!t.caveDepth && TinymistGrove.crownHit(t,x-TILE_W/2,y) && !(t.prop.depletedUntil>performance.now())) {
-            const n = lookup(t.x,t.y-1);
-            if (n && pickableBlocks.has(n) && n.elev===t.elev && !n.prop && !n.terrain && !n.slope &&
-                (n.x!==player.x || n.y!==player.y) && !getEntityAt(n.x,n.y) &&
-                !getLootBagAt(n.x,n.y) && !TinymistSupplies.buried(n,hash2D)) return t;
-          }
-          if (x>=0 && x<TILE_W && y>=0 && y<TILE_H) return t;
+          const {t,center}=drawnBlocks[i];
+          if (!pickableBlocks.has(t) || !(t.road || t.slope || t.terrain || (fieldMode!=='walk' && withinReach(t)))) continue;
+          if (iso.inside((w.x-center.x)*1.4,(w.y-center.y)*1.4)) return t;
+        }
+        for (let i=drawnBlocks.length-1;i>=0;i--) {
+          const {t,center,shift,alpha}=drawnBlocks[i];
+          if (alpha<.48 || !pickableBlocks.has(t)) continue;
+          const x=w.x-center.x-shift, y=w.y-center.y;
+          if (t.settlement && TinymistVillage.roofHit(t.settlement,x,y)) return t;
+          if (!t.caveDepth && TinymistLandmarks.hit(t,x,y,t.prop?.depletedUntil>performance.now())) return t;
+        }
+        for (let i=drawnBlocks.length-1;i>=0;i--) {
+          const {t,center}=drawnBlocks[i];
+          if (pickableBlocks.has(t) && iso.inside(w.x-center.x,w.y-center.y)) return t;
         }
         return null;
       }
@@ -2404,11 +2413,13 @@
             .map(d => getTile(ent.x + d.dx, ent.y + d.dy))
             .filter(nt => !isInSettlement(nt.x, nt.y) && !nt.road && !nt.slope && !(nt.terrain && delve.cut(nt)) && !getEntityAt(nt.x, nt.y) && !(nt.x === player.x && nt.y === player.y));
           const returningHome = isMob && !ent.alerted && homeDistance(st) > 3;
+          const grazing = isMob && !returningHome && TinymistMob.followsHerbs(ent, player);
           const valid = isMob ? openTiles.filter(tile =>
             (ent.alerted ? !ent.windup && (homeDistance(tile) <= (trail ? 10 : 7)) && targetDistance(tile) < targetDistance(st)
               : returningHome ? homeDistance(tile) < homeDistance(st) : homeDistance(tile) <= 3) &&
             (!ent.caveDepth || delve.hunterGround(tile, getTile)) &&
-            !tile.prop?.playerBuilt && !getLootBagAt(tile.x, tile.y)) : openTiles;
+            (!grazing || targetDistance(tile) < targetDistance(st)) &&
+            !tile.prop && !getLootBagAt(tile.x, tile.y)) : openTiles;
 
           if (valid.length > 0) {
             let pick;
@@ -2447,7 +2458,8 @@
         document.getElementById('compassArrow').hidden = false;
         const dx = target.x - player.x, dy = target.y - player.y;
         const dist = Math.round(Math.hypot(dx, dy));
-        const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+        const arrow=iso.project(dx,dy,0);
+        const angleDeg = Math.atan2(arrow.y, arrow.x) * (180 / Math.PI) + 90;
         document.getElementById('compassArrow').style.transform = `rotate(${angleDeg}deg)`;
         document.getElementById('compassText').textContent = thief
           ? `${thief.name} has your bag · ${dist} tile${dist === 1 ? '' : 's'} away`
@@ -2486,13 +2498,14 @@
         player.renderElev += (pTile.elev - player.renderElev) * followRate;
         player.viewDepth += (TinymistWindow.depthAt(pTile)-player.viewDepth)*followRate;
 
-        const instVx = ((player.renderX - prevRX) * TILE_W) / Math.max(0.001, dt);
-        const instVy = ((player.renderY - prevRY) * TILE_H) / Math.max(0.001, dt);
+        const delta=iso.project(player.renderX-prevRX,player.renderY-prevRY,0);
+        const instVx = delta.x / Math.max(0.001, dt);
+        const instVy = delta.y / Math.max(0.001, dt);
         player.vx += (instVx - player.vx) * Math.min(1, dt * 12);
         player.vy += (instVy - player.vy) * Math.min(1, dt * 12);
 
         const speed = Math.hypot(player.vx, player.vy);
-        player.trailEmitAcc += dt * (speed > 18 ? 36 : 4);
+        player.trailEmitAcc += dt * (speed > 18 ? 18 : 0);
         const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
         while (player.trailEmitAcc >= 1) {
           player.trailEmitAcc -= 1;
@@ -2519,6 +2532,8 @@
           if (act.type === 'track') {
             trackTarget(act.mob, act.tile, act.engage, act.attempts + 1);
           } else if (Math.hypot(act.tile.x - player.x, act.tile.y - player.y) <= 1.6) {
+            if (act.type==='prospect' && fieldMode==='mine' && !battlePanel.isOpen()) markSeam(act.tile);
+            if (act.type === 'field' && act.mode===fieldMode && !battlePanel.isOpen()) useFieldTool(act.tile,act.action);
             if (act.type === 'harvest') harvestTile(act.tile);
             if (act.type === 'loot') {
               const bag = lootBags.find(b => b.id === act.id);
@@ -2600,7 +2615,7 @@
         }
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = VOID_BG; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = floorOf(player.y) ? '#26262a' : VOID_BG; ctx.fillRect(0, 0, width, height);
 
         ctx.save();
         ctx.translate(width * 0.5, height * 0.5);
@@ -2608,17 +2623,22 @@
         ctx.translate(-camera.x, -camera.y);
 
         const halfW = (width * 0.5) / camera.zoom, halfH = (height * 0.5) / camera.zoom;
-        const minX = Math.floor((camera.x - halfW) / TILE_W) - 2, maxX = Math.ceil((camera.x + halfW) / TILE_W) + 2;
         const motionTime = reducedCreatureMotion.matches ? 0 : time;
         const curPlayerTile = getTile(player.x, player.y);
         const level = reducedCreatureMotion.matches ? TinymistWindow.depthAt(curPlayerTile) : player.viewDepth;
         const frame = TinymistWindow.frame({
-          player,level,lookup,roof:roofVisible,x0:minX,x1:maxX,
-          y0:Math.floor((camera.y-halfH)/TILE_H)-4, y1:Math.ceil((camera.y+halfH+heightOffset(48))/TILE_H)+2
+          player,level,lookup,roof:roofVisible,...iso.bounds(camera,halfW,halfH)
         });
         visibleBlocks = frame.solid;
         pickableBlocks = frame.pickable;
-        drawnBlocks = frame.items;
+        drawnBlocks = frame.items.filter(entry=>{
+          const {t}=entry;
+          const center=iso.project(t.x,localY(t.y),0);
+          center.y-=tileOffset(t);
+          entry.center=center;
+          entry.shift=t.prop && lookup(t.x-1,t.y-1)?.road ? 14 : 0;
+          return Math.abs(center.x-camera.x)<halfW+64 && Math.abs(center.y-camera.y)<halfH+240;
+        });
         const validMoves = new Set();
         if (!player.pathQueue.length && (showSubtleGrid || curPlayerTile.slope || delve.inPit(curPlayerTile))) {
           for (const {dx,dy} of DIRS_8) {
@@ -2626,91 +2646,87 @@
             if (dest && !getMobAt(dest.x,dest.y) && !getShadowAt(dest.x,dest.y)) validMoves.add(dest);
           }
         }
-        for (const {t,alpha} of drawnBlocks) {
-          const tx=t.x, ty=t.y;
-          const left=tx*TILE_W, top=localY(ty)*TILE_H-tileOffset(t);
+        const hero=tileToWorldCenter(player.renderX,player.renderY,player.renderElev);
+        const seen=(x,y)=>{const u=lookup(x,y); return u?.discovered ? u : null;};
+        const trail=new Set(player.pathQueue.map(({x,y})=>lookup(x,y)));
+        for (const entry of drawnBlocks) {
+          const {t,alpha,center}=entry;
+          const {x,y}=t;
+          const near={n:seen(x,y-1),s:seen(x,y+1),e:seen(x+1,y),w:seen(x-1,y)};
           ctx.globalAlpha=alpha;
-          const south=lookup(tx,ty+1);
-          if (south?.discovered && (south.slope || t.slope || south.terrain?.dug || t.terrain?.dug) && tileOffset(t)>tileOffset(south)) {
-            TinymistCaveView.face(ctx,left,top+TILE_H-1,TILE_W,tileOffset(t)-tileOffset(south)+2,t.caveDepth||0);
+          entry.cache=!t.liquid && !t.caveDepth && !t.slope && !delve.cut(t) && TinymistSupplies.buried(t,hash2D);
+          paintColumn(ctx,t,center,near,motionTime);
+          ctx.save();
+          iso.plane(ctx,center.x,center.y);
+          drawVectorTile(ctx,t,motionTime,near,entry.cache);
+          ctx.restore();
+          if (showSubtleGrid) {
+            iso.outline(ctx,center.x,center.y);
+            ctx.strokeStyle=t.caveDepth ? '#fff7dc66' : '#41372966'; ctx.lineWidth=.85; ctx.stroke();
           }
-          if (t.slope || delve.inPit(t) || frame.holes.get(t)===1) {
-            // Walls run from the exposed lip of the column above down to this block.
-            const north=lookup(tx,ty-1);
-            const lip=frame.holes.get(t)===1 ? lookup(tx,ty-1-delve.stride) : north;
-            if (lip?.discovered && !lip.slope && !(t.liquid && isLiquid(lip)) && (!t.caveDepth || frame.caps.has(t) || level<t.caveDepth)) {
-              const h=tileOffset(lip)-tileOffset(t);
-              if (h>0) {
-                ctx.globalAlpha=alpha*(lip===north ? 1 : Math.max(0,t.caveDepth-level));
-                TinymistCaveView.face(ctx,left,top-h,TILE_W,h+1,lip.caveDepth||0);
-                ctx.globalAlpha=alpha;
-              }
-            }
+          if (validMoves.has(t) || trail.has(t)) {
+            ctx.fillStyle=trail.has(t) ? '#fff9da' : '#644d35aa';
+            ctx.beginPath(); ctx.arc(center.x,center.y,trail.has(t)?3.2:1.9,0,Math.PI*2); ctx.fill();
+            if (trail.has(t)) { ctx.strokeStyle='#413729'; ctx.lineWidth=1; ctx.stroke(); }
           }
-          if (t.slope) TinymistCaveView.slope(ctx,t,left,top,motionTime,showSubtleGrid);
-          else if (t.caveDepth) {
-            TinymistCaveView.ground(ctx,t,left,top,showSubtleGrid);
-            if (t.vent) TinymistBuckets.draw(ctx,t,left,top,TILE_W,TILE_H,motionTime,{});
-            if (t.vein) TinymistCaveView.ore(ctx,left,top,motionTime,t.vein,t.prop?.depletedUntil>nowMs);
-          } else {
-            drawVectorTile(ctx,t,motionTime);
-            if (isInSettlement(tx,ty)) TinymistVillage.draw(ctx,t,left,top,motionTime);
-            if (showSubtleGrid) {
-              ctx.strokeStyle = 'rgba(244, 230, 196, 0.21)'; ctx.lineWidth = 1;
-              ctx.strokeRect(left + 0.5, top + 0.5, TILE_W - 1, TILE_H - 1);
-            }
-            if (t.prop && !(t.liquid && t.prop.type==='ashvent')) drawVectorProp(ctx,t,left,top,motionTime,nowMs);
-            if (south?.discovered && isLiquid(t) && south.liquid &&
-                south.liquid.kind===TinymistBuckets.kindAt(t) && tileOffset(t)>tileOffset(south)) {
-              const amount=TinymistBuckets.progress(south,motionTime);
-              if (amount) TinymistFluidView.fall(ctx,left,top+TILE_H-1,TILE_W,
-                (tileOffset(t)-tileOffset(south)+2)*amount,motionTime,south.liquid.kind);
-            }
+          if (fieldMode!=='walk' && !t.caveDepth && !t.slope && !TinymistVillage.terrainProtected(x,y) &&
+              withinReach(t) && (fieldMode==='mine' || (!t.prop && t!==curPlayerTile))) {
+            iso.outline(ctx,center.x,center.y,.94);
+            ctx.strokeStyle='#e6e5d479'; ctx.lineWidth=1; ctx.stroke();
           }
-          if (validMoves.has(t)) {
-            ctx.fillStyle = t.slope ? '#ffdf91' : 'rgba(244,201,107,.36)';
-            ctx.beginPath(); ctx.arc(left+TILE_W*.5,top+TILE_H*.5,2,0,Math.PI*2); ctx.fill();
-          }
-
-          if (selectedTile && selectedTile.x === tx && selectedTile.y === ty) {
-            const p = 3, l = 7;
-            ctx.strokeStyle = '#f4c96b'; ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(left + p, top + p + l); ctx.lineTo(left + p, top + p); ctx.lineTo(left + p + l, top + p);
-            ctx.moveTo(left + TILE_W - p - l, top + p); ctx.lineTo(left + TILE_W - p, top + p); ctx.lineTo(left + TILE_W - p, top + p + l);
-            ctx.moveTo(left + p, top + TILE_H - p - l); ctx.lineTo(left + p, top + TILE_H - p); ctx.lineTo(left + p + l, top + TILE_H - p);
-            ctx.moveTo(left + TILE_W - p - l, top + TILE_H - p); ctx.lineTo(left + TILE_W - p, top + TILE_H - p); ctx.lineTo(left + TILE_W - p, top + TILE_H - p - l);
-            ctx.stroke();
+          if (selectedTile===t || (fieldMode==='mine' && mineTarget===t && withinReach(t))) {
+            iso.outline(ctx,center.x,center.y,.94);
+            ctx.strokeStyle='#483c2b'; ctx.lineWidth=3.8; ctx.stroke();
+            ctx.strokeStyle='#fff9d6'; ctx.lineWidth=2; ctx.stroke();
           }
         }
-        ctx.globalAlpha=1;
-        // A small height mark stays attached to each nearby tread, even
-        // when a taller foreground block overlaps its projected footprint.
-        for (const {t,alpha} of drawnBlocks) {
+        for (const {t,alpha,center,cache,shift} of drawnBlocks) {
+          const {x,y}=center;
+          ctx.globalAlpha=alpha;
+          if (t.slope || alpha<.48) continue;
+          const over=Math.abs(x-hero.x)<25 && y>hero.y+10 && y<hero.y+76;
+          if (t.x===3 && t.y===5 && t.biome.water && t.elev<=0) {
+            ctx.save(); ctx.translate(x-22,y-20); TinymistFluidView.spring(ctx,motionTime); ctx.restore();
+          }
+          if (t.caveDepth) {
+            if (t.vein) TinymistCaveView.ore(ctx,x-24,y-22,motionTime,t.vein,t.prop?.depletedUntil>nowMs);
+          } else if (isInSettlement(t.x,t.y)) {
+            if (over) ctx.globalAlpha*=.48;
+            TinymistVillage.draw(ctx,t,x,y,motionTime);
+          } else if (cache) TinymistSupplies.drawCache(ctx,x,y,motionTime);
+          else if (t.prop && !(t.liquid && t.prop.type==='ashvent')) {
+            if (over) ctx.globalAlpha*=.48;
+            TinymistLandmarks.draw(ctx,t,x+shift,y,motionTime,t.prop.depletedUntil>nowMs);
+          } else if (!t.road && !t.terrain && !isLiquid(t) && !t.liquid) {
+            TinymistWild.ground(ctx,t,x-24,y-22,48,44,motionTime);
+          }
+        }
+        for (const {t,alpha,center} of drawnBlocks) {
           if (alpha<.65 || (!t.slope && !delve.inPit(t)) || t.flooded ||
               Math.hypot(t.x-player.x,localY(t.y)-localY(player.y))>(showSubtleGrid ? 4.5 : 1.05)) continue;
-          const x=t.x*TILE_W+TILE_W/2;
-          const behind=t.x===player.x && localY(t.y)===localY(player.y)-1 && t.elev<curPlayerTile.elev;
-          const y=localY(t.y)*TILE_H-tileOffset(t)+(behind ? 10 : TILE_H-7);
-          const label='H'+t.elev;
-          ctx.save();
+          const x=center.x, y=center.y+11, label='H'+t.elev;
+          ctx.save(); ctx.globalAlpha=1;
           ctx.font='bold 9px ui-monospace, monospace'; ctx.textAlign='center';
           const w=ctx.measureText(label).width+8;
-          ctx.fillStyle='#0c1016e8'; ctx.beginPath(); ctx.roundRect(x-w/2,y-6,w,12,4); ctx.fill();
-          ctx.fillStyle=t===curPlayerTile ? '#9ef7c8' : '#f5e5bb';
+          ctx.fillStyle='#23231fe8'; ctx.beginPath(); ctx.roundRect(x-w/2,y-6,w,12,4); ctx.fill();
+          ctx.fillStyle='#fff9e0';
           ctx.fillText(label,x,y+3);
           ctx.restore();
         }
-        {
-          const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
-          // Pools of torchlight in the keep give way to cold open air.
-          const light = ctx.createRadialGradient(pc.x, pc.y, 0, pc.x, pc.y, 330);
-          light.addColorStop(0, level > 1.5 ? '#ffae5840' : '#8bffe532');
-          light.addColorStop(.13, level > 1.5 ? '#ff90571c' : '#82ffef0a');
-          light.addColorStop(.45, '#0f122326');
-          light.addColorStop(1, level>.55 ? '#08071184' : '#0a0c264d');
-          ctx.fillStyle = light;
-          ctx.fillRect(camera.x-halfW, camera.y-halfH, halfW*2, halfH*2);
+        ctx.globalAlpha=1;
+        if (level>.55) {
+          const light=ctx.createRadialGradient(hero.x,hero.y,0,hero.x,hero.y,300);
+          light.addColorStop(0,level>1.5 ? '#dc83581e' : '#85dacc10');
+          light.addColorStop(1,'#090d18aa');
+          ctx.fillStyle=light;
+          ctx.fillRect(camera.x-halfW,camera.y-halfH,halfW*2,halfH*2);
+        } else {
+          const dusk=ctx.createRadialGradient(hero.x,hero.y,38,hero.x,hero.y,410);
+          dusk.addColorStop(0,'#1a223000');
+          dusk.addColorStop(.52,'#0e172541');
+          dusk.addColorStop(1,'#08101ca1');
+          ctx.fillStyle=dusk;
+          ctx.fillRect(camera.x-halfW,camera.y-halfH,halfW*2,halfH*2);
         }
 
         for (const bag of lootBags) if (visibleBlocks.has(lookup(bag.x,bag.y))) drawLootBagOnMap(ctx, bag, time);
@@ -2728,27 +2744,29 @@
         for (const other of peerActors.values()) drawWorldActor(ctx,other,time);
         for (const other of nearbyStrata) drawWorldActor(ctx,other,time);
 
-        drawGhostPlayer(ctx, time);
+        drawGhostPlayer(ctx, motionTime);
 
-        pitWalls=TinymistWindow.pitWalls(curPlayerTile,lookup,tileOffset,TILE_W,TILE_H);
+        pitWalls=iso.wallTargets(TinymistWindow.pitWalls(curPlayerTile,lookup,tileOffset,TILE_W,TILE_H),curPlayerTile);
         for (const {x,y,t} of pitWalls) TinymistCaveView.wallPick(ctx,x,y,t===selectedTile,!mayEditTerrain(t));
 
         for (const ft of floatingTexts) {
           ctx.save();
           ctx.globalAlpha = ft.alpha;
           ctx.font = '700 10.5px ui-monospace, monospace'; ctx.textAlign = 'center';
-          ctx.fillStyle = INK; ctx.fillText(ft.text, ft.wx + 1, ft.wy + 1);
+          ctx.strokeStyle = INK; ctx.lineWidth=3; ctx.strokeText(ft.text,ft.wx,ft.wy);
           ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.wx, ft.wy);
           ctx.restore();
         }
 
         ctx.restore();
 
+        {
+          const shade=ctx.createRadialGradient(width/2,height/2,Math.min(width,height)*.32,width/2,height/2,Math.hypot(width,height)*.51);
+          shade.addColorStop(0,'#080e1900'); shade.addColorStop(1,'#070d19a3');
+          ctx.fillStyle=shade; ctx.fillRect(0,0,width,height);
+        }
         if (!reducedCreatureMotion.matches) TinymistWild.drift(ctx,spores,curPlayerTile,width,height,time);
 
-        const vig = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, width * 0.5, height * 0.5, Math.max(width, height) * 0.75);
-        vig.addColorStop(0, '#0b0c1a00'); vig.addColorStop(1, '#090b1982');
-        ctx.fillStyle = vig; ctx.fillRect(0, 0, width, height);
       }
 
       function loop(now) {
@@ -2772,7 +2790,7 @@
 
       const huntButton = document.getElementById('huntButton');
       const goalButton = document.getElementById('goalButton');
-      const bench = { tab: 'equip', slot: '', selected: null, material: null, ready: false };
+      const bench = { tab: 'tool', slot: '', selected: null, material: null, ready: false };
       let pinnedRecipe = null;
       const pinKey = () => 'tinymist.pin.' + (online ? player.id : 'solo');
 
@@ -2830,11 +2848,13 @@
 
       function updateTopHUD() {
         refreshGoals();
+        refreshFieldTools();
         const t = getTile(player.x, player.y);
         const st = getPlayerStats();
         const safe = isInSettlement(t.x, t.y);
         const area = t.slope ? 'Stone slope' : t.caveDepth === 1 && window.innerWidth < 360 ? 'The Hollows' : t.biome.name;
         document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : area;
+        document.getElementById('locationButton').setAttribute('aria-label','Atlas · '+document.getElementById('hudBiomeName').textContent);
         const height = document.getElementById('hudHeight');
         height.hidden = !(t.slope || t.caveDepth || t.terrain || showSubtleGrid);
         height.textContent = 'H' + t.elev;
@@ -2842,7 +2862,7 @@
         document.getElementById('murderBadge').hidden = !player.murder;
         const hp = document.getElementById('hudHpText');
         hp.textContent = `${player.hp}/${st.maxHp}`;
-        hp.setAttribute('aria-label', hp.textContent + ' HP');
+        document.getElementById('hudLvlBtn').setAttribute('aria-label','Hero · '+hp.textContent+' HP');
         hp.style.color = player.hp*4 <= st.maxHp ? '#ff8b79' : '';
 
         const hBadge = document.getElementById('heroBadge');
@@ -2865,7 +2885,7 @@
 
       let roofVisible = true;
       function snapToPlayer() {
-        clearFirstTap();
+        cancelHold();
         closeTileSheet();
         stopPath();
         player.renderX = player.x; player.renderY = localY(player.y);
@@ -2915,7 +2935,7 @@
           addResource(t.vein, amount);
           grantXP(6);
           showToast(`+${amount} ${RESOURCES[t.vein].name} · +6 XP`);
-          openTileSheet(t);
+          if (selectedTile===t) openTileSheet(t);
         } else {
           if (action !== 'cave_escape' || (!d && !t.slope && !needsRope(t))) return;
           const anchor = d ? player.caveOrigin : t.slope ? delve.lip(t,getTile) : t;
@@ -3133,6 +3153,10 @@
           sub.textContent += ` · ${bottom ? 'Bedrock' : floorName}`;
           if (!bottom && !step && tile.terrain) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
         }
+        if (!step && !cache && !tile.terrain) {
+          const trace = geo.trace(tile, hash2D);
+          if (trace) sub.textContent += ' · ' + geo.materials[trace].name + ' below';
+        }
         if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
           TinymistTerrain.grassGrowth(tile) === 1 ? ' · Grass cover' : ' · Grass growing';
         if (distance > 1) {
@@ -3154,7 +3178,7 @@
           button.disabled = !canMine;
         }
         if (distance === 0 || tile.prop || tile.elev >= geo.maxElevation) return;
-        const available = Object.keys(geo.materials).filter(id => materialBag(id)[id] > 0);
+        const available = geo.blocks.filter(id => materialBag(id)[id] > 0);
         if (!available.length && (isLiquid(tile) || !(player.items.bld_lantern || player.items.bld_barrier))) return;
         const expanded = buildingAt === tile;
         const toggle = addTileAction(actions,expanded ? 'Cancel' : 'Build','btn-ghost',()=>{
@@ -3416,7 +3440,8 @@
       }
 
       function notifyCraft(rec) {
-        if (rec.slot) showToast('Crafted and equipped · ' + rec.name);
+        if (rec.output) showToast('Crafted · +' + rec.yield + ' ' + RESOURCES[rec.output].name);
+        else if (rec.slot) showToast('Crafted and equipped · ' + rec.name);
         else showToast('Crafted · ' + TinymistHunts.describe(rec.contents || { [rec.id]: rec.yield || 1 }, getRecipe));
       }
 
@@ -3429,7 +3454,8 @@
         }
         for (const [k, v] of Object.entries(rec.cost)) player.resources[k] -= v;
 
-        if (rec.contents) unpackKit(rec);
+        if (rec.output) addResource(rec.output, rec.yield);
+        else if (rec.contents) unpackKit(rec);
         else if (rec.slot) {
           player.ownedEquip.push(rec.id);
           player.equipped[rec.slot] = rec.id;
@@ -3709,7 +3735,12 @@
           body.append(card);
           const guide=document.createElement('p');
           guide.className='map-hint';
-          guide.textContent='Tap to inspect. Double-tap to walk. Climb one block at a time.';
+          guide.textContent='Tap to walk or gather. Hold to inspect. North is up on this map and upper right in the world.';
+          const mining=document.createElement('details');
+          mining.innerHTML='<summary>Mining and building</summary><p>Craft a Stone Pickaxe in Tools. Follow the road out of the lower left gate. Gather wood from the fir. At (0, 8), look for dark coal and rusty iron flecks beside the road.</p>'+
+            '<p>Choose Mine and tap the seam. Tap Dig to go deeper. Smelt the ore with coal in Tools. Choose Build, select a block and tap to place it. Hold a tile for more actions.</p>'+
+            '<p>Carry 3 Herbs to draw nearby Mosslings, Cloverhorns and Bamboo Pandas closer.</p>';
+          body.append(guide,mining);
           const biomes = document.createElement('details');
           biomes.innerHTML=`<summary>Biomes · ${discoveredBiomes.size} / ${BIOMES.length}</summary>`;
           const grid = document.createElement('div');
@@ -3725,54 +3756,178 @@
           water.innerHTML='<summary>Water and lava</summary><p>Fill a bucket at the pond (3, 5) or lava spring (−11, 1). Pour onto bare ground outside town.</p>'+
             '<p>Water flows six blocks, lava three. Dig channels or build dams. Water cools lava into stone and lava sources into obsidian.</p>';
           addTileAction(water,'Bucket recipe','btn-ghost',bucketRecipe);
-          body.append(guide,biomes,water);
+          body.append(biomes,water);
         }
+      }
+
+      let fieldMode='walk', mineTarget=null, toolsState='';
+      const fieldTools=document.getElementById('fieldTools');
+      const modes=document.querySelectorAll('[data-mode]');
+      for (const button of modes) button.onclick=()=>setFieldMode(button.dataset.mode);
+
+      function setFieldMode(mode) {
+        stopPath();
+        closeTileSheet();
+        mineTarget=null;
+        fieldMode=mode;
+        if (mode==='build') {
+          const list=TinymistActions.buildList(player,TinymistTerrain.blocks);
+          if (!list.includes(selectedMaterial)) selectedMaterial=list[0];
+        }
+        for (const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+        refreshFieldTools();
+      }
+
+      function openTools(tab='tool') {
+        Object.assign(bench,{tab,selected:null,material:null,slot:'',ready:false});
+        openDrawer('craft');
+      }
+      function markSeam(t) {
+        if (!mayEditTerrain(t,true) || !TinymistTerrain.trace(t,hash2D)) return openTileSheet(t);
+        mineTarget=t;
+        refreshFieldTools();
+      }
+
+      // Follow a visible mineral trail without exposing unknown tiles or
+      // automatically removing blocks on arrival.
+      function findSeam() {
+        stopPath();
+        const candidates=[];
+        for (let y=player.y-10;y<=player.y+10;y++) for (let x=player.x-10;x<=player.x+10;x++) {
+          const t=lookup(x,y);
+          if (!t?.discovered || TinymistVillage.terrainProtected(x,y) || t.terrain || t.caveDepth ||
+              TinymistSupplies.buried(t,hash2D) || getEntityAt(x,y) || getLootBagAt(x,y)) continue;
+          const ore=TinymistTerrain.trace(t,hash2D);
+          if (ore) candidates.push({t,ore,d:Math.hypot(x-player.x,y-player.y)});
+        }
+        for (const {t,ore} of candidates.sort((a,b)=>a.d-b.d)) {
+          const path=withinReach(t) ? [] : findPath8(player.x,player.y,t.x,t.y,true);
+          if (!path.length && !withinReach(t)) continue;
+          flyAlongPath(path);
+          player.pendingAction={type:'prospect',tile:t};
+          showToast(RESOURCES[ore].name+' below · '+t.x+', '+t.y);
+          return;
+        }
+        showToast('No reachable seams nearby. Explore farther.');
+      }
+
+      function refreshFieldTools() {
+        const geo=TinymistTerrain;
+        if (mineTarget && (!withinReach(mineTarget) || mineTarget.slope || mineTarget.liquid)) mineTarget=null;
+        const list=fieldMode==='build' ? TinymistActions.buildList(player,geo.blocks) : [];
+        const key=JSON.stringify([fieldMode,player.equipped.tool,floorOf(player.y),mineTarget?.x,mineTarget?.y,mineTarget?.elev,
+          selectedMaterial,list.map(id=>[id,materialBag(id)[id]])]);
+        if (key===toolsState) return;
+        toolsState=key;
+        fieldTools.replaceChildren();
+        fieldTools.hidden=fieldMode==='walk';
+        if (fieldMode==='walk') return;
+        if (fieldMode==='mine') {
+          const t=mineTarget;
+          if (!t) {
+            if (!player.equipped.tool) addTileAction(fieldTools,'Craft a pickaxe','btn-ghost',()=>openTools());
+            if (!floorOf(player.y)) addTileAction(fieldTools,'Find seam','btn-ghost',findSeam);
+            else addTileAction(fieldTools,'Cave map','btn-ghost',()=>openDrawer('caves'));
+          } else {
+            const layer=geo.layerAt(t,0,hash2D);
+            if (t.elev<=geo.minElevation) addTileAction(fieldTools,'Bedrock','btn-ghost',()=>openTileSheet(t));
+            else if (layer.tier>getPlayerToolTier()) {
+              addTileAction(fieldTools,'Needs '+geo.tools[layer.tier],'btn-ghost',()=>openTools());
+            } else {
+              const dig=addTileAction(fieldTools,'Dig · '+geo.materials[layer.id].name,'btn-primary',()=>useFieldTool(t,'dig'));
+              dig.id='digAgain';
+            }
+            addTileAction(fieldTools,'H'+t.elev,'btn-ghost',()=>openTileSheet(t));
+          }
+        } else {
+          const scroll=document.createElement('div');
+          scroll.className='materials';
+          for (const id of list) {
+            const data={...describeItem(id),count:materialBag(id)[id]};
+            const card=TinymistUI.itemCard(data,{selected:selectedMaterial===id,choose(){
+              stopPath();
+              selectedMaterial=id;
+              fieldTools.querySelector('.material-hint')?.remove();
+              for (const other of scroll.children) TinymistUI.selectItem(other,other===card);
+            }});
+            scroll.append(card);
+          }
+          fieldTools.append(scroll);
+          scroll.querySelector('.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});
+          if (!list.includes(selectedMaterial)) {
+            selectedMaterial=null;
+            if (!list.length) addTileAction(fieldTools,'Craft blocks','btn-ghost',()=>openTools('build'));
+            else {
+              const hint=document.createElement('span');
+              hint.className='material-hint';
+              hint.textContent='Pick a block';
+              fieldTools.append(hint);
+            }
+          }
+        }
+      }
+
+      // Recheck the target after a walk. A changed node or a new occupant
+      // must never turn a queued gather into a dig or an attack.
+      function useFieldTool(t,expected=null) {
+        if (battlePanel.isOpen() || online?.busy) return;
+        const here=t.x===player.x && t.y===player.y;
+        const action=TinymistActions.choose(fieldMode,t,{
+          occupied:getEntityAt(t.x,t.y) || getLootBagAt(t.x,t.y),here,
+          cache:TinymistSupplies.buried(t,hash2D),
+          protectedLand:TinymistVillage.terrainProtected(t.x,t.y),
+          pitWall:pitWalls.some(p=>p.t===t), now:performance.now()
+        });
+        if (expected && action!==expected) return openTileSheet(t);
+        if (action==='inspect') {
+          if (fieldMode!=='walk' && !t.prop && !t.caveDepth && !t.slope && TinymistVillage.terrainProtected(t.x,t.y) && !isInSettlement(t.x,t.y) && !isLiquid(t)) {
+            showToast('Protected ground · Go beyond the gate roads.');
+          }
+          return openTileSheet(t);
+        }
+        if (action==='walk') {
+          const path=findPath8(player.x,player.y,t.x,t.y);
+          return path.length ? flyAlongPath(path) : openTileSheet(t);
+        }
+        if (action==='build' && (!selectedMaterial || !(materialBag(selectedMaterial)[selectedMaterial]>0))) {
+          return showToast('Choose a block to place.');
+        }
+        if (!withinReach(t)) {
+          const path=findPath8(player.x,player.y,t.x,t.y,true,action==='vein');
+          if (!path.length || expected) return openTileSheet(t);
+          flyAlongPath(path);
+          player.pendingAction={type:'field',tile:t,mode:fieldMode,action};
+          return;
+        }
+        closeTileSheet();
+        if (action==='harvest') return harvestTile(t);
+        if (action==='vein') return caveAction('cave_mine',t);
+        if (!mayEditTerrain(t,true)) return openTileSheet(t);
+        if (action==='build') {
+          const id=selectedMaterial;
+          if (id==='bld_lantern' || id==='bld_barrier') {
+            if (isLiquid(t)) return openTileSheet(t);
+            return placePropOnTile(t,id,id==='bld_lantern'?'lanternpost':'barrier','Placed '+getRecipe(id).name);
+          }
+          if (t.elev>=TinymistTerrain.maxElevation) return showToast('Height limit reached.');
+          return placeBlockOnTile(t,id);
+        }
+        mineTarget=t;
+        if (action==='dig') {
+          const layer=TinymistTerrain.layerAt(t,0,hash2D);
+          if (t.elev<=TinymistTerrain.minElevation || layer.tier>getPlayerToolTier()) return refreshFieldTools();
+        }
+        breakBlock(t);
       }
 
       const activePointers = new Map();
-      const doubleTapMs = 320;
-      let firstTap = null;
-
-      function clearFirstTap() {
-        clearTimeout(firstTap?.timer);
-        firstTap = null;
-      }
-
-      function handleTileTap(tile, peer, pointerType) {
-        const repeated = firstTap?.tile === tile && firstTap.pointerType === pointerType;
-        clearFirstTap();
-        stopPath();
-        if (!tile) { closeTileSheet(); return; }
-
-        if (repeated) {
-          if (tile.x === player.x && tile.y === player.y) { closeTileSheet(); return; }
-          if (!getMobAt(tile.x, tile.y) && !getShadowAt(tile.x, tile.y)) {
-            const path = findPath8(player.x, player.y, tile.x, tile.y);
-            if (path.length) { flyAlongPath(path); return; }
-          }
-          inspectedPeer = peer?.id ?? null;
-          inspectedMob = null;
-          openTileSheet(tile);
-          showToast('You cannot reach that tile.');
-          return;
-        }
-
-        // Wait for the second tap before letting the sheet cover the tapped cell.
-        const timer = setTimeout(() => {
-          firstTap = null;
-          if (battlePanel.isOpen() || activeDrawer || interactions?.isOpen() || document.getElementById('game').inert) return;
-          const currentPeer = nearbyPlayers.get(peer?.id);
-          inspectedPeer = currentPeer?.id ?? null;
-          inspectedMob = null;
-          openTileSheet(currentPeer ? getTile(currentPeer.x, currentPeer.y) : tile);
-        }, doubleTapMs);
-        firstTap = { tile, pointerType, timer };
-      }
+      let holdTimer;
+      function cancelHold() { clearTimeout(holdTimer); }
 
       document.addEventListener('pointerdown', e => {
-        if (e.target !== canvas) clearFirstTap();
+        if (e.target !== canvas) cancelHold();
       }, true);
-      document.addEventListener('visibilitychange', clearFirstTap);
+      document.addEventListener('visibilitychange', cancelHold);
       let isDragging = false, dragMoved = false, lastPX = 0, lastPY = 0, lastPT = 0;
       let pinchStartDist = 0, pinchStartZoom = 1;
 
@@ -3783,8 +3938,14 @@
         if (activePointers.size === 1) {
           isDragging = true; dragMoved = false; lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
           camera.vx = 0; camera.vy = 0;
+          cancelHold();
+          holdTimer=setTimeout(()=>{
+            if (dragMoved || activePointers.size!==1 || battlePanel.isOpen() || activeDrawer || interactions?.isOpen()) return;
+            dragMoved=true; isDragging=false;
+            tapMap(e,true);
+          },420);
         } else if (activePointers.size === 2) {
-          clearFirstTap();
+          cancelHold();
           isDragging = false; dragMoved = true;
           const pts = Array.from(activePointers.values());
           pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -3804,7 +3965,7 @@
         if (isDragging && activePointers.size === 1) {
           const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
           if (!dragMoved && Math.hypot(dx, dy) > 6) {
-            clearFirstTap();
+            cancelHold();
             dragMoved = true; camera.followPlayer = false; canvas.classList.add('dragging');
           }
           if (dragMoved) {
@@ -3818,30 +3979,39 @@
 
       function handlePointerEnd(e) {
         if (!activePointers.has(e.pointerId)) return;
-        if (e.type === 'pointercancel') clearFirstTap();
+        cancelHold();
         const wasTap = e.type === 'pointerup' && !dragMoved && activePointers.size === 1;
         activePointers.delete(e.pointerId);
         if (activePointers.size === 0) { isDragging = false; canvas.classList.remove('dragging'); }
-
-        if (wasTap && !battlePanel.isOpen()) {
-          const rect = canvas.getBoundingClientRect();
-          const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-          const point = screenToWorld(sx, sy);
-          // A sprite's head extends onto the tile above its feet.
-          const peer = [...nearbyPlayers.values()].reverse().find(actor => {
-            if (!visibleBlocks.has(lookup(actor.x,actor.y))) return false;
-            const center = tileToWorldCenter(actor.renderX, actor.renderY, actor.renderElev);
-            return Math.abs(point.x - center.x) <= 14 && point.y >= center.y - 27 && point.y <= center.y + 12;
-          });
-          const tile = peer ? getTile(peer.x, peer.y) : pickTileAtScreen(sx, sy);
-          handleTileTap(tile, peer, e.pointerType);
-        }
+        if (wasTap && !battlePanel.isOpen()) tapMap(e,false);
       }
+
+      function tapMap(e,inspect) {
+        const rect=canvas.getBoundingClientRect();
+        const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+        const point=screenToWorld(sx,sy);
+        const peer=[...nearbyPlayers.values()].reverse().find(actor=>{
+          if (!visibleBlocks.has(lookup(actor.x,actor.y))) return false;
+          const center=tileToWorldCenter(actor.renderX,actor.renderY,actor.renderElev);
+          return Math.abs(point.x-center.x)<=14 && point.y>=center.y-27 && point.y<=center.y+12;
+        });
+        const tile=peer ? getTile(peer.x,peer.y) : pickTileAtScreen(sx,sy);
+        stopPath();
+        closeTileSheet();
+        if (!tile) return;
+        inspectedPeer=peer?.id ?? null;
+        if (inspect || peer) openTileSheet(tile);
+        else useFieldTool(tile);
+      }
+      canvas.addEventListener('contextmenu',e=>{
+        e.preventDefault();
+        if (e.button===2 && !battlePanel.isOpen() && !activePointers.size) tapMap(e,true);
+      });
 
       canvas.addEventListener('pointerup', handlePointerEnd);
       canvas.addEventListener('pointercancel', handlePointerEnd);
       canvas.addEventListener('wheel', (e) => {
-        clearFirstTap();
+        cancelHold();
         e.preventDefault();
         camera.targetZoom = Math.max(0.6, Math.min(2.1, camera.targetZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
       }, { passive: false });
@@ -3858,12 +4028,14 @@
       }
 
       window.addEventListener('keydown', (e) => {
-        clearFirstTap();
+        cancelHold();
         if (!gameReady || document.getElementById('game').inert || battlePanel.isOpen() || interactions?.isOpen()) return;
         const key = e.key.toLowerCase();
-        if (key === 'escape') { closeTileSheet(); closeDrawer(); return; }
+        if (key === 'escape') { if (!activeDrawer && !selectedTile) setFieldMode('walk'); closeTileSheet(); closeDrawer(); return; }
         if (activeDrawer || e.ctrlKey || e.metaKey || e.altKey ||
             e.target.matches('input, select, textarea') || (key === ' ' && e.target.matches('button'))) return;
+        if (['1','2','3'].includes(key)) return setFieldMode(['walk','mine','build'][Number(key)-1]);
+        if (key==='r' || key==='b' || key==='m') return openDrawer({r:'craft',b:'bag',m:'atlas'}[key]);
         let dx = 0, dy = 0;
         if (key === 'w' || key === 'arrowup') dy = -1;
         else if (key === 's' || key === 'arrowdown') dy = 1;
@@ -3961,6 +4133,14 @@
             if (tile.prop) {
               const remaining = Math.max(0, tile.prop.depletedUntil - Date.now());
               tile.prop.depletedUntil = remaining ? performance.now() + remaining : 0;
+            }
+          }
+          // A poured source in an older save occupied bare ground.
+          for (const source of data.fluids?.pours || []) {
+            const tile = getTile(source.x, source.y);
+            if (!tile.modified && tile.prop) {
+              tile.prop = null;
+              tile.modified = true;
             }
           }
           currents.load(data.fluids);

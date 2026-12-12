@@ -18,37 +18,27 @@ const TinymistCharacter = (() => {
     const stretch = 1 + Math.min(0.22, Math.hypot(vx, vy) * 0.0014);
     c.scale(stretch + breathe, 1 / Math.sqrt(stretch) - breathe * 0.6);
 
-    const wispA = time * 2.1;
-    c.fillStyle = '#0a0c0e'; c.strokeStyle = '#2e363d'; c.lineWidth = 0.9;
-    for (const side of [-1, 1]) {
-      const wx = side * (12.5 + Math.cos(wispA + side) * 1.5);
-      const wy = -7 + Math.sin(wispA * 1.2 + side) * 2.2;
-      c.beginPath(); c.ellipse(wx, wy, 2.3, 1.4, side * 0.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    // A pale travelling hood keeps the ghost distinct against dark stone.
+    c.lineJoin='round'; c.lineCap='round';
+    function paint(d,fill,stroke='#131a20',width=1.2) {
+      const path=new Path2D(d);
+      c.fillStyle=fill; c.fill(path);
+      if (stroke) { c.strokeStyle=stroke; c.lineWidth=width; c.stroke(path); }
     }
-
-    const lobes = [
-      { x: -5.5, y: -2.5, r: 6.8 }, { x: 5.2, y: -3.2, r: 6.5 }, { x: 0.5, y: -6.8, r: 7.4 },
-      { x: -4.2, y: 3.2, r: 5.2 },  { x: 4.2, y: 3.0, r: 5.0 },  { x: 0.0, y: 0.5, r: 7.8 }
-    ];
-    c.fillStyle = '#0a0c0e';
-    for (const lb of lobes) { c.beginPath(); c.arc(lb.x, lb.y, lb.r, 0, Math.PI * 2); c.fill(); }
-    c.fillStyle = '#2e363d';
-    for (const lb of [lobes[0], lobes[1], lobes[2]]) {
-      c.beginPath(); c.arc(lb.x - 1.2, lb.y - 1.4, lb.r * 0.58, Math.PI * 0.9, Math.PI * 1.85); c.fill();
+    const sway=Math.sin(time*2.7)*1.5;
+    paint('M-6-3Q-7 4-11 8Q-4 7-2 10L1 7Q5 10 10 9Q6 4 6-4Z','#a2afa7');
+    paint('M-2 1L-3 6 1 4 4 7 3 2Z','#d4d7c6',null);
+    paint('M-4-1Q-12 0-15 '+(4+sway)+'L-10 4-11 7Q-8 3-3 3Z','#af6241');
+    paint('M-10-5Q-11-16-2-20L4-23 4-19Q13-13 10-4C8 3-6 4-10-5Z','#e7e5cf');
+    paint('M-9-5Q-10-14 1-19Q-7-11-3-7L5 0Q-7 2-9-5Z','#b0bcaf',null);
+    c.save(); c.translate(lookX*2,lookY*.94);
+    paint('M-7-6Q-6-13 1-14Q8-13 8-6Q7 0 0-1Q-7-1-7-6Z','#20262b','#333c3e',.9);
+    const eye=(time+.6)%4.8<.12 ? .22 : 2;
+    for (const x of [-2.5,3.5]) {
+      c.fillStyle='#ffedb9'; c.beginPath(); c.ellipse(x,-7+lookY*.6,1.15,eye,0,0,Math.PI*2); c.fill();
     }
-
-    const ex = lookX * 2.4, ey = 2.2 + lookY * 1.4;
-    const blinkPhase = (time + 0.6) % 4.8;
-    const openness = blinkPhase < 0.16 ? Math.max(0.10, Math.abs(blinkPhase - 0.08) / 0.08) : 1;
-    c.translate(ex, ey);
-    c.scale(1, openness);
-    c.translate(-ex, -ey);
-    c.fillStyle = '#f2f7f5';
-    c.beginPath(); c.ellipse(ex, ey, 4.6, 2.6, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#0a0c0e';
-    c.beginPath(); c.rect(ex - 6, ey - 4.2, 12, 3.2); c.fill();
-    c.fillStyle = '#090b0d';
-    c.beginPath(); c.arc(ex + lookX * 1.1, ey + 0.5 + lookY * 0.4, 1.15, 0, Math.PI * 2); c.fill();
+    c.restore();
+    paint('M-7-1Q1 2 7-1L6 2Q2 5-7 2Z','#bc6947');
     c.restore();
   }
 
@@ -78,7 +68,7 @@ const TinymistCharacter = (() => {
           AtlasActors.draw(c, actor, 120, 203 + Math.sin(time * 2.4) * 4, 198);
         }
       } else {
-        drawGhost(c, 120, 155, time, { size: 5.4 });
+        drawGhost(c, 120, 159, time, { size: 4.65 });
       }
     }
     portraitFrame = portraits.size ? requestAnimationFrame(drawPortraits) : null;
@@ -145,10 +135,9 @@ const TinymistCharacter = (() => {
       stat.append(element('span', 'character-stat-label', name),
         element('strong', '', stats[key] ?? '—'), element('small', '', effect));
       if (stats[bonus]) stat.append(element('small', '', '+' + stats[bonus] + ' from gear'));
-      if (onSpend) {
+      if (onSpend && actor.statPoints>0) {
         const plus = element('button', 'stat-plus', '+1');
         plus.type = 'button';
-        plus.disabled = actor.statPoints <= 0;
         plus.setAttribute('aria-label', 'Increase ' + name);
         plus.addEventListener('click', () => onSpend(key));
         stat.append(plus);
@@ -186,7 +175,8 @@ const TinymistCharacter = (() => {
       };
       const node = TinymistUI.itemCard(item, { choose, selected: selected === item.id });
       const entry = element('div', 'kit-entry');
-      entry.append(node, element('span', 'kit-label', item.name));
+      const label = item.name.replace(' Healing Potion', ' Potion');
+      entry.append(node, element('span', 'kit-label', label));
       grid.append(entry);
     }
     for (let i = shown.length; i < 15; i++) grid.append(TinymistUI.itemCard());

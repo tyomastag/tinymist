@@ -4,19 +4,20 @@ const TinymistBench = (() => {
     earth: 'Dig dry ground beyond the gate roads.',
     clay: 'Dig by water or check layer 1.',
     wood: 'Gather from firs and deadwood.',
-    stone: 'Gather at runestones or dig through the topsoil.',
-    herb: 'Gather mushrooms or reeds, or hunt Mosslings.',
-    bone: 'Gather at altars and ribcages or hunt Briarbones.',
-    iron: 'Mine veins in the Hollows or layer 5 on the surface. Also earned on a 1–2 win streak.',
-    coal: 'Mine veins in the Hollows, dig to layer 3 or claim a 2-win streak.',
-    crystal: 'Hunt in the Hollows, mine veins or claim a 3–4 win streak.',
-    essence: 'Mine veins in the Cinderdeep, claim a 3–4 win streak or gather from spires and arches.',
-    obsidian: 'Cool a lava source with water and use an Iron Pickaxe, or mine a vein in the Cinderdeep.',
-    bloom: 'Hunt Mosslings near the gates, Cloverhorns, Root Golems or Bamboo Pandas.',
-    cinder: 'Hunt Emberwings, Cindereyes, marsh Stingflies or highland Flintfangs.',
-    wisp: 'Hunt Blueshades or search ruins for Rotlings and Shroudwights.',
+    stone: 'Gather at runestones or dig below the soil.',
+    herb: 'Pick mushrooms or reeds, or hunt Mosslings.',
+    bone: 'Search ribcages and altars or hunt Briarbones.',
+    raw_iron: 'Mine rusty seams near (1,\u00a08) with a Stone Pickaxe.',
+    iron: 'Smelt Iron Ore or mine veins in the Hollows.',
+    coal: 'Burn wood or mine dark seams near (−1,\u00a08).',
+    crystal: 'Mine from layer 8 or explore the Hollows.',
+    essence: 'Search spires, arches and the Cinderdeep.',
+    obsidian: 'Cool a lava source with water, then use an Iron Pickaxe.',
+    bloom: 'Hunt Mosslings near the gates or Cloverhorns in the fields.',
+    cinder: 'Hunt Emberwings, Cindereyes, Stingflies or Flintfangs.',
+    wisp: 'Hunt Blueshades, Rotlings or Shroudwights.',
     marrow: 'Hunt Briarbones or search the highlands for Stonehorns.',
-    heart: 'Win four creature hunts in a row, then claim the streak reward.'
+    heart: 'Win four hunts in a row and claim your reward.'
   };
   function element(tag, cls, text) {
     const n = document.createElement(tag);
@@ -40,6 +41,12 @@ const TinymistBench = (() => {
     const update = changes => {
       Object.assign(state, { selected: null }, changes);
       redraw();
+    };
+    const showRecipe = recipe => {
+      update({ tab: recipe.cat, selected: recipe.id, slot: '', material: null, ready: false });
+      const card = document.querySelector('[data-recipe="' + recipe.id + '"]');
+      card?.querySelector('.recipe-info').focus({ preventScroll: true });
+      card?.scrollIntoView({ block: 'nearest' });
     };
     const tools = element('div', 'bench-tools');
     if (state.material) {
@@ -73,7 +80,7 @@ const TinymistBench = (() => {
     tools.append(toggle);
     root.append(tools);
     const shown = state.ready ? list.filter(ready) : list;
-    if (!shown.length) root.append(element('p', 'inventory-hint', 'No recipes ready. Turn off Ready to see what you need.'));
+    if (!shown.length) root.append(element('p', 'inventory-hint', 'Turn off Ready to see missing materials.'));
     for (const rec of shown) {
       const data = item(rec.id);
       const isOpen = state.selected === rec.id;
@@ -85,9 +92,15 @@ const TinymistBench = (() => {
       info.setAttribute('aria-label', 'Inspect ' + rec.name);
       info.append(TinymistUI.itemCard(data));
       const text = element('span', 'recipe-summary');
-      const name = element('strong', 'recipe-name', rec.name);
+      const count = !rec.output && rec.yield > 1 ? ' ×' + rec.yield : '';
+      const name = element('strong', 'recipe-name', rec.name + count);
       name.append(element('span', '', isPinned ? 'Pinned' : isOpen ? '▴' : '▾'));
       text.append(name);
+      if (rec.output) {
+        const yieldLabel = 'Makes ' + rec.yield + ' ' + item(rec.output).name;
+        text.append(element('span', 'recipe-desc', yieldLabel));
+        info.setAttribute('aria-description', yieldLabel);
+      }
       const costs = element('span', 'recipe-costs');
       for (const [id, n] of Object.entries(rec.cost)) {
         const has = player.resources[id] || 0;
@@ -117,7 +130,7 @@ const TinymistBench = (() => {
       card.append(info, make);
       function showTips() {
         const tips = element('div', 'recipe-tips');
-        const detail=[data.slot,data.description].filter(Boolean).join(' · ');
+        const detail=[data.slot, !rec.output && data.description].filter(Boolean).join(' · ');
         if (detail) tips.append(element('p','recipe-desc',detail));
         const current = player.equipped[rec.slot];
         if (current && current !== rec.id) {
@@ -125,11 +138,19 @@ const TinymistBench = (() => {
           tips.append(element('strong', '', 'Compared with ' + old.name + ' · ' + comparison(rec, old)));
         }
         if (!unlocked.has(rec.id)) {
-          tips.append(element('strong', '', 'Discover ' + rec.unlock.filter(id => !discovered.has(id)).map(id => item(id).name).join(' and ') + ' to unlock.'));
+          tips.append(element('strong', '', 'Find ' + rec.unlock.filter(id => !discovered.has(id)).map(id => item(id).name).join(' and ') + ' to unlock.'));
         }
-        const missing = Object.entries(rec.cost).filter(([id, n]) => (player.resources[id] || 0) < n);
+        const missing = owned(rec) ? [] : Object.entries(rec.cost).filter(([id, n]) => (player.resources[id] || 0) < n);
         for (const [id] of missing) tips.append(element('p', '', item(id).name + ' · ' + sources[id]));
-        if (!missing.length && !owned(rec)) tips.append(element('p', '', rec.slot ? 'Crafting equips this item. Your old gear stays in your bag.' : 'All materials ready.'));
+        if (!missing.length && !owned(rec) && rec.slot) tips.append(element('p', '', 'Equips automatically. Old gear stays in your bag.'));
+        for (const [id] of missing) {
+          const source = recipes.find(recipe => recipe.output === id);
+          if (!source) continue;
+          const link = element('button', 'btn btn-ghost', source.name + ' ›');
+          link.setAttribute('aria-label', 'View ' + source.name + ' recipe');
+          link.onclick = () => showRecipe(source);
+          tips.append(link);
+        }
         if (!owned(rec)) {
           const goal = element('button', 'btn btn-ghost', isPinned ? 'Unpin' : 'Pin recipe');
           goal.onclick = () => pin(isPinned ? null : rec.id);

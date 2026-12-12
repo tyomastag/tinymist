@@ -30,7 +30,7 @@ const TinymistWindow = (() => {
       const half=tunnel ? 18 : height/2;
       // The north face is visible from its rim all the way down to the player.
       const top=dy<0 && !tunnel ? t.y*height-offset(t) : y-half;
-      walls.push({t,x,y,top,bottom:y+half,halfWidth:tunnel ? 18 : width/2});
+      walls.push({t,radius,x,y,top,bottom:y+half,halfWidth:tunnel ? 18 : width/2});
     }
     return walls;
   }
@@ -103,6 +103,7 @@ const TinymistWindow = (() => {
     for (let d=0;d<layers.length;d++) {
       const fade=ease(level-d);
       const fill=1-fade*(roof ? .85 : 1);
+      layers[d].sort((a,b)=>(a.x+a.y)-(b.x+b.y));
       for (const t of layers[d]) {
         const cap=caps.get(t);
         // Raised foreground columns must not hide a dug step or intercept
@@ -127,7 +128,7 @@ const TinymistWindow = (() => {
         if (t===hero) alpha=1;
         if (d<(hero.caveDepth||0) && !cap && !roof && level>=d+1) alpha=0;
         // Translucent foreground blocks leave the trench visible.
-        if (d===(hero.caveDepth||0) && t.elev>hero.elev+1 && localY(t.y)>localY(hero.y) &&
+        if (d===(hero.caveDepth||0) && t.elev>hero.elev+1 && t.x+localY(t.y)>hero.x+localY(hero.y) &&
             Math.abs(t.x-hero.x)<=1 && localY(t.y)-localY(hero.y)<=2) alpha*=.35;
         add(t,alpha);
       }

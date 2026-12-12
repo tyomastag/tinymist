@@ -39,7 +39,7 @@
   box-shadow: 0 2px 0 var(--ink);
   color: var(--text-main);
 }
-.item-art { display: grid; place-items: center; }
+.item-art { display: grid; place-items: center; filter: saturate(.62); }
 .item-art svg { display: block; max-width: 100%; }
 .item-icon-box.item-empty { box-shadow: inset 0 0 0 1px var(--border); }
 button.item-icon-box { cursor: pointer; transition: transform .1s ease; }
@@ -51,17 +51,17 @@ button.item-icon-box.selected {
 button.item-icon-box:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
 .rank-badge {
   position: absolute;
-  top: -6px;
-  left: -5px;
+  top: -4px;
+  left: -3px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   border: 2px solid var(--ink);
   border-radius: 6px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
   line-height: 1;
 }
