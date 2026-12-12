@@ -1,11 +1,11 @@
 // A single projection for the surface, cut faces, and tunnels. The same draw
 // list is used for picking, including exposed blocks on the far side of a slope.
 const TinymistWindow = (() => {
-  const { stride, localY, length, cut, openings, inPit, stairway } = TinymistDelve;
   const clamp = x => Math.min(1,Math.max(0,x));
   const ease = x => clamp(x)**2 * (3 - 2*clamp(x));
 
   function depthAt(t) {
+    const { cut, inPit } = TinymistDelve;
     if (t.caveDepth) return -t.elev/3;
     if (t.slope || cut(t)) return clamp((1-t.elev)/4);
     if (inPit(t) && !t.flooded) return Math.min(.45,clamp((1-t.elev)/5));
@@ -15,6 +15,7 @@ const TinymistWindow = (() => {
   // The top of a tall column can project several rows away from its foot.
   // Pin a target to each exposed wall, leaving open tunnels directly tappable.
   function pitWalls(hero, lookup, offset, width, height) {
+    const { stride, cut, inPit } = TinymistDelve;
     const walls=[];
     if (hero.caveDepth || !inPit(hero)) return walls;
     const floor=hero.y*height+height/2-offset(hero);
@@ -39,6 +40,7 @@ const TinymistWindow = (() => {
     return walls.find(w=>Math.abs(x-w.x)<w.halfWidth && y>=w.top && y<w.bottom)?.t;
   }
   function frame({player,level,x0,x1,y0,y1,lookup,roof}) {
+    const { stride, localY, length, cut, openings, inPit, stairway } = TinymistDelve;
     const layers=[[],[],[]], rims=[], holes=new Map(), caps=new Map();
     const seen=new Set(), hero=lookup(player.x,player.y);
     const distance = t => Math.hypot(t.x-player.renderX,localY(t.y)-player.renderY);

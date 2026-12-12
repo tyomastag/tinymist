@@ -61,7 +61,7 @@
       padding: 20px;
       background: rgba(9,11,13,0.87);
     }
-    #connectionGate[hidden] { display: none; }
+    #connectionGate[hidden], #connectionRetry[hidden] { display: none; }
     .connection-card { max-width: 24rem; border-radius: 14px; padding: 18px; text-align: center; }
     .connection-card h1 { margin: 0; font-size: 19px; }
     .connection-card p { margin: 8px 0 0; line-height: 1.5; color: var(--text-muted); }
@@ -728,6 +728,19 @@
       <button id="connectionRetry" class="btn btn-amber" hidden>Retry connection</button>
     </div>
   </section>
+  <script>
+    // A missing script can prevent even the normal reconnect handler from starting.
+    function showLoadFailure(event) {
+      if (!(event.target instanceof HTMLScriptElement) && event.target !== window) return;
+      document.getElementById('connectionTitle').textContent = 'Could not load TinyMist';
+      document.getElementById('connectionDetail').textContent = 'Check your connection and try again.';
+      const button = document.getElementById('connectionRetry');
+      button.textContent = 'Reload';
+      button.hidden = false;
+      button.onclick = () => location.reload();
+    }
+    window.addEventListener('error', showLoadFailure, true);
+  </script>
   <script src="legacy-copy.js?v=en-1"></script>
   <script src="telegram-auth.js?v=en-1"></script>
   <script src="online-world.js?v=hunt-1"></script>
@@ -752,7 +765,7 @@
   <script src="block-slopes.js?v=iso-1"></script>
   <script src="cave-expedition.js?v=walls-1"></script>
   <script src="isometric.js?v=1"></script>
-  <script src="terrain-window.js?v=iso-1"></script>
+  <script src="terrain-window.js?v=iso-2"></script>
   <script src="cave-view.js?v=iso-1"></script>
   <script src="character-view.js?v=iso-1"></script>
   <script src="field-catalog.js?v=1"></script>
@@ -766,9 +779,7 @@
     (() => {
       'use strict';
 
-      // =========================================================================
-
-      // =========================================================================
+      if (!document.getElementById('connectionRetry').hidden) return;
       const delve = TinymistDelve;
       const { depth: floorOf, localY } = delve;
       const TILE_W = 48;
@@ -4458,6 +4469,7 @@
           connecting = false;
         }
       }
+      window.removeEventListener('error', showLoadFailure, true);
       retry.addEventListener('click', () => gameReady && online ? online.refresh() : enterWorld());
       enterWorld();
 
