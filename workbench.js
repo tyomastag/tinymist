@@ -59,7 +59,7 @@ const TinymistBench = (() => {
         select.onchange = () => update({ slot: select.value });
         tools.append(select);
       } else {
-        tools.append(element('span', '', 'Select a recipe for tips'));
+        tools.append(element('span', '', 'Tap a recipe for details'));
       }
     }
     const owned = r => !!r.slot && player.ownedEquip.includes(r.id);
@@ -87,7 +87,7 @@ const TinymistBench = (() => {
       const text = element('span', 'recipe-summary');
       const name = element('strong', 'recipe-name', rec.name);
       name.append(element('span', '', isPinned ? 'Pinned' : isOpen ? '▴' : '▾'));
-      text.append(name, element('span', 'recipe-desc', (data.slot ? data.slot + ' · ' : '') + data.description));
+      text.append(name);
       const costs = element('span', 'recipe-costs');
       for (const [id, n] of Object.entries(rec.cost)) {
         const has = player.resources[id] || 0;
@@ -117,6 +117,8 @@ const TinymistBench = (() => {
       card.append(info, make);
       function showTips() {
         const tips = element('div', 'recipe-tips');
+        const detail=[data.slot,data.description].filter(Boolean).join(' · ');
+        if (detail) tips.append(element('p','recipe-desc',detail));
         const current = player.equipped[rec.slot];
         if (current && current !== rec.id) {
           const old = recipes.find(r => r.id === current);

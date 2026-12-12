@@ -96,7 +96,7 @@
     /* Top HUD */
     .top-hud {
       position: fixed;
-      top: max(10px, env(safe-area-inset-top));
+      top: max(12px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
@@ -108,123 +108,47 @@
       gap: 6px;
     }
 
+    .hud-bar, .bottom-dock.glass {
+      background: #161a20f7;
+      box-shadow: 0 3px 0 var(--ink), 0 0 0 1px #cba56557 inset;
+    }
     .hud-bar {
+      display: flex;
+      align-items: center;
+      align-self: center;
+      max-width: 100%;
+      border-radius: 20px;
       pointer-events: auto;
-      border-radius: 14px;
-      padding: 8px 11px;
+    }
+    .hud-bar::before {
+      content: '';
+      order: 1;
+      height: 15px;
+      border-left: 1px solid var(--border-strong);
+    }
+    .hud-left, .hud-right {
+      height: 36px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .hud-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .biome-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      border: 1.5px solid var(--ink);
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.22);
-      flex-shrink: 0;
-    }
-
-    .hud-title-wrap { min-width: 0; }
-    .hud-biome-name {
-      font-size: 13px;
-      font-weight: 700;
+      gap: 7px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
       color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.2;
-    }
-    .hud-coords {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      line-height: 1.2;
-      margin-top: 2px;
-    }
-
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .hp-pill {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-    }
-    .hp-text-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .hp-heart { color: var(--accent-red); }
-    .regen-tag {
-      font-size: 9.5px;
-      color: var(--accent-mint);
-      background: rgba(158, 247, 200, 0.12);
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-    .hp-track {
-      width: 74px;
-      height: 5px;
-      background: #090b0d;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .hp-fill {
-      height: 100%;
-      background: var(--accent-red);
-      transition: width 0.25s ease;
-    }
-
-    .lvl-pill {
-      background: var(--parchment-warm);
-      border: 2px solid var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      border-radius: 9px;
-      padding: 4px 8px;
-      text-align: center;
       cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 600;
     }
-    .lvl-num {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--accent-amber);
-      font-family: ui-monospace, monospace;
-      line-height: 1;
-    }
-    .xp-track {
-      width: 32px;
-      height: 3px;
-      background: #090b0d;
-      border-radius: 2px;
-      margin-top: 3px;
-      overflow: hidden;
-    }
-    .xp-fill {
-      height: 100%;
-      background: var(--accent-amber);
-      transition: width 0.25s ease;
-    }
+    .hud-bar button:active, .dock-btn:active { transform: translateY(2px); }
+    .hud-left { min-width: 0; padding-left: 10px; }
+    .hud-left svg { flex: none; }
+    .hud-biome-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-height { color: #b6c8bb; font: 11px ui-monospace, monospace; }
+    .hud-right { order: 2; flex: none; font: 600 12px ui-monospace, monospace; }
+    .biome-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+    .expedition-bar [hidden] { display: none; }
 
     /* Loot Bag Compass Pill */
     .compass-pill {
@@ -280,46 +204,51 @@
     }
     .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
     .icon-btn.active { color: var(--accent-amber); }
+    #btnRecenter:not(.active) { display:none; }
 
     /* Bottom Action Dock */
     .bottom-dock {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: max(10px, env(safe-area-inset-bottom));
+      bottom: max(12px, env(safe-area-inset-bottom));
       z-index: 25;
-      width: calc(100% - 20px);
-      max-width: 420px;
-      border-radius: 15px;
-      padding: 5px;
+      width: min(282px, 100% - 24px);
+      border-radius: 20px;
+      padding: 2px 6px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
     }
-
+    .bottom-dock:has(.interaction-inbox:not([hidden])) { width: min(340px, 100% - 24px); }
     .dock-btn {
       position: relative;
       background: transparent;
-      border: 1.5px solid transparent;
-      border-radius: 11px;
-      color: var(--text-muted);
-      padding: 7px 4px;
+      border: 0;
+      border-radius: 14px;
+      color: #e6e3d6;
+      padding: 4px 1px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 10.5px;
-      font-weight: 600;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
       cursor: pointer;
     }
-    .dock-btn:active { transform: scale(0.95); }
-    .dock-btn.active {
-      background: var(--parchment-warm);
-      border-color: var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      color: var(--accent-amber);
+    .dock-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: #dfc590;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
+    .dock-btn.active { color: var(--accent-amber); }
+    .dock-btn.active svg, .dock-btn.has-unread svg { stroke: currentColor; }
     .dock-badge {
       position: absolute;
       top: 3px;
@@ -337,15 +266,10 @@
       display: none;
       align-items: center;
       justify-content: center;
-      animation: pulseBadge 1.6s infinite;
+      pointer-events: none;
     }
     .dock-badge.show { display: inline-flex; }
-    @keyframes pulseBadge {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
 
-    /* Tile Inspector Bottom Sheet */
     .tile-sheet {
       position: fixed;
       left: 50%;
@@ -400,8 +324,8 @@
 
     .sheet-sub {
       margin: 4px 0 0;
-      font-size: 11.5px;
-      color: var(--text-muted);
+      font-size: 12px;
+      color: #b6c1b9;
       line-height: 1.35;
     }
     .sheet-lore {
@@ -416,10 +340,11 @@
       display: none;
     }
     .sheet-lore.show { display: block; }
+    .sheet-actions:empty { display:none; }
 
     .close-x {
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
       border: 1.5px solid var(--ink);
       background: rgba(255,255,255,0.06);
@@ -432,6 +357,7 @@
     }
     .close-x:hover { color: #fff; }
 
+    .sheet-actions .btn { min-height:40px; }
     .sheet-actions {
       margin-top: 10px;
       display: flex;
@@ -514,7 +440,7 @@
       justify-content: space-between;
     }
     .drawer-title { font-size: 14.5px; font-weight: 800; color: var(--text-main); letter-spacing: 0.02em; }
-    .drawer-sub { font-size: 11px; color: var(--text-muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+    .drawer-sub { font-size: 12px; color: #b1bdb7; margin-top: 3px; }
 
     .drawer-body {
       padding: 13px 14px 20px;
@@ -544,7 +470,8 @@
     /* Tabs & Crafting */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow:column;
       gap: 5px;
       background: #0d1014;
       padding: 4px;
@@ -552,6 +479,7 @@
       border: 2px solid var(--ink);
     }
     .tab-btn {
+      min-height:34px;
       border: 1.5px solid transparent;
       background: transparent;
       color: var(--text-muted);
@@ -607,12 +535,18 @@
       background: var(--parchment-card);
       font-size: 11.5px;
     }
-    .atlas-item.locked { opacity: 0.42; background: #14181c; }
+    .drawer-body > details { border-top: 1px solid var(--border); }
+    .drawer-body summary { cursor:pointer; padding: 12px 4px 6px; font-size:13px; font-weight:650; }
+    .drawer-body > details p, .map-hint { color:#b5c3ba; line-height:1.45; font-size:12px; }
+    .map-hint { margin:0 3px; }
+    .drawer-body > details .atlas-item { justify-content:flex-start; gap:7px; }
+    .drawer-body > .tabs { flex-shrink:0; }
+    .drawer-body > details .atlas-grid { margin-top:6px; }
 
     /* Toast */
     .toast-wrap {
       position: fixed;
-      top: calc(max(10px, env(safe-area-inset-top)) + 90px);
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 78px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 70;
@@ -623,6 +557,9 @@
       gap: 6px;
       width: calc(100% - 32px);
       max-width: 360px;
+    }
+    .toast-wrap:has(~ .tile-sheet.open), .toast-wrap:has(~ .drawer.open) {
+      bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 55px);
     }
     .toast {
       background: #171c22;
@@ -641,10 +578,10 @@
     }
   </style>
   <link rel="stylesheet" href="game-ui.css">
-  <link rel="stylesheet" href="interaction-panels.css">
+  <link rel="stylesheet" href="interaction-panels.css?v=ink-1">
   <link rel="stylesheet" href="character-view.css">
   <link rel="stylesheet" href="combat-panel.css?v=hunt-1">
-  <link rel="stylesheet" href="expeditions.css?v=caves-1">
+  <link rel="stylesheet" href="expeditions.css?v=ink-1">
 </head>
 <body>
   <main id="game" inert>
@@ -652,49 +589,26 @@
 
   <header class="top-hud">
     <div class="hud-bar glass">
-      <div class="hud-left">
-        <span id="murderBadge" class="pill-tag hostile" hidden title="Hostile creatures can spot you from farther away while you are marked for killing a player.">Murder</span>
-        <span id="hudBiomeDot" class="biome-dot" style="background:#566d48"></span>
-        <div class="hud-title-wrap">
-          <div id="hudBiomeName" class="hud-biome-name">Duskwatch</div>
-          <div id="hudCoords" class="hud-coords">Safe within the walls</div>
-        </div>
-      </div>
-
-      <div class="hud-right">
-        <div class="hp-pill">
-          <div class="hp-text-row">
-            <span id="hudRegen" class="regen-tag" style="display:none">+1 ♥ 60s</span>
-            <span class="hp-heart">♥</span>
-            <span id="hudHpText">12/12</span>
-          </div>
-          <div class="hp-track"><div id="hudHpFill" class="hp-fill" style="width:100%"></div></div>
-        </div>
-
-        <button id="hudLvlBtn" class="lvl-pill" title="Character profile">
-          <div id="hudLvlText" class="lvl-num">Lv. 1</div>
-          <div class="xp-track"><div id="hudXpFill" class="xp-fill" style="width:0%"></div></div>
-        </button>
-      </div>
+      <button type="button" class="hud-left" id="locationButton" title="Open the atlas">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="#e0c58e" stroke-width="1.5" fill="none"/>
+          <path d="M18 5L14 14 6 19 10 10Z" fill="#ede9df"/>
+          <path d="M18 5L14 14 10 10Z" fill="#f3b34d"/>
+        </svg>
+        <span id="hudBiomeName" class="hud-biome-name">Duskwatch</span>
+        <span id="hudHeight" class="hud-height" hidden></span>
+      </button>
+      <button id="hudLvlBtn" class="hud-right" title="Character profile">
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 18L2 10Q-1 5 4 2Q7 1 10 5Q15 -1 19 5Q21 10 10 18" fill="#e47b6f"/>
+        </svg>
+        <span id="hudHpText" aria-label="HP">12/12</span>
+      </button>
     </div>
 
     <div class="expedition-bar">
-      <button id="huntButton" class="btn btn-ghost">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <ellipse cx="9" cy="5.5" rx="2.1" ry="3.3" transform="rotate(-12 9 5)"/>
-          <ellipse cx="15" cy="5.5" rx="2.1" ry="3.3" transform="rotate(12 15 5)"/>
-          <ellipse cx="4" cy="10" rx="2" ry="3" transform="rotate(-26 4 10)"/>
-          <ellipse cx="20" cy="10" rx="2" ry="3" transform="rotate(26 20 10)"/>
-          <path d="M5 18Q5 16 9 11Q12 8 15 11Q23 21 16 21L12 20L8 21Q5 21 5 18"/>
-        </svg>
-        <span id="huntLabel">Hunt board</span><span id="huntProgress"></span>
-      </button>
-      <button id="caveButton" class="btn btn-ghost" title="Cave trails and map">
-        <svg width="20" height="19" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 18L4 9L10 3L17 5L22 18H16L15 12L12 10L9 12L8 18Z"/>
-          <path d="M10 15L12 18L14 15"/>
-        </svg><span id="caveLabel">Caves</span>
-      </button>
+      <span id="murderBadge" class="pill-tag hostile" hidden title="Hostile creatures can spot you from farther away while you are marked.">Marked</span>
+      <button id="huntButton" class="btn btn-ghost" hidden>Hunt rewards</button>
       <button id="ropeButton" class="btn btn-ghost" hidden>Rope up</button>
       <button id="goalButton" class="btn btn-ghost" hidden><span id="goalName"></span><span id="goalCount"></span></button>
     </div>
@@ -714,12 +628,6 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-      </svg>
-    </button>
-    <button id="btnGrid" class="icon-btn" title="Toggle tile grid (G)">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-        <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
       </svg>
     </button>
   </div>
@@ -748,33 +656,20 @@
   <nav class="bottom-dock glass">
     <button class="dock-btn" data-drawer="hero">
       <span id="heroBadge" class="dock-badge">5</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3a6 6 0 0 0-6 6c0 4 2 6 2 9h8c0-3 2-5 2-9a6 6 0 0 0-6-6z"></path>
-        <circle cx="12" cy="10" r="1.5"></circle>
-      </svg>
-      <span>Character</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20Q6 16 5 12C4 0 20 0 19 12Q18 16 21 20L16 18L12 21L8 18Z M9.5 10v2m5-2v2"/></svg>
+      <span>Hero</span>
     </button>
     <button class="dock-btn" data-drawer="craft">
       <span id="craftBadge" class="dock-badge">!</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11L3 20L5 22L15 12M4 7Q10 0 15 5L21 11L17 15L10 8L4 7ZM16 14L20 10"/></svg>
       <span>Craft</span>
     </button>
     <button class="dock-btn" data-drawer="bag">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-        <line x1="3" y1="6" x2="21" y2="6"></line>
-        <path d="M16 10a4 4 0 0 1-8 0"></path>
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5Q9 1 12 2Q15 1 15 5M5 6Q12 4 19 6L21 19Q20 22 4 20Q2 19 5 6ZM4 11Q12 14 20 11M12 11v4"/></svg>
       <span>Bag</span>
     </button>
     <button class="dock-btn" data-drawer="atlas">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
-        <line x1="8" y1="2" x2="8" y2="18"></line>
-        <line x1="16" y1="6" x2="16" y2="22"></line>
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5L9 2.5L15 5L22 2.5V19L15 21.5L9 19L2 21.5ZM9 3V19M15 5V21"/></svg>
       <span>Atlas</span>
     </button>
   </nav>
@@ -809,28 +704,31 @@
   <script src="mob-pursuit.js?v=caves-1"></script>
   <script src="peer-motion.js?v=blocks-1"></script>
   <script src="game-ui.js?v=en-1"></script>
-  <script src="interaction-panels.js?v=en-1"></script>
+  <script src="interaction-panels.js?v=ink-1"></script>
   <script src="terrain.js?v=currents-1"></script>
   <script src="fluid-world.js?v=1"></script>
-  <script src="fluid-view.js?v=1"></script>
+  <script src="fluid-view.js?v=ink-1"></script>
   <script src="buckets.js?v=1"></script>
   <script src="field-creature-data.js?v=3"></script>
   <script src="field-creatures.js?v=2"></script>
   <script src="./actors.js?v=en-1"></script>
-  <script src="village.js?v=en-1"></script>
+  <script src="village.js?v=ink-1"></script>
   <script src="highlands.js?v=1"></script>
-  <script src="wild-view.js?v=currents-1"></script>
+  <script src="wild-view.js?v=ink-1"></script>
+  <script src="grove.js?v=ink-1"></script>
+  <script src="landmarks.js?v=ink-1"></script>
   <script src="cave-map.js?v=1"></script>
   <script src="block-slopes.js?v=1"></script>
   <script src="cave-expedition.js?v=walls-1"></script>
   <script src="terrain-window.js?v=walls-1"></script>
-  <script src="cave-view.js?v=walls-1"></script>
+  <script src="cave-view.js?v=ink-1"></script>
   <script src="character-view.js?v=en-1"></script>
   <script src="field-catalog.js?v=1"></script>
-  <script src="field-supplies.js?v=caves-1"></script>
+  <script src="field-supplies.js?v=ink-1"></script>
+  <script src="item-art.js?v=ink-1"></script>
   <script src="mob-rewards.js?v=hunt-1"></script>
   <script src="hunt-board.js?v=caves-1"></script>
-  <script src="workbench.js?v=currents-1"></script>
+  <script src="workbench.js?v=ink-1"></script>
   <script src="combat-panel.js?v=hunt-1"></script>
   <script>
     (() => {
@@ -889,104 +787,45 @@
         if (bucket) return TinymistFluidView.icon(bucket,size);
         const fieldArt = TinymistField.icon(key, size) || TinymistSupplies.icon(key, size);
         if (fieldArt) return fieldArt;
-        const s = `width="${size}" height="${size}" viewBox="0 0 32 32"`;
-        const map = {
-          earth: `<svg ${s} fill="#9e7852" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-          clay: `<svg ${s} fill="#c78667" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-          obsidian: `<svg ${s} fill="#76678b" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-          bld_brick: `<svg ${s} fill="#c37c67" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-          bld_glass: `<svg ${s} fill="#8cc3bb" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-          bld_board: `<svg ${s} fill="#ba936d" stroke="#16181b" stroke-width="2" stroke-linejoin="round"><path d="M4 13l13-6 11 4v13l-13 4-11-6z"/><path d="M4 13l11 6 13-8M15 19v9" fill="none"/></svg>`,
-
-          wood: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="5" y="13" width="22" height="9" rx="3" fill="#8f623d"/><ellipse cx="7.5" cy="17.5" rx="2.5" ry="4.5" fill="#c79767"/><path d="M12 13l5-5 3 2-3 3" fill="#734c2d"/></g></svg>`,
-          stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="6,23 4,14 11,7 22,8 28,16 24,24" fill="#7c878c"/><polygon points="11,7 22,8 17,15 8,14" fill="#a2aeb3"/></g></svg>`,
-          herb: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26V13" fill="none"/><path d="M16 22C9 21 6 15 8 9c5 1 8 6 8 13z" fill="#5da862"/><path d="M16 19c6-1 10-6 8-12-5 1-8 5-8 12z" fill="#7fd17b"/></g></svg>`,
-          bone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 10a3 3 0 1 1 3-3l9 9a3 3 0 1 1-3 3l-9-9z" fill="#e6dec8"/><circle cx="8" cy="11" r="2.6" fill="#e6dec8"/><circle cx="24" cy="21" r="2.6" fill="#e6dec8"/></g></svg>`,
-          iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="5,22 7,12 15,7 25,11 27,21 17,26" fill="#5c6670"/><polygon points="10,14 16,11 21,15 15,19" fill="#b8c4cf"/><circle cx="21" cy="20" r="2" fill="#d9a45b"/></g></svg>`,
-          coal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="6,23 5,14 13,8 23,10 27,19 20,25" fill="#2c3136"/><path d="M12 18l4-3 4 4" fill="none" stroke="#e86f3a" stroke-width="2"/></g></svg>`,
-          crystal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="16,4 23,13 19,27 13,27 9,13" fill="#63c5eb"/><polygon points="16,4 20,13 16,25" fill="#a8e8ff" stroke="none"/></g></svg>`,
-          essence: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M16 4c6 6 9 11 9 16a9 9 0 1 1-18 0c0-5 3-10 9-16z" fill="#a86ce8"/><circle cx="14" cy="19" r="3" fill="#e5c7ff" stroke="none"/></g></svg>`,
-
-          pick_stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L21 11" stroke="#8f623d" stroke-width="3.5"/><path d="M11 6c6 0 11 3 15 9l-3 2c-3-4-7-6-12-7z" fill="#8c979c"/></g></svg>`,
-          pick_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L21 11" stroke="#6e472b" stroke-width="3.5"/><path d="M10 5c7 0 12 4 17 10l-3.5 2.5c-3.5-4.5-7.5-7-13.5-8z" fill="#c4d0d9"/></g></svg>`,
-          hammer_break: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="14" y="13" width="4" height="15" rx="1" fill="#7a4f2d"/><rect x="6" y="5" width="20" height="10" rx="2" fill="#5e6870"/><rect x="8" y="6.5" width="16" height="3.5" fill="#f4b942" stroke="none"/></g></svg>`,
-
-          wep_bone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M8 24l4-4 13-13-2 9-9 9-6 2z" fill="#e6dec8"/><path d="M9 18l5 5" stroke="#8f623d" stroke-width="3"/></g></svg>`,
-          wep_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 23l13-16 4 3-12 16z" fill="#aebbc4"/><path d="M7 20l6 5" stroke="#c79a44" stroke-width="3"/><line x1="6" y1="26" x2="10" y2="22" stroke="#6e472b" stroke-width="3.5"/></g></svg>`,
-          wep_hammer: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="14" y="14" width="4" height="14" fill="#6e472b"/><polygon points="5,6 27,6 25,15 7,15" fill="#4f5861"/><rect x="13" y="6" width="6" height="9" fill="#d9a441"/></g></svg>`,
-          wep_crystal: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><polygon points="26,5 21,15 12,22 10,20 17,11" fill="#6bd4f5"/><path d="M8 19l5 5" stroke="#f4c96b" stroke-width="3"/><line x1="6" y1="26" x2="10" y2="22" stroke="#3a4552" stroke-width="3.5"/></g></svg>`,
-          wep_scythe: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 27L21 7" stroke="#3d3547" stroke-width="3"/><path d="M21 7c-7-2-13 1-16 7 6-2 10-1 14 2z" fill="#c084fc"/></g></svg>`,
-
-          arm_traveler: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 8l6-3 6 3 4 17H6z" fill="#547350"/><path d="M12 8l4 5 4-5" fill="#3a5237"/></g></svg>`,
-          arm_stone: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M8 7h16l3 7-3 12H8L5 14z" fill="#778287"/><path d="M11 11h10v6H11z" fill="#9ba6ab"/></g></svg>`,
-          arm_iron: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 7l5-2h8l5 2 2 8-4 11H9L5 15z" fill="#b4c0c9"/><path d="M16 5v21" stroke="#090b0d" stroke-width="1.6"/><rect x="11" y="13" width="10" height="4" fill="#d9a441"/></g></svg>`,
-          arm_ghost: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 8l9-4 9 4 2 18-6-3-5 4-5-4-6 3z" fill="#2c243b"/><circle cx="16" cy="14" r="3" fill="#9ef7c8"/></g></svg>`,
-
-          boot_scout: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 6h8v12l6 3v4H8V6z" fill="#8a6240"/><rect x="10" y="9" width="8" height="3" fill="#c79a44"/></g></svg>`,
-          boot_shadow: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 6h8v12l6 3v4H8V6z" fill="#38424d"/><path d="M8 10l-4-2 2 5" fill="#7ab8e8"/></g></svg>`,
-          boot_ash: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M16 25C8 22 4 14 6 6c5 3 8 6 10 11 2-5 5-8 10-11 2 8-2 16-10 19z" fill="#e87a4a"/></g></svg>`,
-
-          art_glove: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 24V12l3-5 3 4 3-5 3 5 3-2v15z" fill="#8b969e"/><rect x="8" y="21" width="16" height="5" rx="1.5" fill="#c79a44"/><circle cx="16" cy="16" r="2.2" fill="#e6dec8"/></g></svg>`,
-          art_ring: `<svg ${s}><g stroke="#090b0d" stroke-width="2"><circle cx="16" cy="18" r="8" fill="none" stroke="#f4c96b" stroke-width="3.5"/><polygon points="16,5 20,10 16,13 12,10" fill="#78d2f2"/></g></svg>`,
-          art_amulet: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M9 6c0 7 14 7 14 0" fill="none" stroke="#d9a441" stroke-width="2"/><polygon points="16,11 22,19 16,27 10,19" fill="#c084fc"/></g></svg>`,
-
-          pot_small: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="13" y="5" width="6" height="5" fill="#8f623d"/><circle cx="16" cy="19" r="8" fill="#d94e4e"/><path d="M11 19a5 5 0 0 0 10 0z" fill="#a82d2d" stroke="none"/></g></svg>`,
-          pot_large: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="12" y="4" width="8" height="5" fill="#c79a44"/><path d="M12 9h8l6 11a7 7 0 0 1-6 8h-8a7 7 0 0 1-6-8z" fill="#e03e52"/></g></svg>`,
-          scr_sight: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#dfd4ba"/><ellipse cx="16" cy="16" rx="5" ry="3" fill="#9ef7c8"/><circle cx="16" cy="16" r="1.5" fill="#090b0d"/></g></svg>`,
-          scr_ash: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#d6c5b0"/><path d="M16 10c3 4 4 6 4 8a4 4 0 1 1-8 0c0-2 1-4 4-8z" fill="#e86f3a"/></g></svg>`,
-          scr_shadow: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#cfc7d9"/><circle cx="16" cy="16" r="4.5" fill="#2d2638"/></g></svg>`,
-          scr_return: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="7" y="6" width="18" height="20" rx="3" fill="#e3d9be"/><path d="M16 11v10M11 16l5-5 5 5" fill="none" stroke="#5c9ce6" stroke-width="2.5"/></g></svg>`,
-
-          bld_block: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="6" y="7" width="20" height="12" fill="#8b979c"/><rect x="6" y="19" width="20" height="7" fill="#566066"/></g></svg>`,
-          bld_lantern: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M10 27V7h10v4" fill="none" stroke="#5c666b" stroke-width="3"/><rect x="16" y="11" width="8" height="9" rx="2" fill="#f4c96b"/></g></svg>`,
-          bld_barrier: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><path d="M7 25L12 8l4 17M16 25l4-17 5 17" fill="#dfd6c0"/><line x1="6" y1="20" x2="26" y2="20" stroke="#7a5233" stroke-width="3"/></g></svg>`,
-
-          slot_weapon: `<svg ${s} opacity="0.28"><path d="M8 24L24 8M18 8h6v6" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
-          slot_armor: `<svg ${s} opacity="0.28"><path d="M8 8h16l2 7-3 11H9L6 15z" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
-          slot_boots: `<svg ${s} opacity="0.28"><path d="M10 7h7v11l6 3v4H9V7z" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
-          slot_artifact: `<svg ${s} opacity="0.28"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
-          slot_tool: `<svg ${s} opacity="0.28"><path d="M8 24l12-12M12 7c5 0 9 3 12 8" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
-          lock: `<svg ${s}><g stroke="#090b0d" stroke-width="2" stroke-linejoin="round"><rect x="8" y="14" width="16" height="12" rx="2" fill="#5e686d"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#8b969c" stroke-width="2.5"/></g></svg>`
-        };
-        return map[key] || map.stone;
+        return TinymistItemArt.icon(key, size) || TinymistItemArt.icon('stone', size);
       }
 
       // =========================================================================
 
       // =========================================================================
       const BIOMES = [
-        { id: 0,  name: 'Stillwater',     top: '#35565b', cliff: '#0e161a', lip: null,      water: true,  props: ['reeds'] },
-        { id: 1,  name: 'Wispfen',      top: '#355555', cliff: '#111b1c', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
-        { id: 2,  name: 'Mistdeep',     top: '#304c56', cliff: '#0d1218', lip: null,      water: true,  props: [] },
-        { id: 3,  name: 'Mossgrown Ruins',      top: '#65894e', cliff: '#2d372e', lip: '#92b961', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
-        { id: 4,  name: 'Mistfen',      top: '#426b56', cliff: '#222c27', lip: '#709c6a', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
-        { id: 5,  name: 'Sporeglow',     top: '#35595b', cliff: '#212b2e', lip: '#55a494', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
-        { id: 6,  name: 'Amberwood',       top: '#96703f', cliff: '#3b3021', lip: '#e4aa58', water: false, props: ['pine', 'pine', 'spire', 'pine', 'lanternpost'] },
-        { id: 7,  name: 'Silverpines',     top: '#45695e', cliff: '#2a3633', lip: '#81aa94', water: false, props: ['pine', 'runestone', 'pine', 'mushrooms_cyan', 'pine'] },
-        { id: 8,  name: 'Duskgrove',     top: '#356348', cliff: '#1f2823', lip: '#67a666', water: false, props: ['deadtree', 'pine', 'pine', 'arch', 'pine'] },
-        { id: 9,  name: 'Black Orchard',         top: '#4a5049', cliff: '#1a1d20', lip: '#96885d', water: false, props: ['deadtree', 'deadtree', 'cross', 'altar', 'deadtree'] },
-        { id: 10, name: 'Rotgully',       top: '#596b3c', cliff: '#272b20', lip: '#96aa51', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
-        { id: 11, name: 'Crimson Bogs',      top: '#76404c', cliff: '#301d20', lip: '#b2696f', water: false, props: ['deadtree', 'reeds', 'altar'] },
-        { id: 12, name: 'Bloodheather',    top: '#844b5c', cliff: '#382024', lip: '#dc7a85', water: false, props: ['altar', 'cross', 'runestone'] },
-        { id: 13, name: 'Ghostlow',  top: '#436568', cliff: '#263033', lip: '#719d96', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
-        { id: 14, name: 'Ash Wastes',  top: '#565458', cliff: '#27292c', lip: '#858789', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
-        { id: 15, name: 'Basalt Cliffs',  top: '#50606b', cliff: '#1d2125', lip: '#808e97', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
-        { id: 16, name: 'Crystal Rift', top: '#48607e', cliff: '#212a36', lip: '#839fca', water: false, props: ['crystals', 'obelisk', 'crystals', 'arch'] },
-        { id: 17, name: 'Bone Barrow',    top: '#94765a', cliff: '#3b3932', lip: '#cea36c', water: false, props: ['ribcage', 'cross', 'altar'] },
-        { id: 18, name: 'Salt Flats',     top: '#b4a991', cliff: '#444a4a', lip: '#e8daba', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
-        { id: 19, name: 'Obsidian Shore', top: '#423b4b', cliff: '#15181c', lip: '#836778', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
-        { id: 20, name: 'Moonlit Terraces',     top: '#63757c', cliff: '#31373e', lip: '#92a4a4', water: false, props: ['citadel', 'arch', 'runestone'] },
-        { id: 21, name: 'Rustfallen Ruins',       top: '#996343', cliff: '#362a22', lip: '#d2945a', water: false, props: ['citadel', 'spire', 'deadtree'] },
-        { id: 22, name: 'Old Road',      top: '#525954', cliff: '#2e3230', lip: '#717a73', water: false, props: ['lanternpost', 'cross', 'runestone'] },
-        { id: 23, name: 'Forgotten Citadel',   top: '#555c64', cliff: '#282d30', lip: '#849098', water: false, props: ['citadel', 'spire', 'arch'] },
-        { id: 24, name: 'Sulfur Crater',      top: '#857442', cliff: '#332e20', lip: '#cdb65a', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
-        { id: 25, name: 'Petrified Wood',       top: '#59615a', cliff: '#282d2e', lip: '#9ba398', water: false, props: ['obelisk', 'pine', 'runestone'] },
-        { id: 26, name: 'Starfall Plateau',     top: '#555577', cliff: '#222533', lip: '#9492c8', water: false, props: ['crystals', 'spire', 'runestone'] },
-        { id: 27, name: 'Coal Bluffs',       top: '#4d5650', cliff: '#222625', lip: '#849782', water: false, props: ['cavemouth', 'mushrooms_cyan', 'cavemouth', 'obelisk'] },
-        { id: 28, name: 'Black Obelisk',     top: '#3e4350', cliff: '#1a1d21', lip: '#696f85', water: false, props: ['obelisk', 'altar', 'spire'] },
-        { id: 29, name: 'Snowbound Graveyard',     top: '#bed1db', cliff: '#495359', lip: '#ecfafe', water: false, props: ['snowpine', 'cross', 'runestone'] },
-        { id: 30, name: 'Icepeak',        top: '#b6cedd', cliff: '#3b4750', lip: '#f1fcff', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
-        { id: 31, name: 'Frostpass',   top: '#9cbcc8', cliff: '#414c54', lip: '#e0f2f6', water: false, props: ['snowpine', 'arch', 'snowpine', 'lanternpost', 'snowpine'] }
+        { id: 0,  name: 'Stillwater',     top: '#229ea9', cliff: '#42545b', lip: null,      water: true,  props: ['reeds'] },
+        { id: 1,  name: 'Wispfen',      top: '#338e84', cliff: '#435354', lip: null,      water: true,  props: ['reeds', 'lanternpost'] },
+        { id: 2,  name: 'Mistdeep',     top: '#267889', cliff: '#3a4751', lip: null,      water: true,  props: [] },
+        { id: 3,  name: 'Mossgrown Ruins',      top: '#536849', cliff: '#464038', lip: '#75864b', water: false, props: ['arch', 'cross', 'runestone', 'citadel'] },
+        { id: 4,  name: 'Mistfen',      top: '#426051', cliff: '#3e3a39', lip: '#60795a', water: false, props: ['deadtree', 'reeds', 'lanternpost'] },
+        { id: 5,  name: 'Sporeglow',     top: '#3a5251', cliff: '#423940', lip: '#56745e', water: false, props: ['mushrooms_cyan', 'mushrooms_violet', 'arch'] },
+        { id: 6,  name: 'Amberwood',       top: '#90603c', cliff: '#503937', lip: '#ac7445', water: false, props: ['pine', 'pine', 'spire', 'pine', 'lanternpost'] },
+        { id: 7,  name: 'Silverpines',     top: '#415d54', cliff: '#303334', lip: '#5e7355', water: false, props: ['pine', 'runestone', 'pine', 'mushrooms_cyan', 'pine'] },
+        { id: 8,  name: 'Duskgrove',     top: '#425943', cliff: '#3a3337', lip: '#647347', water: false, props: ['deadtree', 'pine', 'pine', 'arch', 'pine'] },
+        { id: 9,  name: 'Black Orchard',         top: '#5d4840', cliff: '#433238', lip: '#825645', water: false, props: ['deadtree', 'deadtree', 'cross', 'altar', 'deadtree'] },
+        { id: 10, name: 'Rotgully',       top: '#536445', cliff: '#403738', lip: '#6b794c', water: false, props: ['deadtree', 'mushrooms_violet', 'reeds'] },
+        { id: 11, name: 'Crimson Bogs',      top: '#754246', cliff: '#443037', lip: '#925245', water: false, props: ['deadtree', 'reeds', 'altar'] },
+        { id: 12, name: 'Bloodheather',    top: '#814140', cliff: '#4c3230', lip: '#a95342', water: false, props: ['altar', 'cross', 'runestone'] },
+        { id: 13, name: 'Ghostlow',  top: '#386363', cliff: '#33343d', lip: '#517869', water: false, props: ['lanternpost', 'arch', 'mushrooms_cyan'] },
+        { id: 14, name: 'Ash Wastes',  top: '#655955', cliff: '#45343a', lip: '#897367', water: false, props: ['deadtree', 'ashvent', 'ribcage'] },
+        { id: 15, name: 'Basalt Cliffs',  top: '#555659', cliff: '#39313a', lip: '#727274', water: false, props: ['obelisk', 'cavemouth', 'spire'] },
+        { id: 16, name: 'Crystal Rift', top: '#455461', cliff: '#3e323d', lip: '#657685', water: false, props: ['crystals', 'obelisk', 'crystals', 'arch'] },
+        { id: 17, name: 'Bone Barrow',    top: '#8f6c4a', cliff: '#503736', lip: '#b48a59', water: false, props: ['ribcage', 'cross', 'altar'] },
+        { id: 18, name: 'Salt Flats',     top: '#a39375', cliff: '#534537', lip: '#c9b98b', water: false, props: ['ribcage', 'runestone', 'deadtree'] },
+        { id: 19, name: 'Obsidian Shore', top: '#4c3b4e', cliff: '#352935', lip: '#6c536a', water: false, props: ['obelisk', 'crystals', 'ashvent'] },
+        { id: 20, name: 'Moonlit Terraces',     top: '#6b6864', cliff: '#40383f', lip: '#88867b', water: false, props: ['citadel', 'arch', 'runestone'] },
+        { id: 21, name: 'Rustfallen Ruins',       top: '#895441', cliff: '#554039', lip: '#ae6c4d', water: false, props: ['citadel', 'spire', 'deadtree'] },
+        { id: 22, name: 'Old Road',      top: '#66604e', cliff: '#4b3837', lip: '#79735b', water: false, props: ['lanternpost', 'cross', 'runestone'] },
+        { id: 23, name: 'Forgotten Citadel',   top: '#63595b', cliff: '#45363a', lip: '#847674', water: false, props: ['citadel', 'spire', 'arch'] },
+        { id: 24, name: 'Sulfur Crater',      top: '#815b34', cliff: '#503833', lip: '#9b7342', water: false, props: ['ashvent', 'obelisk', 'ribcage'] },
+        { id: 25, name: 'Petrified Wood',       top: '#545247', cliff: '#36303b', lip: '#706f59', water: false, props: ['obelisk', 'pine', 'runestone'] },
+        { id: 26, name: 'Starfall Plateau',     top: '#585168', cliff: '#423243', lip: '#807188', water: false, props: ['crystals', 'spire', 'runestone'] },
+        { id: 27, name: 'Coal Bluffs',       top: '#524f48', cliff: '#37313a', lip: '#6e665b', water: false, props: ['cavemouth', 'mushrooms_cyan', 'cavemouth', 'obelisk'] },
+        { id: 28, name: 'Black Obelisk',     top: '#42434a', cliff: '#302932', lip: '#5f5f64', water: false, props: ['obelisk', 'altar', 'spire'] },
+        { id: 29, name: 'Snowbound Graveyard',     top: '#9aadb1', cliff: '#51454c', lip: '#cadbdb', water: false, props: ['snowpine', 'cross', 'runestone'] },
+        { id: 30, name: 'Icepeak',        top: '#93acb6', cliff: '#4c4249', lip: '#c3d8e4', water: false, props: ['crystals', 'snowpine', 'obelisk'] },
+        { id: 31, name: 'Frostpass',   top: '#728a96', cliff: '#433c45', lip: '#9cb8bc', water: false, props: ['snowpine', 'arch', 'snowpine', 'lanternpost', 'snowpine'] }
       ];
 
       const RESOURCES = {
@@ -1299,7 +1138,6 @@
           road: TinymistVillage.gateRoad(x, y),
           x, y, elev, biome, prop,
           isBridge: false,
-          toneShift: (hash2D(x, y, 701) - 0.5) * 0.055,
           detailSeed: hash2D(x, y, 777),
           stalSeed1: 9 + hash2D(x, y, 31) * 14,
           stalSeed2: 13 + hash2D(x, y, 37) * 17,
@@ -1457,7 +1295,11 @@
         }
         TinymistTerrain.restartGrass(tile);
         const pos = tileToWorldCenter(tile.x, tile.y, tile.elev);
-        floatingTexts.push({ wx: pos.x, wy: pos.y - 14, text, alpha: 1, color: '#f4d293' });
+        // Keep only the most recent feedback on the moving face of a shaft.
+        const feedback = floatingTexts.find(f => f.column === tile);
+        const label = { column: tile, wx: pos.x, wy: pos.y - 14, text, alpha: 1, color: '#f4d293' };
+        if (feedback) Object.assign(feedback, label);
+        else floatingTexts.push(label);
         for (let i = 0; i < 6; i++) emitSmokePuff(pos.x, pos.y - 4, (Math.random() - 0.5) * 55, (Math.random() - 0.5) * 55, false);
         updateTopHUD();
         openTileSheet(tile);
@@ -2219,135 +2061,12 @@
       }
 
       function drawVectorProp(c, tile, left, top, time, nowMs) {
-        const prop = tile.prop;
-        if (!prop) return;
-        const depleted = prop.depletedUntil > nowMs;
-        const cx = left + TILE_W * 0.5, cy = top + TILE_H * 0.58;
-        const t = prop.type;
-
+        const x=left+TILE_W/2,y=top+TILE_H*.58;
+        const hero=tileToWorldCenter(player.renderX,player.renderY,player.renderElev);
         c.save();
-        c.lineJoin = 'round'; c.lineCap = 'round';
-
-        if (depleted) {
-          c.fillStyle = 'rgba(9, 11, 13, 0.35)';
-          c.beginPath(); c.ellipse(cx, cy + 2, 8, 3, 0, 0, Math.PI * 2); c.fill();
-          c.fillStyle = (t === 'deadtree' || t === 'pine' || t === 'snowpine') ? '#4a3828' : '#3a4246';
-          c.strokeStyle = INK; c.lineWidth = 1.6;
-          c.beginPath(); c.roundRect(cx - 5, cy - 3, 10, 6, 2); c.fill(); c.stroke();
-          c.restore();
-          return;
-        }
-
-        if (!isLiquid(tile)) {
-          c.fillStyle = 'rgba(9, 11, 13, 0.42)';
-          c.beginPath(); c.ellipse(cx + 4, cy + 3, 12, 4.2, 0.08, 0, Math.PI * 2); c.fill();
-        }
-
-        if (t === 'deadtree') {
-          c.fillStyle = '#252c2b'; c.strokeStyle = INK; c.lineWidth = 2;
-          c.beginPath();
-          c.moveTo(cx - 3.5, cy + 3); c.lineTo(cx - 3, cy - 11); c.lineTo(cx - 13, cy - 22);
-          c.lineTo(cx - 10, cy - 24); c.lineTo(cx - 2, cy - 16); c.lineTo(cx - 1, cy - 30);
-          c.lineTo(cx + 8, cy - 35); c.lineTo(cx + 10, cy - 32); c.lineTo(cx + 3, cy - 27);
-          c.lineTo(cx + 12, cy - 19); c.lineTo(cx + 9.5, cy - 17); c.lineTo(cx + 3, cy - 20);
-          c.lineTo(cx + 3.5, cy + 3); c.closePath(); c.fill(); c.stroke();
-        } else if (t === 'pine' || t === 'snowpine') {
-          TinymistWild.pine(c,tile,cx,cy,time);
-        } else if (t === 'cross') {
-          c.save(); c.translate(cx, cy); c.rotate((prop.seed - 0.5) * 0.16);
-          c.fillStyle = '#555e5c'; c.strokeStyle = INK; c.lineWidth = 1.9;
-          c.beginPath(); c.roundRect(-7, -5, 14, 8, 1.5); c.fill(); c.stroke();
-          c.beginPath();
-          c.moveTo(-2.5, -5); c.lineTo(-2.5, -14); c.lineTo(-8, -14); c.lineTo(-8, -18.5);
-          c.lineTo(-2.5, -18.5); c.lineTo(-2.5, -24); c.lineTo(2.5, -24); c.lineTo(2.5, -18.5);
-          c.lineTo(8, -18.5); c.lineTo(8, -14); c.lineTo(2.5, -14); c.lineTo(2.5, -5); c.closePath();
-          c.fill(); c.stroke(); c.restore();
-        } else if (t === 'runestone') {
-          c.fillStyle = '#4e585c'; c.strokeStyle = INK; c.lineWidth = 1.9;
-          c.beginPath(); c.moveTo(cx - 6.5, cy + 3); c.lineTo(cx - 5.5, cy - 18); c.lineTo(cx + 0.5, cy - 24);
-          c.lineTo(cx + 6.5, cy - 17); c.lineTo(cx + 6, cy + 3); c.closePath(); c.fill(); c.stroke();
-          c.strokeStyle = `rgba(158, 247, 200, ${0.5 + 0.35 * Math.sin(time * 2 + prop.seed * 8)})`; c.lineWidth = 1.3;
-          c.beginPath(); c.moveTo(cx - 2, cy - 14); c.lineTo(cx - 2, cy - 4); c.stroke();
-        } else if (t === 'arch') {
-          c.fillStyle = '#434b4e'; c.strokeStyle = INK; c.lineWidth = 2;
-          c.beginPath();
-          c.moveTo(cx - 12, cy + 3); c.lineTo(cx - 11, cy - 14); c.quadraticCurveTo(cx, cy - 25, cx + 11, cy - 14);
-          c.lineTo(cx + 12, cy + 3); c.lineTo(cx + 6, cy + 3); c.lineTo(cx + 5.5, cy - 10);
-          c.quadraticCurveTo(cx, cy - 15, cx - 5.5, cy - 10); c.lineTo(cx - 6, cy + 3); c.closePath(); c.fill(); c.stroke();
-          c.fillStyle = INK;
-          c.beginPath(); c.moveTo(cx - 5.5, cy + 3); c.lineTo(cx - 5, cy - 9.5); c.quadraticCurveTo(cx, cy - 14.5, cx + 5, cy - 9.5); c.lineTo(cx + 5.5, cy + 3); c.closePath(); c.fill();
-          const blink = ((time * 0.4 + prop.seed * 10) % 6) > 5.75 ? 0.1 : 1;
-          c.fillStyle = `rgba(158, 247, 200, ${0.85 * blink})`;
-          c.beginPath(); c.arc(cx - 2.3, cy - 5.5, 1.25, 0, Math.PI * 2); c.arc(cx + 2.3, cy - 5.5, 1.25, 0, Math.PI * 2); c.fill();
-        } else if (t === 'spire') {
-          c.fillStyle = '#475054'; c.strokeStyle = INK; c.lineWidth = 2;
-          c.beginPath(); c.moveTo(cx - 6.5, cy + 3); c.lineTo(cx - 5.5, cy - 18); c.lineTo(cx - 8.5, cy - 20);
-          c.lineTo(cx, cy - 32); c.lineTo(cx + 8.5, cy - 20); c.lineTo(cx + 5.5, cy - 18); c.lineTo(cx + 6.5, cy + 3); c.closePath(); c.fill(); c.stroke();
-          const g = c.createRadialGradient(cx, cy - 11, 1, cx, cy - 11, 26);
-          g.addColorStop(0, 'rgba(244, 201, 107, 0.32)'); g.addColorStop(1, 'rgba(244, 201, 107, 0)');
-          c.fillStyle = g; c.beginPath(); c.arc(cx, cy - 11, 26, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#f4c96b'; c.strokeStyle = INK; c.lineWidth = 1.4;
-          c.beginPath(); c.arc(cx, cy - 11, 2.7, 0, Math.PI * 2); c.fill(); c.stroke();
-        } else if (t === 'mushrooms_cyan' || t === 'mushrooms_violet') {
-          const capCol = t === 'mushrooms_cyan' ? '#6be8d4' : '#b882e8';
-          const drawMush = (mx, my, r, h) => {
-            c.fillStyle = '#c8cfc9'; c.strokeStyle = INK; c.lineWidth = 1.6;
-            c.beginPath(); c.roundRect(mx - 1.8, my - h, 3.6, h + 2, 1.5); c.fill(); c.stroke();
-            c.fillStyle = capCol;
-            c.beginPath(); c.ellipse(mx, my - h, r, r * 0.58, 0, Math.PI, 0);
-            c.quadraticCurveTo(mx, my - h + 2.5, mx - r, my - h); c.fill(); c.stroke();
-          };
-          drawMush(cx - 6, cy + 1, 5, 9); drawMush(cx + 5, cy + 2, 4.5, 7); drawMush(cx, cy + 2, 7.5, 13);
-        } else if (t === 'crystals') {
-          const drawShard = (ox, oy, w, h, tilt) => {
-            c.save(); c.translate(ox, oy); c.rotate(tilt);
-            c.fillStyle = '#6eb8d6'; c.strokeStyle = INK; c.lineWidth = 1.8;
-            c.beginPath(); c.moveTo(-w, 0); c.lineTo(-w * 0.6, -h * 0.72); c.lineTo(0, -h); c.lineTo(w * 0.6, -h * 0.72); c.lineTo(w, 0); c.closePath();
-            c.fill(); c.stroke(); c.restore();
-          };
-          drawShard(cx - 6, cy + 2, 3.5, 14, -0.22); drawShard(cx + 6, cy + 2, 3.2, 12, 0.25); drawShard(cx, cy + 3, 4.8, 22, 0.04);
-        } else if (t === 'obelisk') {
-          c.fillStyle = '#2c3238'; c.strokeStyle = INK; c.lineWidth = 2;
-          c.beginPath(); c.moveTo(cx - 6, cy + 3); c.lineTo(cx - 4.5, cy - 24); c.lineTo(cx, cy - 32); c.lineTo(cx + 4.5, cy - 24); c.lineTo(cx + 6, cy + 3); c.closePath(); c.fill(); c.stroke();
-        } else if (t === 'ashvent') {
-          c.fillStyle = '#332f2e'; c.strokeStyle = INK; c.lineWidth = 1.8;
-          c.beginPath(); c.ellipse(cx, cy + 1, 11, 5.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.fillStyle = '#181414'; c.beginPath(); c.ellipse(cx, cy + 1, 6.5, 3, 0, 0, Math.PI * 2); c.fill();
-        } else if (t === 'ribcage' || t === 'barrier') {
-          for (let i = -1; i <= 1; i++) {
-            const ox = cx + i * 5;
-            c.beginPath(); c.moveTo(ox - 5, cy + 3); c.quadraticCurveTo(ox - 8, cy - 14, ox, cy - 18 + Math.abs(i) * 3);
-            c.quadraticCurveTo(ox + 8, cy - 14, ox + 5, cy + 3);
-            c.lineWidth = 3.2; c.strokeStyle = INK; c.stroke();
-            c.lineWidth = 1.8; c.strokeStyle = '#d6cfb8'; c.stroke();
-          }
-        } else if (t === 'reeds') {
-          c.strokeStyle = '#1c2620'; c.lineWidth = 1.8;
-          const sway = Math.sin(time * 1.6 + prop.seed * 8) * 2;
-          for (const [ox, h] of [[-5, 14], [0, 18], [5, 13]]) {
-            c.beginPath(); c.moveTo(cx + ox, cy + 3); c.quadraticCurveTo(cx + ox + sway * 0.5, cy - h * 0.5, cx + ox + sway, cy - h); c.stroke();
-          }
-        } else if (t === 'lanternpost') {
-          c.strokeStyle = INK; c.lineWidth = 2.4;
-          c.beginPath(); c.moveTo(cx - 3, cy + 3); c.lineTo(cx - 2, cy - 22); c.lineTo(cx + 6, cy - 22); c.lineTo(cx + 6, cy - 18); c.stroke();
-          const g = c.createRadialGradient(cx + 6, cy - 15, 2, cx + 6, cy - 15, 30);
-          g.addColorStop(0, 'rgba(244, 201, 107, 0.34)'); g.addColorStop(1, 'rgba(244, 201, 107, 0)');
-          c.fillStyle = g; c.beginPath(); c.arc(cx + 6, cy - 15, 30, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#f4c96b'; c.strokeStyle = INK; c.lineWidth = 1.4;
-          c.beginPath(); c.roundRect(cx + 3.5, cy - 18, 5, 6.5, 1.5); c.fill(); c.stroke();
-        } else if (t === 'citadel') {
-          c.fillStyle = '#4a5256'; c.strokeStyle = INK; c.lineWidth = 2;
-          c.beginPath();
-          c.moveTo(cx - 10, cy + 3); c.lineTo(cx - 10, cy - 20); c.lineTo(cx - 6, cy - 20); c.lineTo(cx - 6, cy - 16);
-          c.lineTo(cx - 2, cy - 16); c.lineTo(cx - 2, cy - 22); c.lineTo(cx + 4, cy - 22); c.lineTo(cx + 4, cy - 14);
-          c.lineTo(cx + 10, cy - 14); c.lineTo(cx + 10, cy + 3); c.closePath(); c.fill(); c.stroke();
-        } else if (t === 'altar') {
-          c.fillStyle = '#49474c'; c.strokeStyle = INK; c.lineWidth = 1.9;
-          c.beginPath(); c.roundRect(cx - 10, cy - 6, 20, 9, 2); c.fill(); c.stroke();
-          c.fillStyle = '#8f323b'; c.beginPath(); c.ellipse(cx, cy - 6, 6, 2.2, 0, 0, Math.PI * 2); c.fill();
-        } else if (t === 'cavemouth') {
-          TinymistCaveView.ore(c,left,top,time,'coal',false);
-        }
+        const tree=tile.prop.type==='pine' || tile.prop.type==='snowpine';
+        if (Math.abs(x-hero.x)<23 && y>hero.y+10 && y<hero.y+(tree?68:40)) c.globalAlpha*=.45;
+        TinymistLandmarks.draw(c,tile,x,y,time,tile.prop.depletedUntil>nowMs);
         c.restore();
       }
 
@@ -2436,7 +2155,7 @@
             c.lineTo(left + TILE_W * 0.46, by + 3); c.lineTo(left + TILE_W * 0.72, by + tile.stalSeed2);
             c.lineTo(left + TILE_W, by - 1); c.closePath(); c.fill(); c.stroke();
           }
-          if (wild && !isLiquid(tile)) TinymistWild.face(c,tile,left,top+TILE_H,TILE_W,cliffH);
+          if ((wild || tile.terrain) && !isLiquid(tile)) TinymistWild.face(c,tile,left,top+TILE_H,TILE_W,cliffH,hash2D);
         }
 
         c.fillStyle = surface.top;
@@ -2456,64 +2175,21 @@
           c.stroke();
         }
 
-        if (tile.terrain && !isLiquid(tile) && grass < 0.65) {
-          const material = TinymistTerrain.layerAt(tile, 0, hash2D).id;
-          c.strokeStyle = 'rgba(24,22,25,.45)'; c.lineWidth = 1.2;
-          c.beginPath();
-          if (material.startsWith('bld_')) {
-            for (let row = 1; row <= 3; row++) {
-              const y = top + row * TILE_H / 4;
-              c.moveTo(left, y); c.lineTo(left + TILE_W, y);
-              if (material !== 'bld_board') {
-                const x = left + (row % 2 ? TILE_W / 3 : TILE_W * 2 / 3);
-                c.moveTo(x, y); c.lineTo(x, y + TILE_H / 4);
-              }
-            }
-          } else {
-            const x = left + 9 + tile.detailSeed * 15, y = top + 14;
-            c.moveTo(x, y); c.lineTo(x + 6, y - 3); c.lineTo(x + 9, y);
-            c.moveTo(x + 10, y + 13); c.lineTo(x + 14, y + 11);
-          }
-          c.stroke();
+        const wet = isLiquid(tile);
+        const cache = !tile.liquid && !floorOf(player.y) && TinymistSupplies.buried(tile,hash2D) && !tile.slope && !delve.cut(tile);
+        if (tile.terrain && !wet && grass < 0.65) {
+          TinymistWild.block(c,tile,left,top,TinymistTerrain.layerAt(tile,0,hash2D).id);
         }
-
-        if (tile.toneShift > 0) { c.fillStyle = `rgba(255, 255, 255, ${tile.toneShift})`; c.fillRect(left, top, TILE_W, TILE_H); }
-        else { c.fillStyle = `rgba(0, 0, 0, ${-tile.toneShift})`; c.fillRect(left, top, TILE_W, TILE_H); }
-
-        if (wild && !isLiquid(tile)) TinymistWild.ground(c,tile,left,top,TILE_W,TILE_H,time);
-
-        if (wild && tile.elev>1) {
-          c.fillStyle='rgba(251,249,218,'+Math.min(.13,(tile.elev-1)*.016)+')';
-          c.fillRect(left,top,TILE_W,TILE_H);
+        const near = {n:dN ? nN : null,s:dS ? nS : null,w:dW ? nW : null,e:dE ? nE : null};
+        if (tile.liquid || wet) {
+          TinymistBuckets.draw(c,tile,left,top,TILE_W,TILE_H,time,{
+            ...near, nw:lookup(tx-1,ty-1),ne:lookup(tx+1,ty-1),sw:lookup(tx-1,ty+1),se:lookup(tx+1,ty+1)
+          });
+        } else if (!isInSettlement(tx,ty)) {
+          if (!tile.terrain) TinymistWild.wash(c,left,top);
+          TinymistWild.rim(c,tile,left,top,near);
+          if (wild && !cache) TinymistWild.ground(c,tile,left,top,TILE_W,TILE_H,time);
         }
-        if (dW && nW.elev < tile.elev) {
-          c.fillStyle='#fff2bf36'; c.fillRect(left+1,top+1,3,TILE_H-2);
-        }
-        if (dE && nE.elev < tile.elev) {
-          c.fillStyle='#090b0d40'; c.fillRect(left+TILE_W-4,top+1,3,TILE_H-2);
-        }
-        if (dN && nN.elev > tile.elev) { c.fillStyle = 'rgba(9, 11, 13, 0.30)'; c.fillRect(left, top, TILE_W, 7); }
-        if (dW && nW.elev > tile.elev) { c.fillStyle = 'rgba(9, 11, 13, 0.22)'; c.fillRect(left, top, 6, TILE_H); }
-
-        if (tile.liquid || isLiquid(tile)) TinymistBuckets.draw(c,tile,left,top,TILE_W,TILE_H,time,{
-          n:dN ? nN : null,s:dS ? nS : null,w:dW ? nW : null,e:dE ? nE : null
-        });
-
-        if (hasCliffSouth && tile.biome.lip && !tile.terrain && !tile.liquid) {
-          c.fillStyle = tile.biome.lip;
-          c.beginPath();
-          c.moveTo(left, top + TILE_H - 2); c.lineTo(left + TILE_W, top + TILE_H - 2);
-          c.lineTo(left + TILE_W, top + TILE_H + 2.5);
-          c.quadraticCurveTo(left + TILE_W * 0.72, top + TILE_H + 5, left + TILE_W * 0.45, top + TILE_H + 2.5);
-          c.quadraticCurveTo(left + TILE_W * 0.20, top + TILE_H + 5, left, top + TILE_H + 2);
-          c.closePath(); c.fill();
-        }
-
-        c.strokeStyle = INK; c.lineCap = 'round';
-        if (!dN || nN.elev !== tile.elev || isLiquid(nN) !== isLiquid(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left + TILE_W, top); c.stroke(); }
-        if (!dS || nS.elev !== tile.elev || isLiquid(nS) !== isLiquid(tile)) { c.lineWidth = 2.1; c.beginPath(); c.moveTo(left, top + TILE_H); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
-        if (!dW || nW.elev !== tile.elev || isLiquid(nW) !== isLiquid(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left, top); c.lineTo(left, top + TILE_H); c.stroke(); }
-        if (!dE || nE.elev !== tile.elev || isLiquid(nE) !== isLiquid(tile)) { c.lineWidth = 1.9; c.beginPath(); c.moveTo(left + TILE_W, top); c.lineTo(left + TILE_W, top + TILE_H); c.stroke(); }
 
         if (TinymistVillage.gateRoad(tx, ty) && !isLiquid(tile)) {
           c.save();
@@ -2522,12 +2198,8 @@
           c.restore();
         }
 
-        if (!tile.liquid && !floorOf(player.y) && TinymistSupplies.buried(tile, hash2D) && !(tile.slope || delve.cut(tile))) {
+        if (cache) {
           TinymistSupplies.drawCache(c, left + TILE_W / 2, top + TILE_H / 2, reducedCreatureMotion.matches ? 0 : time);
-        }
-        if (showSubtleGrid) {
-          c.strokeStyle = 'rgba(226, 232, 228, 0.055)'; c.lineWidth = 1;
-          c.strokeRect(left + 0.5, top + 0.5, TILE_W - 1, TILE_H - 1);
         }
       }
 
@@ -2577,16 +2249,17 @@
         const label = isTraveler ? (ent.murder ? 'Murder · ' : '') + ent.name + ' ' + ent.level : String(ent.level);
         const labelX = isTraveler ? x : x + size * 0.39;
         const labelY = isTraveler ? feet - size + 1 : y - 3;
-        c.strokeText(label, labelX, labelY);
+        const identified = isTraveler || ent.alerted || selectedTile===tile || ent.carryingLoot || ent.hp<ent.maxHp;
+        if (identified) c.strokeText(label, labelX, labelY);
         c.fillStyle = ent.murder ? '#ff8989' : ent.kind === 'player' ? '#9aebdb' : ent.carryingLoot ? '#ffda80' : ent.aggro ? '#f6aba0' : '#dbdfd6';
-        c.fillText(label, labelX, labelY);
+        if (identified) c.fillText(label, labelX, labelY);
 
         if (ent.carryingLoot) {
           c.fillStyle = '#a77748';
           c.beginPath(); c.roundRect(x + 6, feet - 12, 8, 8, 2); c.fill(); c.stroke();
           c.fillStyle = '#ffda80'; c.fillRect(x + 7, feet - 11, 6, 2);
         }
-        if (!isTraveler || ent.hp < ent.maxHp) {
+        if (ent.hp < ent.maxHp || ent.alerted) {
           c.fillStyle = '#101217'; c.fillRect(x - 10, y + 12, 20, 2.5);
           c.fillStyle = '#d6686b'; c.fillRect(x - 9, y + 12.5, 18 * ent.hp / ent.maxHp, 1.5);
         }
@@ -2600,20 +2273,14 @@
 
       function drawGhostPlayer(c, time) {
         const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
-        const tileLeft = player.x * TILE_W;
-        const tileTop = localY(player.y) * TILE_H - tileOffset(getTile(player.x, player.y));
-        const p = 4, l = 6;
         c.save();
-        c.strokeStyle = player.graceTimer > 0 ? 'rgba(158, 247, 200, 0.6)' : 'rgba(244, 201, 107, 0.42)';
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.moveTo(tileLeft + p, tileTop + p + l); c.lineTo(tileLeft + p, tileTop + p); c.lineTo(tileLeft + p + l, tileTop + p);
-        c.moveTo(tileLeft + TILE_W - p - l, tileTop + p); c.lineTo(tileLeft + TILE_W - p, tileTop + p); c.lineTo(tileLeft + TILE_W - p, tileTop + p + l);
-        c.moveTo(tileLeft + p, tileTop + TILE_H - p - l); c.lineTo(tileLeft + p, tileTop + TILE_H - p); c.lineTo(tileLeft + p + l, tileTop + TILE_H - p);
-        c.moveTo(tileLeft + TILE_W - p - l, tileTop + TILE_H - p); c.lineTo(tileLeft + TILE_W - p, tileTop + TILE_H - p); c.lineTo(tileLeft + TILE_W - p, tileTop + TILE_H - p - l);
-        c.stroke();
-
-        TinymistCharacter.drawGhost(c, pc.x, pc.y, time, player);
+        const {vx,vy,lookX,lookY}=player;
+        const size=delve.inPit(getTile(player.x,player.y)) ? 1 : 1.18;
+        const glow=c.createRadialGradient(pc.x,pc.y-6,6,pc.x,pc.y-6,32);
+        glow.addColorStop(0,'#83fff86a'); glow.addColorStop(1,'#68ffef00');
+        c.fillStyle=glow;
+        c.fillRect(pc.x-32,pc.y-38,64,64);
+        TinymistCharacter.drawGhost(c,pc.x,pc.y,time,{vx,vy,lookX,lookY,size});
         c.restore();
       }
 
@@ -2649,6 +2316,12 @@
           if (!pickableBlocks.has(t)) continue;
           const x=w.x-t.x*TILE_W, y=w.y-localY(t.y)*TILE_H+tileOffset(t);
           if (t.settlement && TinymistVillage.roofHit(t.settlement,x-TILE_W/2,y-TILE_H/2)) return t;
+          if (!t.caveDepth && TinymistGrove.crownHit(t,x-TILE_W/2,y) && !(t.prop.depletedUntil>performance.now())) {
+            const n = lookup(t.x,t.y-1);
+            if (n && pickableBlocks.has(n) && n.elev===t.elev && !n.prop && !n.terrain && !n.slope &&
+                (n.x!==player.x || n.y!==player.y) && !getEntityAt(n.x,n.y) &&
+                !getLootBagAt(n.x,n.y) && !TinymistSupplies.buried(n,hash2D)) return t;
+          }
           if (x>=0 && x<TILE_W && y>=0 && y<TILE_H) return t;
         }
         return null;
@@ -2755,7 +2428,6 @@
       }
 
       let lastTime = performance.now();
-      let hudRegenLastSec = -1;
       const btnRecenter = document.getElementById('btnRecenter');
 
       function updateCompass() {
@@ -2804,16 +2476,7 @@
             player.regenTimer = 60;
             updateTopHUD();
           }
-          const sec = Math.ceil(player.regenTimer);
-          if (sec !== hudRegenLastSec) {
-            hudRegenLastSec = sec;
-            const el = document.getElementById('hudRegen');
-            el.style.display = 'inline'; el.textContent = `+1 ♥ ${sec}s`;
-          }
-        } else {
-          player.regenTimer = 60;
-          if (hudRegenLastSec !== -1) { hudRegenLastSec = -1; document.getElementById('hudRegen').style.display = 'none'; }
-        }
+        } else player.regenTimer = 60;
 
         const pTile = getTile(player.x, player.y);
         const prevRX = player.renderX, prevRY = player.renderY;
@@ -2957,7 +2620,7 @@
         pickableBlocks = frame.pickable;
         drawnBlocks = frame.items;
         const validMoves = new Set();
-        if (!player.pathQueue.length) {
+        if (!player.pathQueue.length && (showSubtleGrid || curPlayerTile.slope || delve.inPit(curPlayerTile))) {
           for (const {dx,dy} of DIRS_8) {
             const dest=walkingStep(curPlayerTile,dx,dy);
             if (dest && !getMobAt(dest.x,dest.y) && !getShadowAt(dest.x,dest.y)) validMoves.add(dest);
@@ -2991,9 +2654,13 @@
             if (t.vein) TinymistCaveView.ore(ctx,left,top,motionTime,t.vein,t.prop?.depletedUntil>nowMs);
           } else {
             drawVectorTile(ctx,t,motionTime);
-            if (isInSettlement(tx,ty)) TinymistVillage.draw(ctx,t,left,top,time);
+            if (isInSettlement(tx,ty)) TinymistVillage.draw(ctx,t,left,top,motionTime);
+            if (showSubtleGrid) {
+              ctx.strokeStyle = 'rgba(244, 230, 196, 0.21)'; ctx.lineWidth = 1;
+              ctx.strokeRect(left + 0.5, top + 0.5, TILE_W - 1, TILE_H - 1);
+            }
             if (t.prop && !(t.liquid && t.prop.type==='ashvent')) drawVectorProp(ctx,t,left,top,motionTime,nowMs);
-            if (south?.discovered && isLiquid(t) && south.liquid?.dy===1 &&
+            if (south?.discovered && isLiquid(t) && south.liquid &&
                 south.liquid.kind===TinymistBuckets.kindAt(t) && tileOffset(t)>tileOffset(south)) {
               const amount=TinymistBuckets.progress(south,motionTime);
               if (amount) TinymistFluidView.fall(ctx,left,top+TILE_H-1,TILE_W,
@@ -3021,7 +2688,7 @@
         // when a taller foreground block overlaps its projected footprint.
         for (const {t,alpha} of drawnBlocks) {
           if (alpha<.65 || (!t.slope && !delve.inPit(t)) || t.flooded ||
-              Math.hypot(t.x-player.x,localY(t.y)-localY(player.y))>4.5) continue;
+              Math.hypot(t.x-player.x,localY(t.y)-localY(player.y))>(showSubtleGrid ? 4.5 : 1.05)) continue;
           const x=t.x*TILE_W+TILE_W/2;
           const behind=t.x===player.x && localY(t.y)===localY(player.y)-1 && t.elev<curPlayerTile.elev;
           const y=localY(t.y)*TILE_H-tileOffset(t)+(behind ? 10 : TILE_H-7);
@@ -3034,16 +2701,16 @@
           ctx.fillText(label,x,y+3);
           ctx.restore();
         }
-        if (level>.01) {
-          ctx.globalAlpha=Math.min(1,level);
+        {
           const pc = tileToWorldCenter(player.renderX, player.renderY, player.renderElev);
-          const light = ctx.createRadialGradient(pc.x, pc.y, 0, pc.x, pc.y, 305);
-          light.addColorStop(0, level < 1.5 ? '#7affdd30' : '#ffae5838');
-          light.addColorStop(.52, '#10121c05');
-          light.addColorStop(1, '#08071168');
+          // Pools of torchlight in the keep give way to cold open air.
+          const light = ctx.createRadialGradient(pc.x, pc.y, 0, pc.x, pc.y, 330);
+          light.addColorStop(0, level > 1.5 ? '#ffae5840' : '#8bffe532');
+          light.addColorStop(.13, level > 1.5 ? '#ff90571c' : '#82ffef0a');
+          light.addColorStop(.45, '#0f122326');
+          light.addColorStop(1, level>.55 ? '#08071184' : '#0a0c264d');
           ctx.fillStyle = light;
           ctx.fillRect(camera.x-halfW, camera.y-halfH, halfW*2, halfH*2);
-          ctx.globalAlpha=1;
         }
 
         for (const bag of lootBags) if (visibleBlocks.has(lookup(bag.x,bag.y))) drawLootBagOnMap(ctx, bag, time);
@@ -3080,7 +2747,7 @@
         if (!reducedCreatureMotion.matches) TinymistWild.drift(ctx,spores,curPlayerTile,width,height,time);
 
         const vig = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, width * 0.5, height * 0.5, Math.max(width, height) * 0.75);
-        vig.addColorStop(0, 'rgba(9, 11, 13, 0)'); vig.addColorStop(1, 'rgba(9, 11, 13, 0.65)');
+        vig.addColorStop(0, '#0b0c1a00'); vig.addColorStop(1, '#090b1982');
         ctx.fillStyle = vig; ctx.fillRect(0, 0, width, height);
       }
 
@@ -3099,7 +2766,7 @@
         const wrap = document.getElementById('toastWrap');
         const el = document.createElement('div');
         el.className = 'toast'; el.textContent = msg;
-        wrap.appendChild(el);
+        wrap.replaceChildren(el);
         setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2600);
       }
 
@@ -3119,13 +2786,7 @@
 
       function refreshGoals() {
         if (pinnedRecipe && player.ownedEquip.includes(pinnedRecipe)) storePin(null);
-        const { streak } = player;
-        if (huntButton.dataset.streak !== String(streak)) {
-          huntButton.dataset.streak = String(streak);
-          huntButton.setAttribute('aria-label', `Hunt board · ${streak} of 4 wins`);
-          document.getElementById('huntLabel').textContent = streak === 4 ? 'Claim reward' : 'Hunt board';
-          document.getElementById('huntProgress').replaceChildren(TinymistHunts.meter(streak));
-        }
+        huntButton.hidden = player.streak !== TinymistRewards.maxStreak;
         const goal = getRecipe(pinnedRecipe);
         goalButton.hidden = !goal;
         if (!goal) return;
@@ -3137,7 +2798,7 @@
         document.getElementById('goalCount').textContent = ready ? 'Ready' : progress.join('/');
       }
 
-      document.getElementById('caveButton').onclick = () => openDrawer('caves');
+      document.getElementById('locationButton').onclick = () => openDrawer(floorOf(player.y) ? 'caves' : 'atlas');
       document.getElementById('ropeButton').onclick = () => caveAction('cave_escape');
       huntButton.onclick = () => openDrawer('hunts');
       goalButton.onclick = () => {
@@ -3171,20 +2832,18 @@
         refreshGoals();
         const t = getTile(player.x, player.y);
         const st = getPlayerStats();
-        document.getElementById('hudBiomeDot').style.background = t.biome.top;
         const safe = isInSettlement(t.x, t.y);
         const area = t.slope ? 'Stone slope' : t.caveDepth === 1 && window.innerWidth < 360 ? 'The Hollows' : t.biome.name;
         document.getElementById('hudBiomeName').textContent = safe ? TinymistVillage.name : area;
-        const location = safe ? 'Safe within the walls' :
-          `${player.x}, ${localY(player.y)} · H${t.elev}`;
+        const height = document.getElementById('hudHeight');
+        height.hidden = !(t.slope || t.caveDepth || t.terrain || showSubtleGrid);
+        height.textContent = 'H' + t.elev;
         document.getElementById('ropeButton').hidden = !needsRope(t);
-        document.getElementById('caveLabel').textContent = t.caveDepth ? 'Depth ' + t.caveDepth : 'Caves';
-        document.getElementById('hudCoords').textContent = online ? `${location} · Nearby: ${nearbyPlayers.size}` : location;
         document.getElementById('murderBadge').hidden = !player.murder;
-        document.getElementById('hudHpText').textContent = `${player.hp}/${st.maxHp}`;
-        document.getElementById('hudHpFill').style.width = `${Math.max(0, (player.hp / st.maxHp) * 100)}%`;
-        document.getElementById('hudLvlText').textContent = `Lv. ${player.level}`;
-        document.getElementById('hudXpFill').style.width = `${Math.min(100, (player.xp / player.xpNext) * 100)}%`;
+        const hp = document.getElementById('hudHpText');
+        hp.textContent = `${player.hp}/${st.maxHp}`;
+        hp.setAttribute('aria-label', hp.textContent + ' HP');
+        hp.style.color = player.hp*4 <= st.maxHp ? '#ff8b79' : '';
 
         const hBadge = document.getElementById('heroBadge');
         hBadge.textContent = String(player.statPoints);
@@ -3274,6 +2933,7 @@
       const tileSheet = document.getElementById('tileSheet');
       const sideControls = document.getElementById('sideControls');
 
+      let buildingAt = null;
       let selectedMaterial = 'earth';
       let inspectedPeer = null, inspectedMob = null;
 
@@ -3437,8 +3097,7 @@
 
       function showTerrainActions(actions, tile, distance, step) {
         if (TinymistVillage.terrainProtected(tile.x, tile.y)) {
-          const label = TinymistVillage.gateRoad(tile.x, tile.y) ? 'Watch Road' : 'Duskwatch Approach';
-          document.getElementById('sheetSub').textContent += ' · ' + label + ' · No digging or building';
+          if (distance<=1) document.getElementById('sheetSub').textContent += ' · Protected';
           return;
         }
         const geo = TinymistTerrain;
@@ -3447,23 +3106,22 @@
         const bottom = tile.elev <= geo.minElevation;
         const floorName = geo.materials[layer.id].name;
         const sub = document.getElementById('sheetSub');
-        const depth = tile.terrain?.dug || 0;
         const cache = !tile.liquid && TinymistSupplies.buried(tile, hash2D);
         if (step) {
           if (step.remaining) {
-            sub.textContent += ` · Step up to H${step.goal} · ${step.remaining} ${step.remaining===1 ? 'dig' : 'digs'} left`;
+            sub.textContent += ` · ${step.remaining} ${step.remaining===1 ? 'dig' : 'digs'} to H${step.goal}`;
           } else if (canStep(getTile(player.x,player.y),tile.x-player.x,tile.y-player.y)) {
             const up=addTileAction(actions,'Step up','btn-primary',()=>flyAlongPath([{x:tile.x,y:tile.y}]));
             actions.prepend(up);
           }
-        } else if (distance===1 && !tile.liquid && !tile.prop && !isLiquid(tile) && !tile.terrain?.placed?.length &&
+        } else if (distance===1 && !tile.liquid && !tile.prop && (tile.terrain || delve.inPit(getTile(player.x,player.y))) && !isLiquid(tile) && !tile.terrain?.placed?.length &&
             tile.elev>=getTile(player.x,player.y).elev) {
           const goal=getTile(player.x,player.y).elev-1;
           const count=tile.elev-goal;
           sub.textContent += ` · Next step H${goal} · ${count} ${count===1 ? 'dig' : 'digs'}`;
         }
-        if (!step && !tile.liquid && delve.canTunnel(tile,getTile) && !delve.cut(tile)) {
-          sub.textContent += ' · Hollow nearby at H-2';
+        if (!step && !tile.prop && !tile.liquid && delve.canTunnel(tile,getTile) && !delve.cut(tile)) {
+          sub.textContent += ' · Hollow nearby';
         }
         if (cache) {
           document.getElementById('sheetTitle').textContent = 'Buried cache';
@@ -3471,9 +3129,9 @@
           lore.textContent = 'Dig here to uncover a kit of potions or scrolls.';
           lore.classList.add('show');
         }
-        if (!tile.liquid && !isLiquid(tile)) {
-          sub.textContent += ` · Layer ${depth} · ${bottom ? 'Bedrock' : floorName}`;
-          if (!bottom) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
+        if (!tile.liquid && !tile.prop && !isLiquid(tile) && distance<=1) {
+          sub.textContent += ` · ${bottom ? 'Bedrock' : floorName}`;
+          if (!bottom && !step && tile.terrain) sub.textContent += ' → ' + (tile.elev - 1 === geo.minElevation ? 'Bedrock' : geo.materials[nextLayer.id].name);
         }
         if (TinymistTerrain.canGrowGrass(tile)) sub.textContent +=
           TinymistTerrain.grassGrowth(tile) === 1 ? ' · Grass cover' : ' · Grass growing';
@@ -3497,6 +3155,14 @@
         }
         if (distance === 0 || tile.prop || tile.elev >= geo.maxElevation) return;
         const available = Object.keys(geo.materials).filter(id => materialBag(id)[id] > 0);
+        if (!available.length && (isLiquid(tile) || !(player.items.bld_lantern || player.items.bld_barrier))) return;
+        const expanded = buildingAt === tile;
+        const toggle = addTileAction(actions,expanded ? 'Cancel' : 'Build','btn-ghost',()=>{
+          buildingAt=expanded ? null : tile;
+          openTileSheet(tile);
+        });
+        toggle.setAttribute('aria-expanded',String(expanded));
+        if (!expanded) return;
         if (available.length) {
           const group = document.createElement('div');
           group.className = 'build-controls';
@@ -3518,6 +3184,7 @@
       }
 
       function openTileSheet(tile) {
+        if (selectedTile!==tile || tile.prop) buildingAt=null;
         selectedTile = tile;
         document.getElementById('sheetSwatch').style.background = terrainSurface(tile).top;
         const badge = document.getElementById('sheetBadge');
@@ -3608,7 +3275,7 @@
           const info = PROP_INFO[tile.prop.type];
           const now = performance.now();
           const remSec = Math.max(0, Math.ceil((tile.prop.depletedUntil - now) / 1000));
-          document.getElementById('sheetTitle').textContent = info.title;
+          document.getElementById('sheetTitle').textContent = TinymistGrove.isBirch(tile) ? 'Birch' : info.title;
           document.getElementById('sheetSub').textContent = `${tile.biome.name} · ${tile.x}, ${localY(tile.y)}`;
           resBadge.style.display = 'inline';
           resBadge.textContent = remSec > 0 ? `Regrows in ${remSec}s` : `+${info.amt + getPlayerToolTier()} ${RESOURCES[info.res].name}`;
@@ -3637,9 +3304,8 @@
           document.getElementById('sheetTitle').textContent = village ?
             (TinymistVillage.labels[tile.settlement] || TinymistVillage.name) :
             (isLiquid(tile) ? 'Water' : tile.terrain ? terrainSurface(tile).name : tile.biome.name);
-          const location = tile.x === player.x && tile.y === player.y ? 'You are here' :
-            (village ? 'Safe zone' : tile.biome.name);
-          document.getElementById('sheetSub').textContent = `${location} · ${tile.x}, ${localY(tile.y)}`;
+          const location = cheb===0 ? 'You are here · ' : village ? 'Safe zone · ' : '';
+          document.getElementById('sheetSub').textContent = `${location}${tile.x}, ${localY(tile.y)}`;
           if (cheb === 0) addTileAction(actions, 'Inspect character', 'btn-primary', () => openDrawer('hero'));
           if (village && tile.settlement) showSettlementDetails(tile, actions, lore);
           if (cheb > 0 && !TinymistVillage.blocks(tile.settlement)) {
@@ -3714,7 +3380,7 @@
         activeDrawer = type;
         viewedProfileId = peerId;
         if (type === 'craft') { hasNewBlueprint = false; updateTopHUD(); }
-        document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.drawer === type));
+        document.querySelectorAll('.dock-btn[data-drawer]').forEach(b => b.classList.toggle('active', b.dataset.drawer === type));
         renderDrawerContent();
         document.getElementById('drawerBody').scrollTop = 0;
         drawerBackdrop.classList.add('open');
@@ -3726,12 +3392,12 @@
         if (activeDrawer === 'craft') Object.assign(bench, { material: null, selected: null, ready: false });
         activeDrawer = null;
         viewedProfileId = null;
-        document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.dock-btn[data-drawer]').forEach(b => b.classList.remove('active'));
         drawerBackdrop.classList.remove('open');
         mainDrawer.classList.remove('open');
       }
 
-      document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => activeDrawer === b.dataset.drawer ? closeDrawer() : openDrawer(b.dataset.drawer)));
+      document.querySelectorAll('.dock-btn[data-drawer]').forEach(b => b.addEventListener('click', () => activeDrawer === b.dataset.drawer ? closeDrawer() : openDrawer(b.dataset.drawer)));
       document.getElementById('hudLvlBtn').addEventListener('click', () => openDrawer('hero'));
       document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
       drawerBackdrop.addEventListener('click', closeDrawer);
@@ -3867,7 +3533,7 @@
       function renderCaveGuide(body, title, sub) {
         const d = floorOf(player.y);
         title.textContent = d ? delve.floors[d].name : 'Cave trails';
-        sub.textContent = d ? 'H' + getTile(player.x,player.y).elev + ' · Walk uphill to return' : 'Follow a slope or dig your own steps';
+        sub.textContent = d ? 'H' + getTile(player.x,player.y).elev + ' · Walk uphill to return' : 'South and east of Duskwatch';
         const make = (tag, cls, text) => {
           const el = document.createElement(tag);
           el.className = cls;
@@ -3876,20 +3542,21 @@
         };
         const card = make('section','hunt-prize comic-card');
         const head = make('div','hunt-title');
-        head.append(make('strong','',d ? 'Wayfinding' : 'Beneath Duskwatch'));
-        if (d) addTileAction(head, roofVisible ? 'Hide roof' : 'Show roof', 'btn-ghost', () => {
-          roofVisible = !roofVisible;
-          renderDrawerContent();
-        });
-        card.append(head);
+        if (d) {
+          head.append(make('strong','','Wayfinding'));
+          addTileAction(head, roofVisible ? 'Hide roof' : 'Show roof', 'btn-ghost', () => {
+            roofVisible = !roofVisible;
+            renderDrawerContent();
+          });
+          card.append(head);
+        }
         card.append(make('p','', d === 1 ?
           'Walk back up the slope to reach daylight. For a deeper route, head east from 12, 12.' :
           d ? 'Follow the amber rock uphill to the Hollows. Fill an iron bucket at a glowing lava vent.' :
-          'Walk south past the gate or take the east road and turn north at 12, 0. Each step drops one block. Double-tap a block to walk there.'));
-        if (!d) card.append(make('p','', 'Near a hollow, dig a stairway down to H-2. Step sideways into an open tunnel at H-3.'));
+          'Walk down a trail or dig steps to H-2 near a hollow, then step sideways into the tunnel.'));
         card.append(make('p','hunt-risk', d === 2 ?
-          'Hunters gain 5 levels and drop two extra obsidian.' :
-          'Hunters gain 2 levels in the Hollows and drop an extra crystal.'));
+          'Hunters · +5 levels · +2 obsidian' :
+          'Hollow hunters · +2 levels · +1 crystal'));
         body.append(card);
         if (d) {
           card.insertBefore(TinymistCaveView.chart(player, (x,y) => tileCache.get(tileKey(x,y)),
@@ -3957,6 +3624,10 @@
         const sub = document.getElementById('drawerSub');
         const body = document.getElementById('drawerBody');
         body.innerHTML = '';
+        if (['atlas','caves','hunts'].includes(activeDrawer)) {
+          body.append(TinymistUI.tabs('Atlas', [['atlas','Map'],['caves','Caves'],['hunts','Hunts']],
+            activeDrawer, type=>openDrawer(type)));
+        }
 
         if (activeDrawer === 'caves') {
           renderCaveGuide(body, title, sub);
@@ -3967,7 +3638,8 @@
           if (!own) lastViewedProfile = profileState(actor);
           const stats = own ? getPlayerStats() : actor;
           title.textContent = own && !online ? 'Character · Ghost' : actor.name;
-          sub.textContent = own ? `XP ${player.xp}/${player.xpNext} · Stat points: ${player.statPoints}` : 'Player profile';
+          sub.textContent = own ? `${player.xp}/${player.xpNext} XP` +
+            (player.statPoints ? ` · ${player.statPoints} unspent` : '') : 'Player profile';
           const equipment = equipmentSlots.map(([slot, label]) => {
             const equipped = actor.equipped?.[slot];
             return equipped ? describeItem(equipped) : { name: label, slot: label, art: getSvgIcon('slot_' + slot) };
@@ -3987,7 +3659,7 @@
           }
         } else if (activeDrawer === 'hunts') {
           title.textContent = 'Hunt board';
-          sub.textContent = 'Hunt to approach and fight a creature.';
+          sub.textContent = 'Pick a trail to start a hunt.';
           body.append(TinymistHunts.board({
             player, targets: nearbyTargets(), item: describeItem, claim: claimSpoils,
             track: mob => trackTarget(mob, null, true), inspectCache: tile => trackTarget(null, tile), lootAmount: huntLootAmount
@@ -4004,61 +3676,59 @@
         } else if (activeDrawer === 'bag') {
           title.textContent = 'Bag';
           const items = inventoryContents();
-          sub.textContent = 'Slots used: ' + items.length;
+          sub.textContent = items.length + (items.length===1 ? ' item' : ' items');
           body.append(TinymistCharacter.inventory({
             items, filter: bagFilter, selected: selectedBagItem,
             onFilter(filter) { bagFilter = filter; selectedBagItem = null; renderDrawerContent(); },
             onSelect(id) { selectedBagItem = id; },
           }));
         } else if (activeDrawer === 'atlas') {
-          title.textContent = 'World Atlas';
-          sub.textContent = `Biomes discovered: ${discoveredBiomes.size} / ${BIOMES.length}`;
-          if (!floorOf(player.y)) {
-            const card = document.createElement('section');
-            card.className = 'hunt-prize comic-card';
-            const current=getTile(player.x,player.y);
-            const area=current.slope ? 'Stone slope' : isInSettlement(player.x,player.y) ? TinymistVillage.name : current.biome.name;
-            const head=document.createElement('div');
-            head.className='hunt-title';
-            head.innerHTML=`<strong>${area}</strong><span>${player.x}, ${player.y} · H${current.elev}</span>`;
-            const key=document.createElement('div');
-            key.className='cave-key';
-            key.innerHTML='<span>● You</span><span>≈ Water</span><span>◆ Lava</span><span style="color:var(--accent-amber)">⌄ Cave</span>';
-            card.append(head,TinymistWild.atlas(player,lookup,isLiquid,t=>delve.cut(t) && delve.openings(t,getTile).length),key);
-            body.append(card);
-          }
-          const guide = document.createElement('p');
-          guide.className = 'sheet-lore show';
-          guide.textContent = floorOf(player.y) ?
-            'Open the depth guide to see explored tunnels, veins and paths uphill.' :
-            'Double-tap to walk. You can climb or drop one block per step. Head north from Duskwatch for snowy hills or follow the east or south road into the Hollows.';
-          body.appendChild(guide);
-          const water=document.createElement('section');
-          water.className='hunt-prize comic-card';
-          water.innerHTML='<div class="hunt-title"><strong>Water and lava</strong></div>'+
-            '<p>Take an iron bucket to the pond at 3, 5 or the lava spring at −11, 1. Pour onto bare ground beyond the gate roads.</p>'+
-            '<p>Water spreads six blocks, lava three. Dig channels and place blocks to steer them. Water turns flowing lava into stone and a lava source into obsidian.</p>';
-          addTileAction(water.firstChild,'Bucket recipe','btn-ghost',bucketRecipe);
-          body.appendChild(water);
+          title.textContent = 'Atlas';
+          const current = getTile(player.x,player.y);
+          const underground = !!floorOf(player.y);
+          const area = isInSettlement(player.x,player.y) ? TinymistVillage.name : current.biome.name;
+          sub.textContent = `${area} · ${player.x}, ${localY(player.y)} · H${current.elev}`;
+          const card = document.createElement('section');
+          card.className = 'hunt-prize comic-card';
+          const head = document.createElement('div');
+          head.className = 'hunt-title';
+          const label = document.createElement('strong');
+          label.textContent = underground ? 'Tunnels' : 'Explored land';
+          if (online && nearbyPlayers.size) label.textContent += ` · ${nearbyPlayers.size} nearby`;
+          head.append(label);
+          const gridToggle=addTileAction(head,showSubtleGrid ? 'Hide grid' : 'Show grid','btn-ghost',toggleGrid);
+          gridToggle.id='btnGrid';
+          gridToggle.setAttribute('aria-pressed',String(showSubtleGrid));
+          const key = document.createElement('div');
+          key.className = 'cave-key';
+          key.innerHTML = underground ? '<span>● You</span><span>◆ Vein</span><span>▲ Hunter</span><span>⌃ Up</span><span>⌄ Down</span>' :
+            '<span>● You</span><span>≈ Water</span><span>◆ Lava</span><span>⌄ Cave</span>';
+          const chart = underground ? TinymistCaveView.chart(player,lookup,passageKind,getMobAt,getLootBagAt) :
+            TinymistWild.atlas(player,lookup,isLiquid,t=>delve.cut(t) && delve.openings(t,getTile).length);
+          card.append(head,chart,key);
+          body.append(card);
+          const guide=document.createElement('p');
+          guide.className='map-hint';
+          guide.textContent='Tap to inspect. Double-tap to walk. Climb one block at a time.';
+          const biomes = document.createElement('details');
+          biomes.innerHTML=`<summary>Biomes · ${discoveredBiomes.size} / ${BIOMES.length}</summary>`;
           const grid = document.createElement('div');
           grid.className = 'atlas-grid';
-          for (const b of BIOMES) {
-            const found = discoveredBiomes.has(b.id);
-            grid.innerHTML += `<div class="atlas-item ${found ? '' : 'locked'}">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0">
-                <span class="biome-dot" style="background:${found ? b.top : '#14181a'}"></span>
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${found ? b.name : 'Uncharted'}</span>
-              </div>
-              <span style="font-size:9.5px;font-family:ui-monospace,monospace;opacity:0.45">#${String(b.id + 1).padStart(2, '0')}</span>
-            </div>`;
+          for (const b of BIOMES) if (discoveredBiomes.has(b.id)) {
+            const row=document.createElement('div');
+            row.className='atlas-item';
+            row.innerHTML=`<span class="biome-dot" style="background:${b.top}"></span>${b.name}`;
+            grid.append(row);
           }
-          body.appendChild(grid);
+          biomes.append(grid);
+          const water=document.createElement('details');
+          water.innerHTML='<summary>Water and lava</summary><p>Fill a bucket at the pond (3, 5) or lava spring (−11, 1). Pour onto bare ground outside town.</p>'+
+            '<p>Water flows six blocks, lava three. Dig channels or build dams. Water cools lava into stone and lava sources into obsidian.</p>';
+          addTileAction(water,'Bucket recipe','btn-ghost',bucketRecipe);
+          body.append(guide,biomes,water);
         }
       }
 
-      // =========================================================================
-
-      // =========================================================================
       const activePointers = new Map();
       const doubleTapMs = 320;
       let firstTap = null;
@@ -4177,9 +3847,15 @@
       }, { passive: false });
 
       btnRecenter.addEventListener('click', () => { camera.followPlayer = true; });
-      document.getElementById('btnGrid').addEventListener('click', (e) => {
-        showSubtleGrid = !showSubtleGrid; e.currentTarget.classList.toggle('active', showSubtleGrid);
-      });
+      function toggleGrid() {
+        showSubtleGrid = !showSubtleGrid;
+        updateTopHUD();
+        const btn = document.getElementById('btnGrid');
+        if (btn) {
+          btn.textContent = showSubtleGrid ? 'Hide grid' : 'Show grid';
+          btn.setAttribute('aria-pressed',String(showSubtleGrid));
+        }
+      }
 
       window.addEventListener('keydown', (e) => {
         clearFirstTap();
@@ -4205,7 +3881,7 @@
           return;
         }
         if (key === ' ') { e.preventDefault(); camera.followPlayer = true; }
-        if (key === 'g') { showSubtleGrid = !showSubtleGrid; document.getElementById('btnGrid').classList.toggle('active', showSubtleGrid); }
+        if (key === 'g') toggleGrid();
       });
 
       // =========================================================================
@@ -4347,7 +4023,6 @@
         if (!online && !restoreWorld()) {
           revealAround(0, 0, INITIAL_RADIUS);
           spawnEntities();
-          if (savingEnabled) showToast('Follow the east road downhill into the Hollows or try the Hunt board.');
         }
         if (!online) {
           clearLandings();

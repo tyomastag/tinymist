@@ -17,8 +17,7 @@
   min-height: 34px;
   white-space: nowrap;
 }
-#huntButton { flex-shrink: 0; }
-#huntButton svg, #huntButton[data-streak="4"] { color: var(--accent-amber); }
+#huntButton { color:var(--accent-amber); }
 #goalName { overflow: hidden; text-overflow: ellipsis; }
 #goalCount { font: 800 11px ui-monospace, monospace; }
 #goalButton[hidden] { display: none; }
@@ -118,7 +117,10 @@
 }
 .bench-tools select {
   flex: 1;
-  background: var(--parchment-card);
+  appearance: none;
+  padding-right: 28px;
+  background: linear-gradient(45deg, transparent 50%, #cccabb 50%) right 14px center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, #cccabb 50%) right 9px center / 5px 5px no-repeat, var(--parchment-card);
   color: var(--text-main);
   border: 2px solid var(--ink);
   border-radius: 10px;
@@ -205,17 +207,12 @@
   60% { transform: translateY(-2px) scale(1.05); }
 }
 
-#ropeButton[hidden], #compassArrow[hidden] { display: none; }
-#ropeButton, #caveButton { flex-shrink: 0; }
-#caveButton svg, #ropeButton { color: var(--accent-mint); }
-.expedition-bar:has(#goalButton:not([hidden])) #huntLabel { display: none; }
-.expedition-bar:has(#goalButton:not([hidden])) #huntProgress { display: none; }
-.expedition-bar:has(#goalButton:not([hidden])) #huntButton { min-width: 36px; }
-@media (max-width: 390px) {
-  .expedition-bar:has(#ropeButton:not([hidden])) #huntLabel,
-  .expedition-bar:has(#goalButton:not([hidden])) #caveButton svg { display: none; }
-  .expedition-bar:has(#ropeButton:not([hidden])) #goalName { display: none; }
-}
+#compassArrow[hidden] { display:none; }
+#ropeButton { flex-shrink:0; color:var(--accent-mint); }
+.expedition-bar { flex-wrap:wrap; }
+#goalButton { max-width: 62%; }
+#murderBadge { background:#411f20; }
+.cave-key span:last-child { color:var(--accent-amber); }
 
 .cave-chart {
   display: block;

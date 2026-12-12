@@ -24,12 +24,16 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
   card.tabIndex = -1;
   overlay.append(card);
   game.append(overlay);
-  const inboxButton = button('Messages', 'interaction-inbox btn-ghost', () => {
+  const inboxButton = button('Messages', 'interaction-inbox', () => {
     chat = { inbox: true };
     render();
   });
   inboxButton.hidden = true;
-  game.append(inboxButton);
+  inboxButton.className = 'interaction-inbox dock-btn';
+  inboxButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6Q12 4 22 6V19H2ZM2 6L12 14L22 6"/></svg><span>Chat</span>';
+  const badge=el('span','dock-badge');
+  inboxButton.append(badge);
+  game.querySelector('.bottom-dock').append(inboxButton);
   const invitation = el('aside', 'interaction-invite glass');
   invitation.hidden = true;
   invitation.setAttribute('aria-label', 'Trade invitation');
@@ -239,7 +243,9 @@ function createInteractionPanels({ send, itemData, onOpen, notify }) {
     const count = peers.filter(unread).length;
     inboxButton.hidden = !!view || peers.length === 0;
     inboxButton.classList.toggle('has-unread', count > 0);
-    inboxButton.textContent = count ? `Messages · ${count}` : 'Messages';
+    badge.classList.toggle('show',count>0);
+    badge.textContent=String(count);
+    inboxButton.setAttribute('aria-label', count ? `Messages · ${count} unread` : 'Messages');
     const own = world.player;
     const signature = JSON.stringify([key, pending?.action,
       view === 'trade' && [trade, own.resources, own.items, own.ownedEquip, own.equipped],

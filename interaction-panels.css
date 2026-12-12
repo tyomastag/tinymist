@@ -38,8 +38,7 @@
 .interaction-card textarea { resize: vertical; font-size: 16px; max-height: 24dvh; }
 .interaction-actions .btn, .interaction-picker .btn, .interaction-compose .btn { min-height: 40px; }
 .interaction-actions { flex-wrap: wrap; }
-.interaction-inbox { position: fixed; left: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px); z-index: 24; }
-.interaction-inbox.has-unread { border-color: var(--accent-mint); }
+.interaction-inbox.has-unread { color: var(--accent-mint); }
 .interaction-thread { display: grid; grid-template-columns: 1fr auto; justify-items: start; text-align: left; min-width: 0; }
 .interaction-thread .interaction-sub { width: 100%; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .interaction-new { grid-column: 2; grid-row: 1; font-size: 11px; color: var(--accent-mint); }

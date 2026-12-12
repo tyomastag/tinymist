@@ -7,6 +7,29 @@ const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf
 const { recipes, resources, icon } = vm.runInNewContext(source('field-catalog.js') + '\nTinymistField');
 const rewards = vm.runInNewContext(source('mob-rewards.js') + '\nTinymistRewards');
 
+test('all bag items, blueprints and empty gear slots have distinct art at phone size', () => {
+  const html = source('dark_fantasy_vector_rpg_mmo.html');
+  const section = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
+  const { keys, draw } = vm.runInNewContext([
+    ...['item-art.js', 'field-catalog.js', 'field-supplies.js', 'fluid-view.js', 'buckets.js'].map(source),
+    section('function getSvgIcon(', 'const BIOMES ='),
+    section('const RESOURCES =', 'const PROP_INFO ='),
+    section('const RECIPES =', 'function getRecipe('),
+    section('const equipmentSlots =', 'function profileState('),
+    `({ keys: [...Object.keys(RESOURCES), ...RECIPES.map(r => r.icon),
+        ...Object.keys(TinymistBuckets.full), ...equipmentSlots.map(([id]) => 'slot_' + id)],
+      draw: getSvgIcon })`
+  ].join('\n'));
+  const rendered = new Map();
+  for (const id of keys) {
+    const svg = draw(id, 24);
+    assert.match(svg, /^<svg width="24" height="24".*<\/svg>$/s, id);
+    assert.doesNotMatch(svg, /NaN|undefined/, id);
+    assert.ok(!rendered.has(svg), `${id} shares artwork with ${rendered.get(svg)}`);
+    rendered.set(svg, id);
+  }
+});
+
 test('solo and shared equipment have identical costs, slots, stats and digging depths', () => {
   const sql = source('supabase/migrations/20261211210624_field_equipment.sql');
   const row = /\('([^']+)',\s*'([^']+)',\s*'([^']+)',\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\)/g;

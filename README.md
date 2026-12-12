@@ -4,7 +4,7 @@ Venture beyond Duskwatch. Explore a shared world, gather materials, carve into t
 
 ## Your first expedition
 
-1. Open the **Hunt board** and choose **Hunt** beside a Mossling. You'll fly to it and start a fight. Watch its stance. Paper beats its lunge and Scissors beats its guard.
+1. Open **Atlas → Hunts** and choose **Hunt** beside a Mossling. You'll fly to it and start a fight. Watch its stance. Paper beats its lunge and Scissors beats its guard.
 2. Win or tie a round to gain 1 Focus. Spend 2 on **Burst** for a guaranteed hit or **Mend** to restore HP. Neither gives the creature a chance to strike back. Focus lasts for one fight.
 3. Open **Dawnbloom recipes** on the victory screen. A Bloom Charm gives you a head start of 1 Focus in each hunt. A Rootspade lets you mine deeper and brings in extra materials when gathering.
 4. Choose **Claim** to collect your streak reward or keep hunting. You can claim later from the board. Fleeing a creature or falling in battle wipes your unclaimed reward. Claiming starts a new streak.
@@ -28,9 +28,9 @@ Look for sparkling chests beyond the roads. Choose **Track** on the board to app
 
 ## Explore and build
 
-For a mining start, open **Craft → Tools** and make a Stone Pickaxe with your starting wood and stone. Choose **Dig** beyond the protected approaches, then select another nearby tile, pick a material and choose **Place**. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
+For a mining start, open **Craft → Tools** and make a Stone Pickaxe with your starting wood and stone. Choose **Dig** beyond the protected approaches, then select another nearby tile, choose **Build**, pick a material and choose **Place**. A pit beside water can flood. Exposed dry earth grows grass after about three minutes.
 
-Open the **Atlas** to see explored terrain, water and cave slopes. The 32 biomes follow the local climate and elevation. Water lies at H0 and the highest natural summits reach H9. Head north from Duskwatch past (0, -9) to climb onto the snowy ridge at (0, -12). You can climb or drop one block per step. Look for a gentler route around a cliff or cut steps into it.
+Tap the location compass or **Atlas** to see explored terrain, water and cave slopes. Use **Show grid** to mark individual tiles. The centering button appears when you pan away from your character. The 32 biomes follow the local climate and elevation. Water lies at H0 and the highest natural summits reach H9. Head north from Duskwatch past (0, -9) to climb onto the snowy ridge at (0, -12). You can climb or drop one block per step. Look for a gentler route around a cliff or cut steps into it.
 
 Tap a tile to inspect it. Double-tap it, select **Walk here**, or use the arrow keys or WASD to move. Drag to pan and pinch or scroll to zoom. The roads and the four tiles nearest Duskwatch's walls are protected from digging and building, but you can gather from existing resource nodes.
 
@@ -44,7 +44,7 @@ Water cools a lava stream into stone and a lava source into obsidian. Use a Ston
 
 ## Below the mist
 
-Walk south through (0, 10) or follow the east road to (12, 0) and turn north at the fork. Keep walking downhill from H1 to H0, H-1, H-2 and into the Glowstone Hollows at H-3. The ground above fades as you descend. Turn around to walk back up. Open **Caves** and select **Walk** to follow a discovered route automatically. The same seed shapes the slopes, chambers and winding tunnels for everyone.
+Walk south through (0, 10) or follow the east road to (12, 0) and turn north at the fork. Keep walking downhill from H1 to H0, H-1, H-2 and into the Glowstone Hollows at H-3. The ground above fades as you descend. Turn around to walk back up. Open **Atlas → Caves** and select **Walk** to follow a discovered route automatically. The same seed shapes the slopes, chambers and winding tunnels for everyone.
 
 To make your own staircase, inspect dry ground marked **Hollow nearby**. Dig the adjacent block one level below your feet, step onto it and repeat. On untouched ground, start at (0, 8) and dig west to H0, H-1 and H-2. Step west once more to reach the tunnel at (-4, 8). Flooding the cut or covering it with a block closes the opening. Mine the glowing veins underground. Solid cave walls cannot be excavated.
 
